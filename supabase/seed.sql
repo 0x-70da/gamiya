@@ -1,0 +1,5 @@
+-- Gamiya seed data.
+--
+-- Intentionally empty in MVP 0: the schema has no business tables yet.
+-- Later MVPs may add deterministic development fixtures here, but this file must
+-- always run from a clean `supabase db reset` without manual steps.

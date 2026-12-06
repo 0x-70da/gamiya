@@ -1,0 +1,39 @@
+{
+  "name": "gamiya",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gamiya (جمعية) — transparent rotating savings groups. Monorepo root.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "doctor": "bash scripts/doctor.sh",
+    "supabase:start": "bash scripts/ensure-supabase.sh",
+    "supabase:stop": "supabase stop",
+    "supabase:reset": "supabase db reset",
+    "emulator:start": "bash scripts/emulator-start.sh",
+    "emulator:stop": "bash scripts/emulator-stop.sh",
+    "e2e:mobile": "bash scripts/e2e-mobile.sh",
+    "types:gen": "bash scripts/gen-types.sh",
+    "check": "pnpm check:backend && pnpm check:mobile",
+    "check:backend": "bash scripts/check-backend.sh",
+    "check:mobile": "bash scripts/check-mobile.sh",
+    "lint:backend": "bash scripts/check-backend-lint.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@supabase/supabase-js": "^2.120.0",
+    "@types/node": "^26.6.11",
+    "dotenv": "^18.0.10",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "prettier": "^3.10.2",
+    "supabase": "^3.5.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}

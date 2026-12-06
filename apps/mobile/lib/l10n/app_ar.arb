@@ -1,0 +1,67 @@
+{
+  "@@locale": "ar",
+  "appName": "جمعية",
+  "@appName": {
+    "description": "The app name shown in the title bar and home screen."
+  },
+  "appTagline": "جمعيات ادخار دورية بشفافية",
+  "@appTagline": {
+    "description": "Short product description shown on the home screen."
+  },
+  "homeWelcomeTitle": "أهلاً بك في جمعية",
+  "@homeWelcomeTitle": {
+    "description": "Heading of the placeholder home screen."
+  },
+  "homeWelcomeBody": "تابع من دفع، ومن عليه الدور، ومن يستلم — دون أن تمرّ الأموال عبر التطبيق.",
+  "@homeWelcomeBody": {
+    "description": "One-sentence explanation of what the app does."
+  },
+  "backendStatusTitle": "الاتصال بالخادم",
+  "@backendStatusTitle": {
+    "description": "Label of the card that reports the Supabase connection state."
+  },
+  "backendStatusLoading": "جارٍ التحقق من الاتصال…",
+  "@backendStatusLoading": {
+    "description": "Shown while the ping request is in flight."
+  },
+  "backendStatusConnected": "متصل بالخادم",
+  "@backendStatusConnected": {
+    "description": "Shown when the ping RPC succeeded."
+  },
+  "backendStatusFailed": "تعذّر الوصول إلى الخادم",
+  "@backendStatusFailed": {
+    "description": "Shown when the ping RPC failed."
+  },
+  "retry": "إعادة المحاولة",
+  "@retry": {
+    "description": "Label of the button that retries a failed request."
+  },
+  "errorNetwork": "لا يوجد اتصال بالإنترنت. تحقق من الشبكة ثم أعد المحاولة.",
+  "@errorNetwork": {
+    "description": "Message for network and timeout failures."
+  },
+  "errorAuth": "جلستك غير صالحة. يرجى تسجيل الدخول من جديد.",
+  "@errorAuth": {
+    "description": "Message for authentication and authorization failures."
+  },
+  "errorValidation": "بعض البيانات المدخلة غير صالحة.",
+  "@errorValidation": {
+    "description": "Message for invalid input rejected by the backend."
+  },
+  "errorNotFound": "العنصر المطلوب غير موجود.",
+  "@errorNotFound": {
+    "description": "Message for missing rows and unknown routes."
+  },
+  "errorServer": "حدث خطأ من جهتنا. يرجى المحاولة مرة أخرى.",
+  "@errorServer": {
+    "description": "Message for unexpected server errors."
+  },
+  "errorUnknown": "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.",
+  "@errorUnknown": {
+    "description": "Fallback message for errors the app cannot classify."
+  },
+  "errorTitle": "حدث خطأ",
+  "@errorTitle": {
+    "description": "Heading shown above an error message."
+  }
+}
