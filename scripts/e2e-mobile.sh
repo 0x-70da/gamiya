@@ -39,6 +39,8 @@ port="${port:-54321}"
 log "Forwarding emulator tcp:$port -> host tcp:$port"
 adb -s "$device" reverse "tcp:$port" "tcp:$port"
 
+bash "$ROOT_DIR/scripts/ensure-android-ndk.sh"
+
 defines="$(bash "$ROOT_DIR/scripts/dart-defines.sh")"
 log "Running integration_test on $device..."
 cd "$ROOT_DIR/apps/mobile"

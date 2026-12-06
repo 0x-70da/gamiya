@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Debug-only: the local Supabase API is plain HTTP on the host, reached
+         inside the emulator via `adb reverse tcp:54321 tcp:54321`.
+         Never enable cleartext in the main or release manifest. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <application android:usesCleartextTraffic="true" />
+</manifest>

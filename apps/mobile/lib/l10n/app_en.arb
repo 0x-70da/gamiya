@@ -1,0 +1,67 @@
+{
+  "@@locale": "en",
+  "appName": "Gamiya",
+  "@appName": {
+    "description": "The app name shown in the title bar and home screen."
+  },
+  "appTagline": "Transparent rotating savings groups",
+  "@appTagline": {
+    "description": "Short product description shown on the home screen."
+  },
+  "homeWelcomeTitle": "Welcome to Gamiya",
+  "@homeWelcomeTitle": {
+    "description": "Heading of the placeholder home screen."
+  },
+  "homeWelcomeBody": "Track who paid, who is due and who receives the payout — without moving any money through the app.",
+  "@homeWelcomeBody": {
+    "description": "One-sentence explanation of what the app does."
+  },
+  "backendStatusTitle": "Backend connection",
+  "@backendStatusTitle": {
+    "description": "Label of the card that reports the Supabase connection state."
+  },
+  "backendStatusLoading": "Checking connection…",
+  "@backendStatusLoading": {
+    "description": "Shown while the ping request is in flight."
+  },
+  "backendStatusConnected": "Connected to the backend",
+  "@backendStatusConnected": {
+    "description": "Shown when the ping RPC succeeded."
+  },
+  "backendStatusFailed": "Could not reach the backend",
+  "@backendStatusFailed": {
+    "description": "Shown when the ping RPC failed."
+  },
+  "retry": "Try again",
+  "@retry": {
+    "description": "Label of the button that retries a failed request."
+  },
+  "errorNetwork": "No internet connection. Check your network and try again.",
+  "@errorNetwork": {
+    "description": "Message for network and timeout failures."
+  },
+  "errorAuth": "Your session is not valid. Please sign in again.",
+  "@errorAuth": {
+    "description": "Message for authentication and authorization failures."
+  },
+  "errorValidation": "Some of the entered data is not valid.",
+  "@errorValidation": {
+    "description": "Message for invalid input rejected by the backend."
+  },
+  "errorNotFound": "The requested item was not found.",
+  "@errorNotFound": {
+    "description": "Message for missing rows and unknown routes."
+  },
+  "errorServer": "Something went wrong on our side. Please try again.",
+  "@errorServer": {
+    "description": "Message for unexpected server errors."
+  },
+  "errorUnknown": "Something unexpected happened. Please try again.",
+  "@errorUnknown": {
+    "description": "Fallback message for errors the app cannot classify."
+  },
+  "errorTitle": "Something went wrong",
+  "@errorTitle": {
+    "description": "Heading shown above an error message."
+  }
+}

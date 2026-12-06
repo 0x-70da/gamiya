@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Mobile quality gate: format, analyze, riverpod lint, unit/widget tests, debug APK.
+# Mobile quality gate: codegen, l10n, format, analyze (incl. riverpod_lint),
+# unit/widget tests, debug APK.
 set -euo pipefail
 
 # shellcheck source=common.sh
@@ -17,17 +18,35 @@ defines="$(bash "$ROOT_DIR/scripts/dart-defines.sh")"
 
 cd "$ROOT_DIR/apps/mobile"
 
+log "==> flutter gen-l10n"
+flutter gen-l10n
+
+log "==> dart run build_runner build"
+dart run build_runner build
+
+log "==> committed generated files are up to date"
+dirty="$(git -C "$ROOT_DIR" status --porcelain --untracked-files=all -- \
+  apps/mobile/lib/l10n/generated \
+  ':(glob)apps/mobile/**/*.g.dart' \
+  ':(glob)apps/mobile/**/*.freezed.dart')"
+if [[ -n "$dirty" ]]; then
+  err "Generated Flutter files are out of date with their sources:"
+  printf '%s\n' "$dirty"
+  die "Regenerate and commit them: cd apps/mobile && flutter gen-l10n && dart run build_runner build"
+fi
+ok "Generated Flutter files are up to date."
+
 log "==> dart format"
 dart format --output=none --set-exit-if-changed .
 
-log "==> flutter analyze --fatal-infos"
+log "==> flutter analyze --fatal-infos (includes riverpod_lint)"
 flutter analyze --fatal-infos
-
-log "==> riverpod_lint (custom_lint)"
-dart run custom_lint
 
 log "==> flutter test"
 flutter test
+
+log "==> Android NDK"
+bash "$ROOT_DIR/scripts/ensure-android-ndk.sh"
 
 log "==> flutter build apk --debug"
 # shellcheck disable=SC2086 # two flags, no spaces in values

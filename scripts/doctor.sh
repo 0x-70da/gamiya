@@ -57,6 +57,12 @@ else
   failures=$((failures + 1))
 fi
 
+if bash "$ROOT_DIR/scripts/ensure-android-ndk.sh"; then
+  :
+else
+  failures=$((failures + 1))
+fi
+
 load_env
 avd="$(avd_name || true)"
 if [[ -n "$avd" ]]; then

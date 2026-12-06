@@ -26,3 +26,12 @@ headless emulator:
 pnpm emulator:start
 pnpm e2e:mobile
 ```
+
+### Android NDK
+
+Flutter 3.50 provisions an NDK for every Android build. This Codespace's root
+filesystem is too small for it, so `scripts/ensure-android-ndk.sh` installs NDK
+`28.2.13676358` under `/tmp/gamiya-android-sdk` and links it into the SDK as
+`<sdk>/ndk`. `pnpm doctor`, `pnpm check:mobile` and `pnpm e2e:mobile` call the
+script, so the first run downloads ~700 MB once per Codespace.
+

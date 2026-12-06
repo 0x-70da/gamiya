@@ -32,7 +32,8 @@ migration. `supabase/tests/database/000_foundations.test.sql` fails globally if 
 
 ### `public.ping()`
 
-- Purpose: connectivity healthcheck only.
+- Purpose: connectivity healthcheck only. The MVP 0 home screen calls it on load and
+  shows connected / loading / error (with retry).
 - Arguments: none.
 - Returns: `text` — always `'pong'`.
 - Security: `security definer`, `set search_path = ''`, no table access.
@@ -59,6 +60,30 @@ MVP 0. Later MVPs will publish only the tables that need live updates and rely o
 None in MVP 0. `supabase/config.jsonc` disables the local edge runtime until the first
 function is added (MVP 5). `pnpm check:backend` automatically runs `deno lint`,
 `deno check` and `deno test` once `supabase/functions/**/*.ts` exists.
+
+## Mobile client contract
+
+- The app receives only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, injected as
+  `--dart-define`s by `scripts/dart-defines.sh`. The secret/service-role key is never
+  compiled into the app. `AppConfig` fails fast if either value is missing/invalid.
+- From the Android emulator the base URL is `http://127.0.0.1:54321`; `e2e-mobile.sh`
+  runs `adb reverse tcp:54321 tcp:54321`. Cleartext HTTP is allowed **only** by
+  `apps/mobile/android/app/src/debug/AndroidManifest.xml`.
+- SDK exceptions are mapped in `apps/mobile/lib/core/errors/app_error_mapper.dart`:
+
+| Source                                            | App error          |
+| ------------------------------------------------- | ------------------ |
+| socket / timeout                                  | `NetworkError`     |
+| Postgres `42501`, `28000`, `28P01`, `PGRST301`    | `AuthError`        |
+| Postgres `PGRST116`                               | `NotFoundError`    |
+| Postgres `23505`, `23503`, `23514`, `22P02`, `22003`, `P0001` | `ValidationError` |
+| Edge Function status 401/403                      | `AuthError`        |
+| Edge Function status 404                          | `NotFoundError`    |
+| Edge Function status 400/409/422                  | `ValidationError`  |
+| any other Postgrest/Function/unknown failure      | `ServerError` / `UnexpectedError` |
+
+`P0001` (an RPC `raise exception`) stores the SNAKE_CASE business code in
+`AppError.code`. The error-code registry below is the source for per-code messages.
 
 ## Types and tests
 
