@@ -1,0 +1,7 @@
+{
+  "name": "@gamiya/tests",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend integration tests (Vitest + supabase-js) against the local Supabase stack."
+}

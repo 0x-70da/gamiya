@@ -1,0 +1,9 @@
+node_modules
+apps
+supabase
+tests/types
+coverage
+pnpm-lock.yaml
+.agents
+opencode.json
+skills-lock.json

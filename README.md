@@ -1,17 +1,28 @@
-# flutter_application_1
+# Gamiya (جمعية)
 
-A new Flutter project.
+A Flutter mobile app on Supabase for transparent rotating savings groups (ROSCA).
+Arabic-first (RTL), Android-first. The app **never holds or moves money** — it records
+and confirms payments made outside the app.
 
-## Getting Started
+- Scope and order of work: [`PLAN.md`](PLAN.md)
+- How to work in this repo: [`AGENTS.md`](AGENTS.md)
+- Backend contract: [`docs/BACKEND.md`](docs/BACKEND.md)
+- Decisions: [`docs/DECISIONS.md`](docs/DECISIONS.md)
 
-This project is a starting point for a Flutter application.
+## Quick start
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+pnpm install
+cp .env.example .env          # fill with the output of `supabase start`
+pnpm supabase:start
+pnpm doctor
+pnpm check
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+The Flutter app is in [`apps/mobile`](apps/mobile). Mobile e2e needs a booted
+headless emulator:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+pnpm emulator:start
+pnpm e2e:mobile
+```

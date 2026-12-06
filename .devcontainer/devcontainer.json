@@ -1,0 +1,15 @@
+{
+  "name": "Gamiya",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/deno:1": {}
+  },
+  "postCreateCommand": "pnpm install",
+  "customizations": {
+    "vscode": {
+      "extensions": ["Dart-Code.flutter", "Dart-Code.dart-code", "Supabase.vscode-supabase-extension"]
+    }
+  },
+  "remoteUser": "codespace"
+}
