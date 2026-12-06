@@ -21,13 +21,15 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
   `scripts/ensure-android-ndk.sh` first. Nothing in the app compiles native code, so
   the NDK is only needed because the Flutter Gradle plugin requires it.
 
-### Gradle wrapper uses the `-bin` distribution
+### Gradle wrapper uses the `-bin` distribution and the Gradle user home lives on `/tmp`
 
-- **Decision:** `gradle-wrapper.properties` points at `gradle-9.5.0-bin.zip` instead of
-  `-all.zip`.
+- **Decision:** `gradle-wrapper.properties` points at `gradle-9.5.0-bin.zip` instead
+  of `-all.zip`, and `.env` sets `GRADLE_USER_HOME=/tmp/gamiya-gradle-home`.
 - **Why:** `-all` adds sources and documentation (~790 MB unpacked) that no build here
-  uses, and disk is the binding constraint in this environment. Build behaviour is
-  identical.
+  uses, and a warm Gradle user home takes ~3.6 GB. Together with the NDK that filled
+  the ~5 GB free on the root overlay and the build failed with `No space left on
+  device`. `/tmp` is a separate 118 GB volume. Build behaviour is identical; only the
+  first build after a Codespace restart is slower because the caches are cold.
 
 ### Mobile quality baseline: `very_good_analysis` + riverpod_lint plugin
 

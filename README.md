@@ -35,3 +35,7 @@ filesystem is too small for it, so `scripts/ensure-android-ndk.sh` installs NDK
 `<sdk>/ndk`. `pnpm doctor`, `pnpm check:mobile` and `pnpm e2e:mobile` call the
 script, so the first run downloads ~700 MB once per Codespace.
 
+The Gradle user home (dependencies + wrapper) is pointed at `/tmp` for the same
+reason through `GRADLE_USER_HOME` in `.env` (see `.env.example`). Delete that
+directory any time to reclaim disk; Gradle re-downloads what it needs.
+
