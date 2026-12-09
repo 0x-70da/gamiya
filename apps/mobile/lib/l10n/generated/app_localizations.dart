@@ -190,6 +190,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong'**
   String get errorTitle;
+
+  /// Title of the authenticated home screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeTitle;
+
+  /// Title of the login screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get loginTitle;
+
+  /// Heading shown on the login screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get loginHeading;
+
+  /// Title of the registration screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get registerTitle;
+
+  /// Heading shown on the registration screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Join Gamiya'**
+  String get registerHeading;
+
+  /// Email input label.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// Validation message for an empty email field.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address.'**
+  String get emailRequired;
+
+  /// Validation message for an invalid email address.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get emailInvalid;
+
+  /// Password input label.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// Validation message for an empty password field.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get passwordRequired;
+
+  /// Registration password length validation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters.'**
+  String get passwordTooShort;
+
+  /// Password confirmation input label.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get confirmPasswordLabel;
+
+  /// Validation message for mismatched passwords.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get passwordsDoNotMatch;
+
+  /// Profile display name input label.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get displayNameLabel;
+
+  /// Validation message for an empty display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name.'**
+  String get displayNameRequired;
+
+  /// Validation message for an overlong display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 80 characters or fewer.'**
+  String get displayNameTooLong;
+
+  /// Optional phone input label.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get phoneLabel;
+
+  /// Indicates that phone number is optional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get phoneOptional;
+
+  /// Validation message for an overlong phone number.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 32 characters or fewer.'**
+  String get phoneTooLong;
+
+  /// Button label to sign in.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get loginAction;
+
+  /// Button label to create an account.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get registerAction;
+
+  /// Link from login to registration.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new account'**
+  String get createAccountAction;
+
+  /// Link from registration to login.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Sign in'**
+  String get haveAccountAction;
+
+  /// Title of the profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile'**
+  String get profileTitle;
+
+  /// Navigation action to open profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileAction;
+
+  /// Profile language selection label.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageLabel;
+
+  /// Arabic language option.
+  ///
+  /// In en, this message translates to:
+  /// **'العربية'**
+  String get languageArabic;
+
+  /// English language option.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// Local theme preference label.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get themeLabel;
+
+  /// Use system theme.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// Use light theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// Use dark theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// Save profile edits.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveAction;
+
+  /// Sign out of the current account.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOutAction;
+
+  /// Backend error when the registration metadata has no display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name to create an account.'**
+  String get profileDisplayNameRequiredError;
 }
 
 class _AppLocalizationsDelegate

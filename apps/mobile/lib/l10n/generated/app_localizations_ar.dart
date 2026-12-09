@@ -58,4 +58,109 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorTitle => 'حدث خطأ';
+
+  @override
+  String get homeTitle => 'الرئيسية';
+
+  @override
+  String get loginTitle => 'تسجيل الدخول';
+
+  @override
+  String get loginHeading => 'مرحباً بعودتك';
+
+  @override
+  String get registerTitle => 'إنشاء حساب';
+
+  @override
+  String get registerHeading => 'انضم إلى جمعية';
+
+  @override
+  String get emailLabel => 'البريد الإلكتروني';
+
+  @override
+  String get emailRequired => 'أدخل بريدك الإلكتروني.';
+
+  @override
+  String get emailInvalid => 'أدخل بريداً إلكترونياً صالحاً.';
+
+  @override
+  String get passwordLabel => 'كلمة المرور';
+
+  @override
+  String get passwordRequired => 'أدخل كلمة المرور.';
+
+  @override
+  String get passwordTooShort => 'استخدم 8 أحرف على الأقل.';
+
+  @override
+  String get confirmPasswordLabel => 'تأكيد كلمة المرور';
+
+  @override
+  String get passwordsDoNotMatch => 'كلمتا المرور غير متطابقتين.';
+
+  @override
+  String get displayNameLabel => 'الاسم الظاهر';
+
+  @override
+  String get displayNameRequired => 'أدخل اسمك.';
+
+  @override
+  String get displayNameTooLong => 'استخدم 80 حرفاً أو أقل.';
+
+  @override
+  String get phoneLabel => 'رقم الهاتف';
+
+  @override
+  String get phoneOptional => 'اختياري';
+
+  @override
+  String get phoneTooLong => 'استخدم 32 حرفاً أو أقل.';
+
+  @override
+  String get loginAction => 'تسجيل الدخول';
+
+  @override
+  String get registerAction => 'إنشاء حساب';
+
+  @override
+  String get createAccountAction => 'إنشاء حساب جديد';
+
+  @override
+  String get haveAccountAction => 'لديك حساب؟ سجّل الدخول';
+
+  @override
+  String get profileTitle => 'ملفي الشخصي';
+
+  @override
+  String get profileAction => 'الملف الشخصي';
+
+  @override
+  String get languageLabel => 'اللغة';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get themeLabel => 'المظهر';
+
+  @override
+  String get themeSystem => 'النظام';
+
+  @override
+  String get themeLight => 'فاتح';
+
+  @override
+  String get themeDark => 'داكن';
+
+  @override
+  String get saveAction => 'حفظ التغييرات';
+
+  @override
+  String get signOutAction => 'تسجيل الخروج';
+
+  @override
+  String get profileDisplayNameRequiredError => 'أدخل اسمك لإنشاء الحساب.';
 }
