@@ -6,7 +6,7 @@
 ## Progress tracker (the agent updates this at the end of every MVP)
 
 - [x] MVP 0 — Foundations (environment, Supabase project skeleton, Flutter skeleton, quality gates)
-- [ ] MVP 1 — Auth & profile
+- [x] MVP 1 — Auth & profile
 - [ ] MVP 2 — Create gamiya & membership
 - [ ] MVP 3 — Start, payout order & schedule
 - [ ] MVP 4 — Contribution tracking (with Realtime)

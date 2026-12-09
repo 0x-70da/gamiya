@@ -63,5 +63,145 @@
   "errorTitle": "حدث خطأ",
   "@errorTitle": {
     "description": "Heading shown above an error message."
+  },
+  "homeTitle": "الرئيسية",
+  "@homeTitle": {
+    "description": "Title of the authenticated home screen."
+  },
+  "loginTitle": "تسجيل الدخول",
+  "@loginTitle": {
+    "description": "Title of the login screen."
+  },
+  "loginHeading": "مرحباً بعودتك",
+  "@loginHeading": {
+    "description": "Heading shown on the login screen."
+  },
+  "registerTitle": "إنشاء حساب",
+  "@registerTitle": {
+    "description": "Title of the registration screen."
+  },
+  "registerHeading": "انضم إلى جمعية",
+  "@registerHeading": {
+    "description": "Heading shown on the registration screen."
+  },
+  "emailLabel": "البريد الإلكتروني",
+  "@emailLabel": {
+    "description": "Email input label."
+  },
+  "emailRequired": "أدخل بريدك الإلكتروني.",
+  "@emailRequired": {
+    "description": "Validation message for an empty email field."
+  },
+  "emailInvalid": "أدخل بريداً إلكترونياً صالحاً.",
+  "@emailInvalid": {
+    "description": "Validation message for an invalid email address."
+  },
+  "passwordLabel": "كلمة المرور",
+  "@passwordLabel": {
+    "description": "Password input label."
+  },
+  "passwordRequired": "أدخل كلمة المرور.",
+  "@passwordRequired": {
+    "description": "Validation message for an empty password field."
+  },
+  "passwordTooShort": "استخدم 8 أحرف على الأقل.",
+  "@passwordTooShort": {
+    "description": "Registration password length validation."
+  },
+  "confirmPasswordLabel": "تأكيد كلمة المرور",
+  "@confirmPasswordLabel": {
+    "description": "Password confirmation input label."
+  },
+  "passwordsDoNotMatch": "كلمتا المرور غير متطابقتين.",
+  "@passwordsDoNotMatch": {
+    "description": "Validation message for mismatched passwords."
+  },
+  "displayNameLabel": "الاسم الظاهر",
+  "@displayNameLabel": {
+    "description": "Profile display name input label."
+  },
+  "displayNameRequired": "أدخل اسمك.",
+  "@displayNameRequired": {
+    "description": "Validation message for an empty display name."
+  },
+  "displayNameTooLong": "استخدم 80 حرفاً أو أقل.",
+  "@displayNameTooLong": {
+    "description": "Validation message for an overlong display name."
+  },
+  "phoneLabel": "رقم الهاتف",
+  "@phoneLabel": {
+    "description": "Optional phone input label."
+  },
+  "phoneOptional": "اختياري",
+  "@phoneOptional": {
+    "description": "Indicates that phone number is optional."
+  },
+  "phoneTooLong": "استخدم 32 حرفاً أو أقل.",
+  "@phoneTooLong": {
+    "description": "Validation message for an overlong phone number."
+  },
+  "loginAction": "تسجيل الدخول",
+  "@loginAction": {
+    "description": "Button label to sign in."
+  },
+  "registerAction": "إنشاء حساب",
+  "@registerAction": {
+    "description": "Button label to create an account."
+  },
+  "createAccountAction": "إنشاء حساب جديد",
+  "@createAccountAction": {
+    "description": "Link from login to registration."
+  },
+  "haveAccountAction": "لديك حساب؟ سجّل الدخول",
+  "@haveAccountAction": {
+    "description": "Link from registration to login."
+  },
+  "profileTitle": "ملفي الشخصي",
+  "@profileTitle": {
+    "description": "Title of the profile screen."
+  },
+  "profileAction": "الملف الشخصي",
+  "@profileAction": {
+    "description": "Navigation action to open profile."
+  },
+  "languageLabel": "اللغة",
+  "@languageLabel": {
+    "description": "Profile language selection label."
+  },
+  "languageArabic": "العربية",
+  "@languageArabic": {
+    "description": "Arabic language option."
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "English language option."
+  },
+  "themeLabel": "المظهر",
+  "@themeLabel": {
+    "description": "Local theme preference label."
+  },
+  "themeSystem": "النظام",
+  "@themeSystem": {
+    "description": "Use system theme."
+  },
+  "themeLight": "فاتح",
+  "@themeLight": {
+    "description": "Use light theme."
+  },
+  "themeDark": "داكن",
+  "@themeDark": {
+    "description": "Use dark theme."
+  },
+  "saveAction": "حفظ التغييرات",
+  "@saveAction": {
+    "description": "Save profile edits."
+  },
+  "signOutAction": "تسجيل الخروج",
+  "@signOutAction": {
+    "description": "Sign out of the current account."
+  },
+  "profileDisplayNameRequiredError": "أدخل اسمك لإنشاء الحساب.",
+  "@profileDisplayNameRequiredError": {
+    "description": "Backend error when the registration metadata has no display name."
   }
 }

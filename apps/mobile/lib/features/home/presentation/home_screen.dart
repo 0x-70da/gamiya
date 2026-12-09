@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gamiya/core/errors/app_error.dart';
 import 'package:gamiya/core/errors/app_error_localizer.dart';
+import 'package:gamiya/core/router/app_router.dart';
+import 'package:gamiya/features/auth/presentation/auth_controller.dart';
 import 'package:gamiya/features/home/presentation/backend_status_provider.dart';
 import 'package:gamiya/l10n/generated/app_localizations.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Placeholder MVP 0 home: product intro plus a live backend healthcheck.
@@ -14,9 +17,27 @@ class HomeScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final status = ref.watch(backendStatusProvider);
+    final authState = ref.watch(authControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appName)),
+      appBar: AppBar(
+        title: Text(l10n.appName),
+        actions: [
+          IconButton(
+            tooltip: l10n.profileAction,
+            onPressed: () => context.go(AppRoutes.profile),
+            icon: const Icon(Icons.person_outline),
+          ),
+          IconButton(
+            key: const Key('home-sign-out'),
+            tooltip: l10n.signOutAction,
+            onPressed: authState.isLoading
+                ? null
+                : () => ref.read(authControllerProvider.notifier).signOut(),
+            icon: const Icon(Icons.logout),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

@@ -63,5 +63,145 @@
   "errorTitle": "Something went wrong",
   "@errorTitle": {
     "description": "Heading shown above an error message."
+  },
+  "homeTitle": "Home",
+  "@homeTitle": {
+    "description": "Title of the authenticated home screen."
+  },
+  "loginTitle": "Sign in",
+  "@loginTitle": {
+    "description": "Title of the login screen."
+  },
+  "loginHeading": "Welcome back",
+  "@loginHeading": {
+    "description": "Heading shown on the login screen."
+  },
+  "registerTitle": "Create account",
+  "@registerTitle": {
+    "description": "Title of the registration screen."
+  },
+  "registerHeading": "Join Gamiya",
+  "@registerHeading": {
+    "description": "Heading shown on the registration screen."
+  },
+  "emailLabel": "Email",
+  "@emailLabel": {
+    "description": "Email input label."
+  },
+  "emailRequired": "Enter your email address.",
+  "@emailRequired": {
+    "description": "Validation message for an empty email field."
+  },
+  "emailInvalid": "Enter a valid email address.",
+  "@emailInvalid": {
+    "description": "Validation message for an invalid email address."
+  },
+  "passwordLabel": "Password",
+  "@passwordLabel": {
+    "description": "Password input label."
+  },
+  "passwordRequired": "Enter your password.",
+  "@passwordRequired": {
+    "description": "Validation message for an empty password field."
+  },
+  "passwordTooShort": "Use at least 8 characters.",
+  "@passwordTooShort": {
+    "description": "Registration password length validation."
+  },
+  "confirmPasswordLabel": "Confirm password",
+  "@confirmPasswordLabel": {
+    "description": "Password confirmation input label."
+  },
+  "passwordsDoNotMatch": "Passwords do not match.",
+  "@passwordsDoNotMatch": {
+    "description": "Validation message for mismatched passwords."
+  },
+  "displayNameLabel": "Display name",
+  "@displayNameLabel": {
+    "description": "Profile display name input label."
+  },
+  "displayNameRequired": "Enter your name.",
+  "@displayNameRequired": {
+    "description": "Validation message for an empty display name."
+  },
+  "displayNameTooLong": "Use 80 characters or fewer.",
+  "@displayNameTooLong": {
+    "description": "Validation message for an overlong display name."
+  },
+  "phoneLabel": "Phone number",
+  "@phoneLabel": {
+    "description": "Optional phone input label."
+  },
+  "phoneOptional": "Optional",
+  "@phoneOptional": {
+    "description": "Indicates that phone number is optional."
+  },
+  "phoneTooLong": "Use 32 characters or fewer.",
+  "@phoneTooLong": {
+    "description": "Validation message for an overlong phone number."
+  },
+  "loginAction": "Sign in",
+  "@loginAction": {
+    "description": "Button label to sign in."
+  },
+  "registerAction": "Create account",
+  "@registerAction": {
+    "description": "Button label to create an account."
+  },
+  "createAccountAction": "Create a new account",
+  "@createAccountAction": {
+    "description": "Link from login to registration."
+  },
+  "haveAccountAction": "Already have an account? Sign in",
+  "@haveAccountAction": {
+    "description": "Link from registration to login."
+  },
+  "profileTitle": "Your profile",
+  "@profileTitle": {
+    "description": "Title of the profile screen."
+  },
+  "profileAction": "Profile",
+  "@profileAction": {
+    "description": "Navigation action to open profile."
+  },
+  "languageLabel": "Language",
+  "@languageLabel": {
+    "description": "Profile language selection label."
+  },
+  "languageArabic": "العربية",
+  "@languageArabic": {
+    "description": "Arabic language option."
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "English language option."
+  },
+  "themeLabel": "Appearance",
+  "@themeLabel": {
+    "description": "Local theme preference label."
+  },
+  "themeSystem": "System",
+  "@themeSystem": {
+    "description": "Use system theme."
+  },
+  "themeLight": "Light",
+  "@themeLight": {
+    "description": "Use light theme."
+  },
+  "themeDark": "Dark",
+  "@themeDark": {
+    "description": "Use dark theme."
+  },
+  "saveAction": "Save changes",
+  "@saveAction": {
+    "description": "Save profile edits."
+  },
+  "signOutAction": "Sign out",
+  "@signOutAction": {
+    "description": "Sign out of the current account."
+  },
+  "profileDisplayNameRequiredError": "Enter your name to create an account.",
+  "@profileDisplayNameRequiredError": {
+    "description": "Backend error when the registration metadata has no display name."
   }
 }
