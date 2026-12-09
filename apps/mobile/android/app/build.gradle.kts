@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // Gamiya's Android application id is stable for local and future builds.
         applicationId = "com.gamiya.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -31,8 +31,8 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // Debug signing is for local release-mode checks only. Production
+            // signing is configured with the release work in MVP 7.
             signingConfig = signingConfigs.getByName("debug")
         }
     }

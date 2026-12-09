@@ -39,8 +39,11 @@ ok "Generated Flutter files are up to date."
 log "==> dart format"
 dart format --output=none --set-exit-if-changed .
 
-log "==> flutter analyze --fatal-infos (includes riverpod_lint)"
-flutter analyze --fatal-infos
+log "==> Stop idle Gradle daemons before analysis"
+./android/gradlew --stop
+
+log "==> flutter analyze --fatal-infos --verbose (includes riverpod_lint)"
+flutter analyze --fatal-infos --verbose
 
 log "==> flutter test"
 flutter test
@@ -51,5 +54,8 @@ bash "$ROOT_DIR/scripts/ensure-android-ndk.sh"
 log "==> flutter build apk --debug"
 # shellcheck disable=SC2086 # two flags, no spaces in values
 flutter build apk --debug $defines
+
+log "==> Stop Gradle daemons after the build"
+./android/gradlew --stop
 
 ok "Mobile gate is green."

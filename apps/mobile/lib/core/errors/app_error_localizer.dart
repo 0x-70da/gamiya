@@ -10,6 +10,8 @@ extension AppErrorLocalization on AppError {
   String localizedMessage(AppLocalizations l10n) => switch (this) {
     NetworkError() => l10n.errorNetwork,
     AuthError() => l10n.errorAuth,
+    ValidationError(code: 'PROFILE_DISPLAY_NAME_REQUIRED') =>
+      l10n.profileDisplayNameRequiredError,
     ValidationError() => l10n.errorValidation,
     NotFoundError() => l10n.errorNotFound,
     ServerError() => l10n.errorServer,

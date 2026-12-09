@@ -79,8 +79,8 @@ MVP 0. Later MVPs will publish only the tables that need live updates and rely o
 
 ## Edge Functions
 
-None in MVP 0. `supabase/config.jsonc` disables the local edge runtime until the first
-function is added (MVP 5). `pnpm check:backend` automatically runs `deno lint`,
+None in MVP 0 or MVP 1. `supabase/config.jsonc` disables the local edge runtime until
+the first function is added (MVP 5). `pnpm check:backend` automatically runs `deno lint`,
 `deno check` and `deno test` once `supabase/functions/**/*.ts` exists.
 
 ## Auth and profile client contract
