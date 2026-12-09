@@ -2,6 +2,35 @@
 
 Short, ADR-style notes for non-obvious choices. Newest entries at the top.
 
+## MVP 1 — Auth & profile
+
+### Persist language on the profile and theme on the device
+
+- **Decision:** `profiles.locale` stores the user's `ar`/`en` language preference
+  in Supabase; theme mode is persisted locally with the existing
+  `shared_preferences` dependency.
+- **Why:** the product schema already defines `profiles.locale`, while no
+  account-level theme field exists. Language should follow the user between
+  devices; theme remains a device preference without adding an out-of-scope
+  database column.
+
+### Restrict profile writes with column privileges and self-row RLS
+
+- **Decision:** clients may update only `display_name`, `phone`, and `locale`
+  on their own `profiles` row. A database trigger creates rows from sign-up
+  metadata and manages `updated_at`; clients have no insert/delete grant.
+- **Why:** this matches the MVP requirement to let users manage their profile
+  while preventing identity/timestamp reassignment and keeping profile creation
+  atomic with Auth sign-up.
+
+### Require display name in sign-up metadata
+
+- **Decision:** the sign-up form requires a trimmed 1–80 character display name,
+  and the Auth trigger rejects missing or invalid metadata with the stable code
+  `PROFILE_DISPLAY_NAME_REQUIRED`.
+- **Why:** profile creation must not yield a successful account with an empty
+  name or a fabricated fallback. The server validates independently of the UI.
+
 ## MVP 0 — Foundations
 
 ### Android NDK lives on the large `/tmp` volume
