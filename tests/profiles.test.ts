@@ -25,14 +25,24 @@ function createAnonClient() {
 
 async function signUp(displayName?: string) {
   const client = createAnonClient();
-  const email = `mvp1-${randomUUID()}@example.test`;
-  const { data, error } = await client.auth.signUp({
+  const email = `mvp1-${randomUUID()}@example.com`;
+  const password = `Mvp1-${randomUUID()}!`;
+  const { data, error } = await createClient<Database>(
+    env.SUPABASE_URL,
+    env.SUPABASE_SERVICE_ROLE_KEY,
+    clientOptions,
+  ).auth.admin.createUser({
     email,
-    password: `Mvp1-${randomUUID()}!`,
-    options: { data: displayName === undefined ? {} : { display_name: displayName } },
+    password,
+    email_confirm: true,
+    user_metadata: displayName === undefined ? {} : { display_name: displayName },
   });
 
   if (data.user) userIds.push(data.user.id);
+  if (data.user) {
+    const { error: signInError } = await client.auth.signInWithPassword({ email, password });
+    if (signInError) throw signInError;
+  }
   return { client, data, error };
 }
 

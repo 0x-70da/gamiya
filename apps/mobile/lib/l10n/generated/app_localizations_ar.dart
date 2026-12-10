@@ -63,6 +63,175 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeTitle => 'الرئيسية';
 
   @override
+  String get myGamiyasTitle => 'جمعياتي';
+
+  @override
+  String get gamiyaEmptyTitle => 'ابدأ جمعية ادخار جديدة';
+
+  @override
+  String get gamiyaEmptyBody => 'أنشئ جمعية وادعُ أعضاءك للانضمام.';
+
+  @override
+  String get createGamiyaAction => 'إنشاء جمعية';
+
+  @override
+  String get joinGamiyaAction => 'الانضمام برمز دعوة';
+
+  @override
+  String get createGamiyaTitle => 'جمعية جديدة';
+
+  @override
+  String get wizardStepName => 'الاسم';
+
+  @override
+  String get wizardStepContribution => 'المساهمة';
+
+  @override
+  String get wizardStepSchedule => 'الموعد والترتيب';
+
+  @override
+  String get wizardStepReview => 'المراجعة';
+
+  @override
+  String get gamiyaNameLabel => 'اسم الجمعية';
+
+  @override
+  String get gamiyaNameRequired => 'أدخل اسماً من حرف إلى ٨٠ حرفاً.';
+
+  @override
+  String get gamiyaAmountLabel => 'المساهمة بالجنيه المصري';
+
+  @override
+  String get gamiyaAmountInvalid =>
+      'أدخل مبلغاً أكبر من صفر وبحد أقصى منزلتين عشريتين.';
+
+  @override
+  String get gamiyaFrequencyLabel => 'تكرار المساهمة';
+
+  @override
+  String get frequencyWeekly => 'أسبوعياً';
+
+  @override
+  String get frequencyBiweekly => 'كل أسبوعين';
+
+  @override
+  String get frequencyMonthly => 'شهرياً';
+
+  @override
+  String get gamiyaStartDateLabel => 'تاريخ البداية';
+
+  @override
+  String get gamiyaPayoutOrderLabel => 'ترتيب الاستلام';
+
+  @override
+  String get payoutManual => 'أحدده لاحقاً';
+
+  @override
+  String get payoutRandom => 'قرعة عشوائية لاحقاً';
+
+  @override
+  String get maxMembersLabel => 'الحد الأقصى للأعضاء (يشمل المنظّم)';
+
+  @override
+  String get wizardNext => 'التالي';
+
+  @override
+  String get wizardBack => 'السابق';
+
+  @override
+  String get wizardCreate => 'إنشاء الجمعية';
+
+  @override
+  String get gamiyaDetailsTitle => 'تفاصيل الجمعية';
+
+  @override
+  String get membersTitle => 'الأعضاء';
+
+  @override
+  String get organizerRole => 'المنظّم';
+
+  @override
+  String get memberRole => 'عضو';
+
+  @override
+  String get inviteAction => 'إنشاء رمز دعوة ومشاركته';
+
+  @override
+  String get inviteCodeLabel => 'رمز الدعوة';
+
+  @override
+  String inviteCreatedMessage(String code) {
+    return 'رمز الدعوة: $code';
+  }
+
+  @override
+  String inviteShareMessage(String name, String code) {
+    return 'أهلاً! انضم إلى جمعية «$name» في تطبيق جمعية. استخدم رمز الدعوة: $code';
+  }
+
+  @override
+  String get joinGamiyaTitle => 'الانضمام إلى جمعية';
+
+  @override
+  String get inviteCodeInputLabel => 'رمز الدعوة';
+
+  @override
+  String get joinGamiyaSubmit => 'انضمام';
+
+  @override
+  String get leaveGamiyaAction => 'مغادرة الجمعية';
+
+  @override
+  String get removeMemberAction => 'إزالة العضو';
+
+  @override
+  String get cancelGamiyaAction => 'إلغاء الجمعية';
+
+  @override
+  String get gamiyaCancelledMessage => 'تم إلغاء الجمعية.';
+
+  @override
+  String get gamiyaJoinedMessage => 'انضممت إلى الجمعية.';
+
+  @override
+  String get gamiyaNotFoundMessage => 'لم نعثر على الجمعية المطلوبة.';
+
+  @override
+  String get gamiyaFullMessage => 'وصلت الجمعية إلى الحد الأقصى للأعضاء.';
+
+  @override
+  String get inviteInvalidMessage => 'رمز الدعوة غير صالح أو منتهي أو ملغى.';
+
+  @override
+  String get gamiyaPermissionMessage => 'ليس لديك صلاحية لتنفيذ هذا الإجراء.';
+
+  @override
+  String get gamiyaMutationError => 'تعذّر إكمال الإجراء. حاول مرة أخرى.';
+
+  @override
+  String get gamiyaStatusDraft => 'مسودة';
+
+  @override
+  String get gamiyaStatusCancelled => 'ملغاة';
+
+  @override
+  String get gamiyaStatusActive => 'نشطة';
+
+  @override
+  String get gamiyaStatusCompleted => 'مكتملة';
+
+  @override
+  String get gamiyaLoadError => 'تعذّر تحميل الجمعيات.';
+
+  @override
+  String get gamiyaContribution => 'المساهمة';
+
+  @override
+  String gamiyaMembersCount(int count) {
+    return '$count أعضاء';
+  }
+
+  @override
   String get loginTitle => 'تسجيل الدخول';
 
   @override
@@ -163,4 +332,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileDisplayNameRequiredError => 'أدخل اسمك لإنشاء الحساب.';
+
+  @override
+  String get inviteCodeHint => 'مثال: AB12CD34';
+
+  @override
+  String get memberUnknownName => 'عضو';
+
+  @override
+  String get gamiyaCancelConfirm => 'هل تريد إلغاء هذه الجمعية؟';
+
+  @override
+  String get gamiyaLeaveConfirm => 'هل تريد مغادرة هذه الجمعية؟';
+
+  @override
+  String get confirmAction => 'تأكيد';
 }

@@ -10,6 +10,20 @@ extension AppErrorLocalization on AppError {
   String localizedMessage(AppLocalizations l10n) => switch (this) {
     NetworkError() => l10n.errorNetwork,
     AuthError() => l10n.errorAuth,
+    ValidationError(code: 'NOT_AUTHENTICATED' || 'NOT_ORGANIZER') =>
+      l10n.gamiyaPermissionMessage,
+    ValidationError(code: 'GAMIYA_NOT_FOUND' || 'INVITE_NOT_FOUND') =>
+      l10n.gamiyaNotFoundMessage,
+    ValidationError(code: 'GAMIYA_FULL') => l10n.gamiyaFullMessage,
+    ValidationError(code: 'INVALID_INVITE' || 'INVALID_INVITE_EXPIRY') =>
+      l10n.inviteInvalidMessage,
+    ValidationError(
+      code: 'ALREADY_MEMBER' ||
+          'MEMBER_NOT_FOUND' ||
+          'CANNOT_REMOVE_ORGANIZER' ||
+          'ORGANIZER_CANNOT_LEAVE',
+    ) =>
+      l10n.gamiyaMutationError,
     ValidationError(code: 'PROFILE_DISPLAY_NAME_REQUIRED') =>
       l10n.profileDisplayNameRequiredError,
     ValidationError() => l10n.errorValidation,

@@ -8,6 +8,8 @@ import 'package:gamiya/features/auth/domain/auth_repository.dart';
 import 'package:gamiya/features/auth/domain/auth_user.dart';
 import 'package:gamiya/features/auth/presentation/auth_controller.dart';
 import 'package:gamiya/features/auth/presentation/login_screen.dart';
+import 'package:gamiya/features/gamiyas/domain/gamiya.dart';
+import 'package:gamiya/features/gamiyas/presentation/gamiya_providers.dart';
 import 'package:gamiya/features/home/domain/backend_status_repository.dart';
 import 'package:gamiya/features/home/presentation/backend_status_provider.dart';
 import 'package:gamiya/features/profile/domain/profile_repository.dart';
@@ -114,6 +116,7 @@ void main() {
       ProviderScope(
         overrides: [
           authRepositoryProvider.overrideWithValue(authRepository),
+          myGamiyasProvider.overrideWith((ref) async => <Gamiya>[]),
           profileRepositoryProvider.overrideWithValue(_FakeProfileRepository()),
           backendStatusRepositoryProvider.overrideWithValue(
             _FakeBackendStatusRepository(),
@@ -148,7 +151,7 @@ void main() {
     await tester.tap(find.byKey(const Key('register-submit')));
     await tester.pumpAndSettle();
 
-    expect(find.text('أهلاً بك في جمعية'), findsOneWidget);
+    expect(find.text('ابدأ جمعية ادخار جديدة'), findsOneWidget);
     await tester.tap(find.byTooltip('تسجيل الخروج'));
     await tester.pumpAndSettle();
 
@@ -164,7 +167,7 @@ void main() {
     await tester.tap(find.byKey(const Key('login-submit')));
     await tester.pumpAndSettle();
 
-    expect(find.text('أهلاً بك في جمعية'), findsOneWidget);
+    expect(find.text('ابدأ جمعية ادخار جديدة'), findsOneWidget);
     await authRepository.changes.close();
   });
 }

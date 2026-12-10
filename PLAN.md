@@ -9,7 +9,7 @@
 - [x] MVP 0 — Foundations
 - [x] MVP 1 — Auth & profile
 - [x] Chore R — CI + GitHub Releases pipeline (do this BEFORE MVP 2)
-- [ ] MVP 2 — Create gamiya & membership
+- [x] MVP 2 — Create gamiya & membership
 - [ ] MVP 3 — Start, payout order & schedule
 - [ ] MVP 4 — Contribution tracking (with Realtime)
 - [ ] MVP 5 — Notifications & reminders

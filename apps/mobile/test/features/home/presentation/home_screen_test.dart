@@ -8,30 +8,65 @@ import 'package:gamiya/core/theme/theme_preference_provider.dart';
 import 'package:gamiya/features/auth/domain/auth_repository.dart';
 import 'package:gamiya/features/auth/domain/auth_user.dart';
 import 'package:gamiya/features/auth/presentation/auth_controller.dart';
-import 'package:gamiya/features/home/domain/backend_status_repository.dart';
-import 'package:gamiya/features/home/presentation/backend_status_provider.dart';
+import 'package:gamiya/features/gamiyas/domain/gamiya.dart';
+import 'package:gamiya/features/gamiyas/domain/gamiya_repository.dart';
+import 'package:gamiya/features/gamiyas/presentation/gamiya_providers.dart';
 import 'package:gamiya/features/profile/domain/profile_repository.dart';
 import 'package:gamiya/features/profile/domain/user_profile.dart';
 import 'package:gamiya/features/profile/presentation/profile_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
-final class _FakeBackendStatusRepository implements BackendStatusRepository {
-  new({this.error, this.pending = false});
+final class _FakeGamiyaRepository implements GamiyaRepository {
+  new({this.gamiyas = const [], this.error, this.pending = false});
 
+  final List<Gamiya> gamiyas;
   final AppError? error;
   final bool pending;
 
   @override
-  Future<void> ping() async {
-    if (pending) {
-      // Never completes: used to assert the loading state.
-      await Completer<void>().future;
-    }
-    if (error != null) {
-      throw error!;
-    }
+  Future<List<Gamiya>> listMyGamiyas() async {
+    if (pending) await Completer<void>().future;
+    if (error != null) throw error!;
+    return gamiyas;
   }
+
+  @override
+  Future<Gamiya> getGamiya(String gamiyaId) async => _testGamiya;
+
+  @override
+  Stream<List<GamiyaMember>> watchMembers(String gamiyaId) =>
+      Stream.value(const []);
+
+  @override
+  Future<String> createGamiya(GamiyaDraftInput input) async => 'group-id';
+
+  @override
+  Future<String> createInvite(String gamiyaId) async => 'AB12CD34';
+
+  @override
+  Future<String> joinGamiya(String code) async => 'group-id';
+
+  @override
+  Future<void> leaveGamiya(String gamiyaId) async {}
+
+  @override
+  Future<void> removeMember(String gamiyaId, String userId) async {}
+
+  @override
+  Future<void> cancelGamiya(String gamiyaId) async {}
 }
+
+final _testGamiya = Gamiya(
+  id: 'group-id',
+  name: 'Test group',
+  organizerId: 'user-id',
+  contributionAmount: 12550,
+  frequency: 'monthly',
+  startDate: DateTime(2027, 1, 15),
+  payoutOrderMode: 'manual',
+  maxMembers: 3,
+  status: 'draft',
+);
 
 final class _FakeAuthRepository implements AuthRepository {
   @override
@@ -88,12 +123,12 @@ final class _FakeThemeRepository implements ThemePreferenceRepository {
 Future<void> _pumpHome(
   WidgetTester tester, {
   required Locale locale,
-  required BackendStatusRepository repository,
+  required _FakeGamiyaRepository repository,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        backendStatusRepositoryProvider.overrideWithValue(repository),
+        gamiyaRepositoryProvider.overrideWithValue(repository),
         authRepositoryProvider.overrideWithValue(_FakeAuthRepository()),
         profileRepositoryProvider.overrideWithValue(
           const _FakeProfileRepository(),
@@ -108,96 +143,79 @@ Future<void> _pumpHome(
 }
 
 void main() {
-  testWidgets('renders Arabic home in RTL with a connected backend', (
-    tester,
-  ) async {
+  testWidgets('renders the Arabic empty state in RTL', (tester) async {
     await _pumpHome(
       tester,
       locale: const Locale('ar'),
-      repository: _FakeBackendStatusRepository(),
+      repository: _FakeGamiyaRepository(),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('جمعية'), findsOneWidget);
-    expect(find.text('أهلاً بك في جمعية'), findsOneWidget);
-    expect(find.text('متصل بالخادم'), findsOneWidget);
+    expect(find.text('جمعياتي'), findsOneWidget);
+    expect(find.text('ابدأ جمعية ادخار جديدة'), findsOneWidget);
+    expect(find.text('أنشئ جمعية وادعُ أعضاءك للانضمام.'), findsOneWidget);
     expect(
-      Directionality.of(tester.element(find.text('جمعية'))),
+      Directionality.of(tester.element(find.text('ابدأ جمعية ادخار جديدة'))),
       TextDirection.rtl,
     );
   });
 
-  testWidgets('renders English home in LTR', (tester) async {
+  testWidgets('renders the English empty state in LTR', (tester) async {
     await _pumpHome(
       tester,
       locale: const Locale('en'),
-      repository: _FakeBackendStatusRepository(),
+      repository: _FakeGamiyaRepository(),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Gamiya'), findsWidgets);
-    expect(find.text('Connected to the backend'), findsOneWidget);
+    expect(find.text('My gamiyas'), findsOneWidget);
+    expect(find.text('Start a savings group'), findsOneWidget);
     expect(
-      Directionality.of(tester.element(find.text('Gamiya').first)),
+      Directionality.of(tester.element(find.text('Start a savings group'))),
       TextDirection.ltr,
     );
   });
 
-  testWidgets('shows the loading state while the ping is in flight', (
+  testWidgets('lists a joined group with a localized currency amount', (
+    tester,
+  ) async {
+    await _pumpHome(
+      tester,
+      locale: const Locale('en'),
+      repository: _FakeGamiyaRepository(gamiyas: [_testGamiya]),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Test group'), findsOneWidget);
+    expect(find.textContaining('EGP 125.50'), findsOneWidget);
+    expect(find.text('Draft'), findsOneWidget);
+  });
+
+  testWidgets('shows a loading state while the group list loads', (
     tester,
   ) async {
     await _pumpHome(
       tester,
       locale: const Locale('ar'),
-      repository: _FakeBackendStatusRepository(pending: true),
+      repository: _FakeGamiyaRepository(pending: true),
     );
     await tester.pump();
 
-    expect(find.text('جارٍ التحقق من الاتصال…'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
-  testWidgets('shows the English loading state', (tester) async {
+  testWidgets('shows a localized error and retry action', (tester) async {
     await _pumpHome(
       tester,
       locale: const Locale('en'),
-      repository: _FakeBackendStatusRepository(pending: true),
-    );
-    await tester.pump();
-
-    expect(find.text('Checking connection…'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-  });
-
-  testWidgets('shows the English error and a retry action', (tester) async {
-    await _pumpHome(
-      tester,
-      locale: const Locale('en'),
-      repository: _FakeBackendStatusRepository(error: const ServerError()),
+      repository: _FakeGamiyaRepository(error: const NetworkError()),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Could not reach the backend'), findsOneWidget);
     expect(
-      find.text('Something went wrong on our side. Please try again.'),
+      find.text('No internet connection. Check your network and try again.'),
       findsOneWidget,
     );
     expect(find.text('Try again'), findsOneWidget);
-  });
-
-  testWidgets('shows a localized error and a retry action', (tester) async {
-    await _pumpHome(
-      tester,
-      locale: const Locale('ar'),
-      repository: _FakeBackendStatusRepository(error: const NetworkError()),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('تعذّر الوصول إلى الخادم'), findsOneWidget);
-    expect(
-      find.text('لا يوجد اتصال بالإنترنت. تحقق من الشبكة ثم أعد المحاولة.'),
-      findsOneWidget,
-    );
-    expect(find.text('إعادة المحاولة'), findsOneWidget);
   });
 }
