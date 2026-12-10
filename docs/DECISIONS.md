@@ -29,6 +29,11 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
   both predicates into the existing authenticated SELECT policy; foreign-key
   indexes remain even while new and unused because they support required lookup
   and delete paths.
+- **Hosted test cleanup:** test users are created through the Auth admin API to
+  avoid external email delivery and rate limits. A narrow `service_role` DELETE
+  grant on `gamiyas` lets tests remove only their recorded gamiya IDs; cascading
+  foreign keys clean up the associated test rows before the helper deletes its
+  own Auth users.
 
 ## Chore R — CI, releases, and hosted backend tooling
 

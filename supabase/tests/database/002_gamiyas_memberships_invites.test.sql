@@ -38,19 +38,35 @@ select ok(
 );
 
 select ok(
-  not has_table_privilege('authenticated', 'public.gamiyas', 'INSERT,UPDATE,DELETE')
-    and not has_table_privilege('authenticated', 'public.memberships', 'INSERT,UPDATE,DELETE')
-    and not has_table_privilege('authenticated', 'public.invites', 'INSERT,UPDATE,DELETE')
-    and not has_table_privilege('authenticated', 'public.activity_events', 'INSERT,UPDATE,DELETE'),
+  not has_table_privilege('authenticated', 'public.gamiyas', 'INSERT')
+    and not has_table_privilege('authenticated', 'public.gamiyas', 'UPDATE')
+    and not has_table_privilege('authenticated', 'public.gamiyas', 'DELETE')
+    and not has_table_privilege('authenticated', 'public.memberships', 'INSERT')
+    and not has_table_privilege('authenticated', 'public.memberships', 'UPDATE')
+    and not has_table_privilege('authenticated', 'public.memberships', 'DELETE')
+    and not has_table_privilege('authenticated', 'public.invites', 'INSERT')
+    and not has_table_privilege('authenticated', 'public.invites', 'UPDATE')
+    and not has_table_privilege('authenticated', 'public.invites', 'DELETE')
+    and not has_table_privilege('authenticated', 'public.activity_events', 'INSERT')
+    and not has_table_privilege('authenticated', 'public.activity_events', 'UPDATE')
+    and not has_table_privilege('authenticated', 'public.activity_events', 'DELETE'),
   'authenticated cannot directly mutate business tables'
 );
 
 select ok(
-  not has_table_privilege('service_role', 'public.gamiyas', 'INSERT,UPDATE,DELETE')
-    and not has_table_privilege('service_role', 'public.memberships', 'INSERT,UPDATE,DELETE')
-    and not has_table_privilege('service_role', 'public.invites', 'INSERT,UPDATE,DELETE')
-    and not has_table_privilege('service_role', 'public.activity_events', 'INSERT,UPDATE,DELETE'),
-  'service_role has no direct business table mutation grants'
+  has_table_privilege('service_role', 'public.gamiyas', 'DELETE')
+    and not has_table_privilege('service_role', 'public.gamiyas', 'INSERT')
+    and not has_table_privilege('service_role', 'public.gamiyas', 'UPDATE')
+    and not has_table_privilege('service_role', 'public.memberships', 'INSERT')
+    and not has_table_privilege('service_role', 'public.memberships', 'UPDATE')
+    and not has_table_privilege('service_role', 'public.memberships', 'DELETE')
+    and not has_table_privilege('service_role', 'public.invites', 'INSERT')
+    and not has_table_privilege('service_role', 'public.invites', 'UPDATE')
+    and not has_table_privilege('service_role', 'public.invites', 'DELETE')
+    and not has_table_privilege('service_role', 'public.activity_events', 'INSERT')
+    and not has_table_privilege('service_role', 'public.activity_events', 'UPDATE')
+    and not has_table_privilege('service_role', 'public.activity_events', 'DELETE'),
+  'service_role can delete test-owned gamiyas for cleanup only'
 );
 
 select ok(
