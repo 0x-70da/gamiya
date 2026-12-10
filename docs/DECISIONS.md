@@ -2,6 +2,81 @@
 
 Short, ADR-style notes for non-obvious choices. Newest entries at the top.
 
+## Chore R — CI, releases, and hosted backend tooling
+
+### Backend tooling without Docker
+
+- **Migration source:** committed files in `supabase/migrations/` remain the schema
+  source of truth. For the hosted dev project, apply a reviewed migration through
+  the Supabase MCP `apply_migration` tool, then verify it appears in
+  `list_migrations`, check security and performance with `get_advisors`, and
+  regenerate `tests/types/database.ts` with `generate_typescript_types`. Never use
+  `execute_sql` for ad-hoc DDL.
+- **Database tests:** the SQL files in `supabase/tests/database/` are pgTAP scripts;
+  each opens a transaction and rolls it back. The Supabase CLI supports
+  `supabase test db --remote` when explicitly targeted at the dev project. The
+  MCP `execute_sql` tool can also run a reviewed transactional test script. Do
+  not run tests against production.
+- **Vitest:** `pnpm exec vitest run --config tests/vitest.config.ts` targets the
+  project in root `.env` using `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and
+  `SUPABASE_SERVICE_ROLE_KEY`. Tests create unique `@example.test` users and
+  clean up only the user IDs they created. `scripts/check-backend.sh` does not use
+  this hosted flow: it starts local Supabase, runs `supabase db reset`, then runs
+  lint, pgTAP, type checks, and Vitest. Do not run that script in this no-Docker
+  Codespace; it is a legacy local-stack gate.
+- **CLI targeting:** `supabase db lint --remote`, `supabase test db --remote`,
+  `supabase gen types typescript --remote --schema public`, and `supabase db push
+--remote` target a linked/explicit remote project. These commands require the
+  project link and database credentials to be verified first. The CLI commands
+  without `--remote` target local Supabase. `scripts/gen-types.sh` currently uses
+  the local target by default.
+- **Current access limitation:** in the Chore R session, the Supabase MCP project
+  listing did not include a Gamiya dev project, and this checkout had no linked
+  project ref. No remote project operation was run. Verify the MCP binding or
+  CLI project target before any future hosted database work; never guess based on
+  the currently visible project.
+
+### Keep one Flutter version source and build APKs in Actions
+
+- **Decision:** `.flutter-version` pins Flutter 3.50.2, matching the SDK used by
+  the repository. CI and release workflows read that file. `pnpm check:mobile`
+  stops after codegen, format, analyze, and tests; CI owns debug APK builds and
+  the release workflow owns signed arm64 APKs.
+- **Why:** the Codespace workspace filesystem is constrained, while GitHub-hosted
+  runners have enough space for Gradle. Keeping APK builds out of the local mobile
+  gate makes routine analysis and widget tests usable here.
+
+### Use well-known major tags for GitHub Actions
+
+- **Decision:** workflow dependencies use the action publishers' well-known major
+  tags: `actions/checkout@v4`, `actions/setup-java@v4`,
+  `actions/setup-node@v4`, `pnpm/action-setup@v4`,
+  `subosito/flutter-action@v2`, `actions/upload-artifact@v4`,
+  `denoland/setup-deno@v2`, and `softprops/action-gh-release@v2`.
+- **Why:** Chore R permits full commit SHAs or well-known major versions. Major
+  tags keep the workflow readable while limiting updates to compatible major
+  releases; review action major upgrades as dependency changes.
+
+### Load Android release signing only from ignored key.properties
+
+- **Decision:** Gradle reads `apps/mobile/android/key.properties` when present and
+  uses its release signing config. Without that file, release-mode builds use
+  debug signing for local checks. The release workflow writes the ignored
+  keystore and properties from GitHub secrets and fails with the missing setting
+  names if any required secret or repository variable is empty.
+- **Why:** signing material must never enter source control, and CI debug APKs do
+  not need the production keystore.
+
+### Dispatch retroactive releases from main
+
+- **Decision:** tag-push releases build from the pushed tag ref. A manual release
+  dispatch must run from `main`; its required `tag` input selects the existing
+  release tag while the workflow uses the merged release configuration and
+  matching `pubspec.yaml` version.
+- **Why:** MVP 1's `mvp-1` tag predates the release pipeline. This permits its
+  first signed APK to be published without moving the existing tag. Dispatches
+  from any other branch fail before signing or publishing.
+
 ## MVP 1 — Auth & profile
 
 ### Keep production signing out of MVP 1
@@ -73,7 +148,9 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
 
 - **Decision:** `scripts/ensure-android-ndk.sh` installs the NDK that Flutter
   requires (`28.2.13676358`) under `${TMPDIR:-/tmp}/gamiya-android-sdk` and exposes it
-  as `<android-sdk>/ndk` (a symlink). `doctor`, `check:mobile` and `e2e:mobile` run it.
+  as `<android-sdk>/ndk` (a symlink). `doctor` and the legacy local `e2e:mobile`
+  script run it. `check:mobile` no longer provisions the NDK because it no longer
+  builds an APK.
 - **Why:** Flutter 3.50 forces NDK provisioning for every Android build
   (`FlutterPluginUtils.forceNdkDownload`). The Codespace root overlay has ~5 GB free
   after the base image and the emulator system images; `/tmp` is a separate 118 GB
@@ -93,7 +170,7 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
 - **Why:** `-all` adds sources and documentation (~790 MB unpacked) that no build here
   uses, and a warm Gradle user home takes ~3.6 GB. Together with the NDK that filled
   the ~5 GB free on the root overlay and the build failed with `No space left on
-  device`. `/tmp` is a separate 118 GB volume. Build behaviour is identical; only the
+device`. `/tmp` is a separate 118 GB volume. Build behaviour is identical; only the
   first build after a Codespace restart is slower because the caches are cold.
 
 ### Mobile quality baseline: `very_good_analysis` + riverpod_lint plugin
@@ -159,14 +236,15 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
   experimental stack adds risk; the CLI is the source of truth. Scripts read status
   through the CLI rather than parsing the config file.
 
-### Lightweight local Supabase stack
+### MVP 0 local Supabase stack (legacy local tooling)
 
-- **Decision:** locally disable Studio, Storage, Edge runtime, Analytics/vector and the
-  pooler. Keep Auth, PostgREST, Realtime, Postgres, Kong and Mailpit.
-- **Why:** the Codespace disk is 32 GB and the default image set exhausted it during
-  MVP 0. None of the disabled services is used by the MVP 0 gates. Re-enable the Edge
-  runtime in MVP 5 (and Storage only if a future MVP needs it); record that change in
-  this file.
+- **Decision:** the checked-in `supabase/config.jsonc` and scripts describe an
+  optional local stack with Studio, Storage, Edge runtime, Analytics/vector, and
+  pooler disabled. The current Codespace workflow uses the hosted dev project and
+  must not start this local stack.
+- **Why:** local stack configuration and `ensure-supabase.sh` were created for MVP 0.
+  Chore R records the hosted workflow above. `pnpm check:backend` is still the legacy
+  local command and performs a local database reset; it is not the hosted-dev gate.
 
 ### `public.ping()` is a security-definer RPC with explicit grants
 

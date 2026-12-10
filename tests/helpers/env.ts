@@ -20,7 +20,7 @@ if (!parsed.success) {
     [
       'Invalid/missing backend environment variables.',
       ...details,
-      'Copy .env.example to .env and fill the values printed by `pnpm supabase:start`.',
+      'Copy .env.example to .env and fill it with the hosted dev project URL, publishable key, and service-role key for test cleanup.',
     ].join('\n'),
   );
 }

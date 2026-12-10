@@ -4,23 +4,36 @@ Status: **MVP 1 — auth & profile**.
 Source of truth for schema changes: `supabase/migrations/`. This file documents the
 contract that the mobile app and tests rely on.
 
-## Local stack
+## Environments and backend tooling
 
-| Item          | Value                                                                 |
-| ------------- | --------------------------------------------------------------------- |
-| Config file   | `supabase/config.jsonc` (Supabase CLI 3.x default; JSON with comments) |
-| API           | `http://127.0.0.1:54321`                                              |
-| Postgres      | `postgresql://postgres:postgres@127.0.0.1:54322/postgres`             |
-| Mailpit       | `http://127.0.0.1:54324`                                              |
-| Email signup  | enabled; email confirmations **disabled** locally                      |
-| Realtime      | enabled (no tables published yet)                                     |
-| Studio        | disabled locally (not required by the gates)                          |
-| Storage       | disabled locally (not used in the MVP scope)                          |
-| Edge runtime  | disabled locally until MVP 5; enable it when the first function lands |
-| Analytics / vector / pooler | disabled locally to keep the Codespace stack lightweight   |
+The app and tests target the hosted **dev** Supabase project. Its URL and
+publishable key come from `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`; the
+private release workflow receives these as GitHub repository variables. Do not
+put a service-role key in the app or its build arguments.
 
-The mobile app reaches the API from the Android emulator through
-`adb reverse tcp:54321 tcp:54321` and uses `http://127.0.0.1:54321`.
+`supabase/config.jsonc`, `scripts/ensure-supabase.sh`, and
+`scripts/check-backend.sh` are legacy local-stack tooling. The latter starts
+Docker-backed Supabase and runs `supabase db reset`, then local lint, pgTAP,
+type checks, Vitest, and conditional Deno checks. These commands do not target the
+hosted dev project. This Codespace must not start Docker or run a project reset.
+The root `pnpm check:backend` therefore is not the hosted-dev backend gate.
+
+For hosted dev work, use the Supabase MCP scoped to the verified Gamiya dev
+project: apply committed migration SQL with `apply_migration`; confirm the
+history with `list_migrations`; run security/performance advisors; and regenerate
+types with `generate_typescript_types`. The SQL tests in
+`supabase/tests/database/` are pgTAP scripts wrapped in `begin`/`rollback`; run
+them only against dev using the documented MCP flow or `supabase test db
+--remote` after explicitly verifying the CLI target. Vitest uses the values in
+root `.env`, creates uniquely named users, and cleans up only IDs it created.
+
+The CLI also supports `supabase db lint --remote` and
+`supabase gen types typescript --remote --schema public`. By default, these
+commands target the local stack; `scripts/gen-types.sh` currently uses that
+default. See [DECISIONS.md](DECISIONS.md#backend-tooling-without-docker) for the
+full command mapping and safety boundary. In the Chore R environment, the MCP
+project listing did not include a Gamiya dev project and the checkout was not
+linked to a project ref, so no remote database operation was performed.
 
 ## Tables
 
@@ -29,14 +42,14 @@ The mobile app reaches the API from the Android emulator through
 One profile per Auth user. The row is created by the `auth.users` insert trigger
 in the same transaction as sign-up; clients cannot create or delete profile rows.
 
-| Column | Type | Contract |
-| ------ | ---- | -------- |
-| `id` | `uuid` | Primary key and `auth.users(id)` foreign key (`on delete cascade`) |
-| `display_name` | `text` | Required, trimmed, 1–80 characters; initialized from `raw_user_meta_data.display_name` |
-| `phone` | `text` | Optional, at most 32 characters |
-| `locale` | `text` | `ar` or `en`; defaults to `ar` |
-| `created_at` | `timestamptz` | Database-generated, immutable to clients |
-| `updated_at` | `timestamptz` | Database-managed on profile updates; immutable to clients |
+| Column         | Type          | Contract                                                                               |
+| -------------- | ------------- | -------------------------------------------------------------------------------------- |
+| `id`           | `uuid`        | Primary key and `auth.users(id)` foreign key (`on delete cascade`)                     |
+| `display_name` | `text`        | Required, trimmed, 1–80 characters; initialized from `raw_user_meta_data.display_name` |
+| `phone`        | `text`        | Optional, at most 32 characters                                                        |
+| `locale`       | `text`        | `ar` or `en`; defaults to `ar`                                                         |
+| `created_at`   | `timestamptz` | Database-generated, immutable to clients                                               |
+| `updated_at`   | `timestamptz` | Database-managed on profile updates; immutable to clients                              |
 
 RLS is enabled. Authenticated users may select and update only their own row.
 Column grants limit updates to `display_name`, `phone`, and `locale`; there is no
@@ -68,8 +81,8 @@ column-level update grants.
 RPCs raise stable `SNAKE_CASE` codes as the exception message (for example
 `NOT_ORGANIZER`). The client maps each code to a localized message. Registry:
 
-| Code | Meaning | RPC(s) |
-| ---- | ------- | ------ |
+| Code                            | Meaning                                                                  | RPC(s)                   |
+| ------------------------------- | ------------------------------------------------------------------------ | ------------------------ |
 | `PROFILE_DISPLAY_NAME_REQUIRED` | Sign-up metadata must contain a trimmed display name of 1–80 characters. | Auth user insert trigger |
 
 ## Realtime
@@ -79,9 +92,10 @@ MVP 0. Later MVPs will publish only the tables that need live updates and rely o
 
 ## Edge Functions
 
-None in MVP 0 or MVP 1. `supabase/config.jsonc` disables the local edge runtime until
-the first function is added (MVP 5). `pnpm check:backend` automatically runs `deno lint`,
-`deno check` and `deno test` once `supabase/functions/**/*.ts` exists.
+None in MVP 0 or MVP 1. `supabase/config.jsonc` disables the legacy local edge runtime
+until the first function is added (MVP 5). The legacy `pnpm check:backend` script
+conditionally runs `deno lint`, `deno check`, and `deno test` once
+`supabase/functions/**/*.ts` exists.
 
 ## Auth and profile client contract
 
@@ -104,30 +118,34 @@ the first function is added (MVP 5). `pnpm check:backend` automatically runs `de
 - The app receives only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, injected as
   `--dart-define`s by `scripts/dart-defines.sh`. The secret/service-role key is never
   compiled into the app. `AppConfig` fails fast if either value is missing/invalid.
-- From the Android emulator the base URL is `http://127.0.0.1:54321`; `e2e-mobile.sh`
-  runs `adb reverse tcp:54321 tcp:54321`. Cleartext HTTP is allowed **only** by
+- Release builds use the hosted dev HTTPS URL. The legacy local emulator script
+  uses `http://127.0.0.1:54321` and adb reverse; cleartext HTTP is allowed **only** by
   `apps/mobile/android/app/src/debug/AndroidManifest.xml`.
 - SDK exceptions are mapped in `apps/mobile/lib/core/errors/app_error_mapper.dart`:
 
-| Source                                            | App error          |
-| ------------------------------------------------- | ------------------ |
-| socket / timeout                                  | `NetworkError`     |
-| Postgres `42501`, `28000`, `28P01`, `PGRST301`    | `AuthError`        |
-| Postgres `PGRST116`                               | `NotFoundError`    |
-| Postgres `23505`, `23503`, `23514`, `22P02`, `22003`, `P0001` | `ValidationError` |
-| Edge Function status 401/403                      | `AuthError`        |
-| Edge Function status 404                          | `NotFoundError`    |
-| Edge Function status 400/409/422                  | `ValidationError`  |
-| any other Postgrest/Function/unknown failure      | `ServerError` / `UnexpectedError` |
+| Source                                                        | App error                         |
+| ------------------------------------------------------------- | --------------------------------- |
+| socket / timeout                                              | `NetworkError`                    |
+| Postgres `42501`, `28000`, `28P01`, `PGRST301`                | `AuthError`                       |
+| Postgres `PGRST116`                                           | `NotFoundError`                   |
+| Postgres `23505`, `23503`, `23514`, `22P02`, `22003`, `P0001` | `ValidationError`                 |
+| Edge Function status 401/403                                  | `AuthError`                       |
+| Edge Function status 404                                      | `NotFoundError`                   |
+| Edge Function status 400/409/422                              | `ValidationError`                 |
+| any other Postgrest/Function/unknown failure                  | `ServerError` / `UnexpectedError` |
 
 `P0001` (an RPC `raise exception`) stores the SNAKE_CASE business code in
 `AppError.code`. The error-code registry below is the source for per-code messages.
 
 ## Types and tests
 
-- `tests/types/database.ts` is generated with `pnpm types:gen` and checked in.
-  `pnpm check:backend` fails if it differs from the current migrations.
-- pgTAP tests live in `supabase/tests/database/` and run with `pnpm supabase test db`.
-- Vitest integration tests live in `tests/` and run against the real local stack;
-  MVP 1 covers trigger creation, self-access, cross-user isolation, and forbidden
-  table operations.
+- `tests/types/database.ts` is generated with `pnpm types:gen` for the local target
+  or `supabase gen types typescript --remote --schema public` for a verified dev
+  target. Never compare a hosted database with types from an unrelated project.
+- pgTAP tests live in `supabase/tests/database/`. The legacy local command is
+  `pnpm exec supabase test db`; hosted CLI use requires `--remote` and a verified
+  dev target.
+- Vitest integration tests live in `tests/` and run with
+  `pnpm exec vitest run --config tests/vitest.config.ts` against the URL in root
+  `.env`; MVP 1 covers trigger creation, self-access, cross-user isolation, and
+  forbidden table operations.
