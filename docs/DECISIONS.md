@@ -4,6 +4,13 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
 
 ## MVP 3 — Start, payout order & schedule (backend verified)
 
+- **Device verification:** the CI debug APK is 167 MB, over BrowserStack's
+  documented 50 MB upload limit. Its Mobile Device Control MCP cannot transfer
+  files from this remote Codespace; its upload helper only prints a curl command
+  for the user to run locally. Therefore the requested Pixel 8 / Galaxy S24
+  exploratory pass was not executed. The repository still has no BrowserStack
+  App Automate runner, so automated device e2e was not executed either.
+
 - **Vertical slices:** (1) document tables/RPCs/error codes; (2) migration with
   RLS, RPCs and transactional pgTAP; (3) hosted Vitest authorization/flow tests;
   (4) Flutter data/domain/controller; (5) schedule, reorder and start/reveal UI;
