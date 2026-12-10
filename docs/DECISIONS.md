@@ -24,6 +24,11 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
   `p_now timestamptz default now()` for deterministic expiry/revocation tests.
   Public RPCs pass the database clock internally instead of accepting a caller
   clock, which would let a client backdate an invite join.
+- **Profile visibility uses one SELECT policy:** Supabase's advisor flagged
+  overlapping self-profile and co-member policies. A follow-up migration combines
+  both predicates into the existing authenticated SELECT policy; foreign-key
+  indexes remain even while new and unused because they support required lookup
+  and delete paths.
 
 ## Chore R — CI, releases, and hosted backend tooling
 

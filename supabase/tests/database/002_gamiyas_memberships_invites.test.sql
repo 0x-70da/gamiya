@@ -135,8 +135,13 @@ select ok(
 );
 
 select ok(
-  exists (select 1 from pg_catalog.pg_policy where polrelid = 'public.profiles'::regclass and polname = 'Gamiya members can read co-member profiles'),
-  'co-member profile policy exists'
+  exists (
+    select 1 from pg_catalog.pg_policy
+    where polrelid = 'public.profiles'::regclass
+      and polname = 'Users can read their own profile'
+      and pg_catalog.pg_get_expr(polqual, polrelid) like '%shares_gamiya_with%'
+  ),
+  'combined profile policy grants self and co-member reads'
 );
 
 select ok(
@@ -146,7 +151,11 @@ select ok(
 );
 
 select ok(
-  (select count(*) = 1 from pg_catalog.pg_policy where polrelid = 'public.profiles'::regclass and polname = 'Gamiya members can read co-member profiles')
+  (select count(*) = 1
+   from pg_catalog.pg_policy
+   where polrelid = 'public.profiles'::regclass
+     and polcmd = 'r'
+     and polroles = array[(select oid from pg_catalog.pg_roles where rolname = 'authenticated')])
     and exists (select 1 from pg_catalog.pg_policy where polrelid = 'public.activity_events'::regclass and polcmd = 'r'),
   'profile and activity read policies are installed'
 );
