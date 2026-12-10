@@ -1,6 +1,6 @@
 # Gamiya backend contract
 
-Status: **MVP 2 — gamiya and membership implementation verified on the hosted dev project; PR/release checks pending**.
+Status: **MVP 2 — implementation verified on the hosted dev project; PR CI passed; merge and release pending**.
 Source of truth for schema changes: `supabase/migrations/`. This file documents the
 contract that the mobile app and tests rely on.
 
