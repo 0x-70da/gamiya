@@ -197,6 +197,330 @@ abstract class AppLocalizations {
   /// **'Home'**
   String get homeTitle;
 
+  /// Localized Gamiya app text: myGamiyasTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My gamiyas'**
+  String get myGamiyasTitle;
+
+  /// Localized Gamiya app text: gamiyaEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a savings group'**
+  String get gamiyaEmptyTitle;
+
+  /// Localized Gamiya app text: gamiyaEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a gamiya and invite people to join.'**
+  String get gamiyaEmptyBody;
+
+  /// Localized Gamiya app text: createGamiyaAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create gamiya'**
+  String get createGamiyaAction;
+
+  /// Localized Gamiya app text: joinGamiyaAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Join with an invite code'**
+  String get joinGamiyaAction;
+
+  /// Localized Gamiya app text: createGamiyaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New gamiya'**
+  String get createGamiyaTitle;
+
+  /// Localized Gamiya app text: wizardStepName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get wizardStepName;
+
+  /// Localized Gamiya app text: wizardStepContribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribution'**
+  String get wizardStepContribution;
+
+  /// Localized Gamiya app text: wizardStepSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule and order'**
+  String get wizardStepSchedule;
+
+  /// Localized Gamiya app text: wizardStepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get wizardStepReview;
+
+  /// Localized Gamiya app text: gamiyaNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gamiya name'**
+  String get gamiyaNameLabel;
+
+  /// Localized Gamiya app text: gamiyaNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name between 1 and 80 characters.'**
+  String get gamiyaNameRequired;
+
+  /// Localized Gamiya app text: gamiyaAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribution in Egyptian pounds'**
+  String get gamiyaAmountLabel;
+
+  /// Localized Gamiya app text: gamiyaAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount above zero with at most two decimals.'**
+  String get gamiyaAmountInvalid;
+
+  /// Localized Gamiya app text: gamiyaFrequencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribution frequency'**
+  String get gamiyaFrequencyLabel;
+
+  /// Localized Gamiya app text: frequencyWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get frequencyWeekly;
+
+  /// Localized Gamiya app text: frequencyBiweekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every two weeks'**
+  String get frequencyBiweekly;
+
+  /// Localized Gamiya app text: frequencyMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get frequencyMonthly;
+
+  /// Localized Gamiya app text: gamiyaStartDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get gamiyaStartDateLabel;
+
+  /// Localized Gamiya app text: gamiyaPayoutOrderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout order'**
+  String get gamiyaPayoutOrderLabel;
+
+  /// Localized Gamiya app text: payoutManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose later'**
+  String get payoutManual;
+
+  /// Localized Gamiya app text: payoutRandom.
+  ///
+  /// In en, this message translates to:
+  /// **'Random draw later'**
+  String get payoutRandom;
+
+  /// Localized Gamiya app text: maxMembersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum members (including organizer)'**
+  String get maxMembersLabel;
+
+  /// Localized Gamiya app text: wizardNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get wizardNext;
+
+  /// Localized Gamiya app text: wizardBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get wizardBack;
+
+  /// Localized Gamiya app text: wizardCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create gamiya'**
+  String get wizardCreate;
+
+  /// Localized Gamiya app text: gamiyaDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gamiya details'**
+  String get gamiyaDetailsTitle;
+
+  /// Localized Gamiya app text: membersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get membersTitle;
+
+  /// Localized Gamiya app text: organizerRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Organizer'**
+  String get organizerRole;
+
+  /// Localized Gamiya app text: memberRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get memberRole;
+
+  /// Localized Gamiya app text: inviteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create and share invite code'**
+  String get inviteAction;
+
+  /// Localized Gamiya app text: inviteCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code'**
+  String get inviteCodeLabel;
+
+  /// No description provided for @inviteCreatedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code: {code}'**
+  String inviteCreatedMessage(String code);
+
+  /// No description provided for @inviteShareMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Join “{name}” on Gamiya. Use this invite code: {code}'**
+  String inviteShareMessage(String name, String code);
+
+  /// Localized Gamiya app text: joinGamiyaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a gamiya'**
+  String get joinGamiyaTitle;
+
+  /// Localized Gamiya app text: inviteCodeInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code'**
+  String get inviteCodeInputLabel;
+
+  /// Localized Gamiya app text: joinGamiyaSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get joinGamiyaSubmit;
+
+  /// Localized Gamiya app text: leaveGamiyaAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave gamiya'**
+  String get leaveGamiyaAction;
+
+  /// Localized Gamiya app text: removeMemberAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove member'**
+  String get removeMemberAction;
+
+  /// Localized Gamiya app text: cancelGamiyaAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel gamiya'**
+  String get cancelGamiyaAction;
+
+  /// Localized Gamiya app text: gamiyaCancelledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Gamiya cancelled.'**
+  String get gamiyaCancelledMessage;
+
+  /// Localized Gamiya app text: gamiyaJoinedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You joined the gamiya.'**
+  String get gamiyaJoinedMessage;
+
+  /// Localized Gamiya app text: gamiyaNotFoundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The requested gamiya was not found.'**
+  String get gamiyaNotFoundMessage;
+
+  /// Localized Gamiya app text: gamiyaFullMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This gamiya has reached its member limit.'**
+  String get gamiyaFullMessage;
+
+  /// Localized Gamiya app text: inviteInvalidMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite code is invalid, expired, or revoked.'**
+  String get inviteInvalidMessage;
+
+  /// Localized Gamiya app text: gamiyaPermissionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to do that.'**
+  String get gamiyaPermissionMessage;
+
+  /// Localized Gamiya app text: gamiyaMutationError.
+  ///
+  /// In en, this message translates to:
+  /// **'The action could not be completed. Try again.'**
+  String get gamiyaMutationError;
+
+  /// Localized Gamiya app text: gamiyaStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get gamiyaStatusDraft;
+
+  /// Localized Gamiya app text: gamiyaStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get gamiyaStatusCancelled;
+
+  /// Localized Gamiya app text: gamiyaStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get gamiyaStatusActive;
+
+  /// Localized Gamiya app text: gamiyaStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get gamiyaStatusCompleted;
+
+  /// Localized Gamiya app text: gamiyaLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load gamiyas.'**
+  String get gamiyaLoadError;
+
+  /// Localized Gamiya app text: gamiyaContribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribution'**
+  String get gamiyaContribution;
+
+  /// No description provided for @gamiyaMembersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} members'**
+  String gamiyaMembersCount(int count);
+
   /// Title of the login screen.
   ///
   /// In en, this message translates to:
@@ -400,6 +724,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter your name to create an account.'**
   String get profileDisplayNameRequiredError;
+
+  /// Localized Gamiya app text: inviteCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: AB12CD34'**
+  String get inviteCodeHint;
+
+  /// Localized Gamiya app text: memberUnknownName.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get memberUnknownName;
+
+  /// Localized Gamiya app text: gamiyaCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to cancel this gamiya?'**
+  String get gamiyaCancelConfirm;
+
+  /// Localized Gamiya app text: gamiyaLeaveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to leave this gamiya?'**
+  String get gamiyaLeaveConfirm;
+
+  /// Localized Gamiya app text: confirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirmAction;
 }
 
 class _AppLocalizationsDelegate

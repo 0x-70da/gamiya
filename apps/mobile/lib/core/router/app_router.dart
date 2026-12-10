@@ -1,5 +1,8 @@
 import 'package:gamiya/features/auth/presentation/login_screen.dart';
 import 'package:gamiya/features/auth/presentation/register_screen.dart';
+import 'package:gamiya/features/gamiyas/presentation/create_gamiya_screen.dart';
+import 'package:gamiya/features/gamiyas/presentation/gamiya_detail_screen.dart';
+import 'package:gamiya/features/gamiyas/presentation/join_gamiya_screen.dart';
 import 'package:gamiya/features/home/presentation/home_screen.dart';
 import 'package:gamiya/features/profile/presentation/profile_screen.dart';
 import 'package:gamiya/l10n/generated/app_localizations.dart';
@@ -17,6 +20,15 @@ abstract final class AppRoutes {
   static const registerName = 'register';
   static const profile = '/profile';
   static const profileName = 'profile';
+  static const createGamiya = '/gamiyas/new';
+  static const createGamiyaName = 'create-gamiya';
+  static const joinGamiya = '/join';
+  static const joinGamiyaName = 'join-gamiya';
+  static const gamiyaDetail = '/gamiyas/:gamiyaId';
+  static const gamiyaDetailName = 'gamiya-detail';
+
+  /// Route location for a gamiya details page.
+  static String gamiyaDetailPath(String gamiyaId) => '/gamiyas/$gamiyaId';
 }
 
 /// Builds the app router. Kept in one place so deep links can be added later.
@@ -59,6 +71,22 @@ GoRouter createAppRouter({
       path: AppRoutes.profile,
       name: AppRoutes.profileName,
       builder: (context, state) => const ProfileScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.createGamiya,
+      name: AppRoutes.createGamiyaName,
+      builder: (context, state) => const CreateGamiyaScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.joinGamiya,
+      name: AppRoutes.joinGamiyaName,
+      builder: (context, state) => const JoinGamiyaScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.gamiyaDetail,
+      name: AppRoutes.gamiyaDetailName,
+      builder: (context, state) =>
+          GamiyaDetailScreen(gamiyaId: state.pathParameters['gamiyaId']!),
     ),
   ],
   errorBuilder: (context, state) => _RouteErrorScreen(location: state.uri),

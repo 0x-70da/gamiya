@@ -68,6 +68,237 @@
   "@homeTitle": {
     "description": "Title of the authenticated home screen."
   },
+  "myGamiyasTitle": "جمعياتي",
+  "@myGamiyasTitle": {
+    "description": "Localized Gamiya app text: myGamiyasTitle."
+  },
+  "gamiyaEmptyTitle": "ابدأ جمعية ادخار جديدة",
+  "@gamiyaEmptyTitle": {
+    "description": "Localized Gamiya app text: gamiyaEmptyTitle."
+  },
+  "gamiyaEmptyBody": "أنشئ جمعية وادعُ أعضاءك للانضمام.",
+  "@gamiyaEmptyBody": {
+    "description": "Localized Gamiya app text: gamiyaEmptyBody."
+  },
+  "createGamiyaAction": "إنشاء جمعية",
+  "@createGamiyaAction": {
+    "description": "Localized Gamiya app text: createGamiyaAction."
+  },
+  "joinGamiyaAction": "الانضمام برمز دعوة",
+  "@joinGamiyaAction": {
+    "description": "Localized Gamiya app text: joinGamiyaAction."
+  },
+  "createGamiyaTitle": "جمعية جديدة",
+  "@createGamiyaTitle": {
+    "description": "Localized Gamiya app text: createGamiyaTitle."
+  },
+  "wizardStepName": "الاسم",
+  "@wizardStepName": {
+    "description": "Localized Gamiya app text: wizardStepName."
+  },
+  "wizardStepContribution": "المساهمة",
+  "@wizardStepContribution": {
+    "description": "Localized Gamiya app text: wizardStepContribution."
+  },
+  "wizardStepSchedule": "الموعد والترتيب",
+  "@wizardStepSchedule": {
+    "description": "Localized Gamiya app text: wizardStepSchedule."
+  },
+  "wizardStepReview": "المراجعة",
+  "@wizardStepReview": {
+    "description": "Localized Gamiya app text: wizardStepReview."
+  },
+  "gamiyaNameLabel": "اسم الجمعية",
+  "@gamiyaNameLabel": {
+    "description": "Localized Gamiya app text: gamiyaNameLabel."
+  },
+  "gamiyaNameRequired": "أدخل اسماً من حرف إلى ٨٠ حرفاً.",
+  "@gamiyaNameRequired": {
+    "description": "Localized Gamiya app text: gamiyaNameRequired."
+  },
+  "gamiyaAmountLabel": "المساهمة بالجنيه المصري",
+  "@gamiyaAmountLabel": {
+    "description": "Localized Gamiya app text: gamiyaAmountLabel."
+  },
+  "gamiyaAmountInvalid": "أدخل مبلغاً أكبر من صفر وبحد أقصى منزلتين عشريتين.",
+  "@gamiyaAmountInvalid": {
+    "description": "Localized Gamiya app text: gamiyaAmountInvalid."
+  },
+  "gamiyaFrequencyLabel": "تكرار المساهمة",
+  "@gamiyaFrequencyLabel": {
+    "description": "Localized Gamiya app text: gamiyaFrequencyLabel."
+  },
+  "frequencyWeekly": "أسبوعياً",
+  "@frequencyWeekly": {
+    "description": "Localized Gamiya app text: frequencyWeekly."
+  },
+  "frequencyBiweekly": "كل أسبوعين",
+  "@frequencyBiweekly": {
+    "description": "Localized Gamiya app text: frequencyBiweekly."
+  },
+  "frequencyMonthly": "شهرياً",
+  "@frequencyMonthly": {
+    "description": "Localized Gamiya app text: frequencyMonthly."
+  },
+  "gamiyaStartDateLabel": "تاريخ البداية",
+  "@gamiyaStartDateLabel": {
+    "description": "Localized Gamiya app text: gamiyaStartDateLabel."
+  },
+  "gamiyaPayoutOrderLabel": "ترتيب الاستلام",
+  "@gamiyaPayoutOrderLabel": {
+    "description": "Localized Gamiya app text: gamiyaPayoutOrderLabel."
+  },
+  "payoutManual": "أحدده لاحقاً",
+  "@payoutManual": {
+    "description": "Localized Gamiya app text: payoutManual."
+  },
+  "payoutRandom": "قرعة عشوائية لاحقاً",
+  "@payoutRandom": {
+    "description": "Localized Gamiya app text: payoutRandom."
+  },
+  "maxMembersLabel": "الحد الأقصى للأعضاء (يشمل المنظّم)",
+  "@maxMembersLabel": {
+    "description": "Localized Gamiya app text: maxMembersLabel."
+  },
+  "wizardNext": "التالي",
+  "@wizardNext": {
+    "description": "Localized Gamiya app text: wizardNext."
+  },
+  "wizardBack": "السابق",
+  "@wizardBack": {
+    "description": "Localized Gamiya app text: wizardBack."
+  },
+  "wizardCreate": "إنشاء الجمعية",
+  "@wizardCreate": {
+    "description": "Localized Gamiya app text: wizardCreate."
+  },
+  "gamiyaDetailsTitle": "تفاصيل الجمعية",
+  "@gamiyaDetailsTitle": {
+    "description": "Localized Gamiya app text: gamiyaDetailsTitle."
+  },
+  "membersTitle": "الأعضاء",
+  "@membersTitle": {
+    "description": "Localized Gamiya app text: membersTitle."
+  },
+  "organizerRole": "المنظّم",
+  "@organizerRole": {
+    "description": "Localized Gamiya app text: organizerRole."
+  },
+  "memberRole": "عضو",
+  "@memberRole": {
+    "description": "Localized Gamiya app text: memberRole."
+  },
+  "inviteAction": "إنشاء رمز دعوة ومشاركته",
+  "@inviteAction": {
+    "description": "Localized Gamiya app text: inviteAction."
+  },
+  "inviteCodeLabel": "رمز الدعوة",
+  "@inviteCodeLabel": {
+    "description": "Localized Gamiya app text: inviteCodeLabel."
+  },
+  "inviteCreatedMessage": "رمز الدعوة: {code}",
+  "@inviteCreatedMessage": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteShareMessage": "أهلاً! انضم إلى جمعية «{name}» في تطبيق جمعية. استخدم رمز الدعوة: {code}",
+  "@inviteShareMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "joinGamiyaTitle": "الانضمام إلى جمعية",
+  "@joinGamiyaTitle": {
+    "description": "Localized Gamiya app text: joinGamiyaTitle."
+  },
+  "inviteCodeInputLabel": "رمز الدعوة",
+  "@inviteCodeInputLabel": {
+    "description": "Localized Gamiya app text: inviteCodeInputLabel."
+  },
+  "joinGamiyaSubmit": "انضمام",
+  "@joinGamiyaSubmit": {
+    "description": "Localized Gamiya app text: joinGamiyaSubmit."
+  },
+  "leaveGamiyaAction": "مغادرة الجمعية",
+  "@leaveGamiyaAction": {
+    "description": "Localized Gamiya app text: leaveGamiyaAction."
+  },
+  "removeMemberAction": "إزالة العضو",
+  "@removeMemberAction": {
+    "description": "Localized Gamiya app text: removeMemberAction."
+  },
+  "cancelGamiyaAction": "إلغاء الجمعية",
+  "@cancelGamiyaAction": {
+    "description": "Localized Gamiya app text: cancelGamiyaAction."
+  },
+  "gamiyaCancelledMessage": "تم إلغاء الجمعية.",
+  "@gamiyaCancelledMessage": {
+    "description": "Localized Gamiya app text: gamiyaCancelledMessage."
+  },
+  "gamiyaJoinedMessage": "انضممت إلى الجمعية.",
+  "@gamiyaJoinedMessage": {
+    "description": "Localized Gamiya app text: gamiyaJoinedMessage."
+  },
+  "gamiyaNotFoundMessage": "لم نعثر على الجمعية المطلوبة.",
+  "@gamiyaNotFoundMessage": {
+    "description": "Localized Gamiya app text: gamiyaNotFoundMessage."
+  },
+  "gamiyaFullMessage": "وصلت الجمعية إلى الحد الأقصى للأعضاء.",
+  "@gamiyaFullMessage": {
+    "description": "Localized Gamiya app text: gamiyaFullMessage."
+  },
+  "inviteInvalidMessage": "رمز الدعوة غير صالح أو منتهي أو ملغى.",
+  "@inviteInvalidMessage": {
+    "description": "Localized Gamiya app text: inviteInvalidMessage."
+  },
+  "gamiyaPermissionMessage": "ليس لديك صلاحية لتنفيذ هذا الإجراء.",
+  "@gamiyaPermissionMessage": {
+    "description": "Localized Gamiya app text: gamiyaPermissionMessage."
+  },
+  "gamiyaMutationError": "تعذّر إكمال الإجراء. حاول مرة أخرى.",
+  "@gamiyaMutationError": {
+    "description": "Localized Gamiya app text: gamiyaMutationError."
+  },
+  "gamiyaStatusDraft": "مسودة",
+  "@gamiyaStatusDraft": {
+    "description": "Localized Gamiya app text: gamiyaStatusDraft."
+  },
+  "gamiyaStatusCancelled": "ملغاة",
+  "@gamiyaStatusCancelled": {
+    "description": "Localized Gamiya app text: gamiyaStatusCancelled."
+  },
+  "gamiyaStatusActive": "نشطة",
+  "@gamiyaStatusActive": {
+    "description": "Localized Gamiya app text: gamiyaStatusActive."
+  },
+  "gamiyaStatusCompleted": "مكتملة",
+  "@gamiyaStatusCompleted": {
+    "description": "Localized Gamiya app text: gamiyaStatusCompleted."
+  },
+  "gamiyaLoadError": "تعذّر تحميل الجمعيات.",
+  "@gamiyaLoadError": {
+    "description": "Localized Gamiya app text: gamiyaLoadError."
+  },
+  "gamiyaContribution": "المساهمة",
+  "@gamiyaContribution": {
+    "description": "Localized Gamiya app text: gamiyaContribution."
+  },
+  "gamiyaMembersCount": "{count} أعضاء",
+  "@gamiyaMembersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "loginTitle": "تسجيل الدخول",
   "@loginTitle": {
     "description": "Title of the login screen."
@@ -203,5 +434,25 @@
   "profileDisplayNameRequiredError": "أدخل اسمك لإنشاء الحساب.",
   "@profileDisplayNameRequiredError": {
     "description": "Backend error when the registration metadata has no display name."
+  },
+  "inviteCodeHint": "مثال: AB12CD34",
+  "@inviteCodeHint": {
+    "description": "Localized Gamiya app text: inviteCodeHint."
+  },
+  "memberUnknownName": "عضو",
+  "@memberUnknownName": {
+    "description": "Localized Gamiya app text: memberUnknownName."
+  },
+  "gamiyaCancelConfirm": "هل تريد إلغاء هذه الجمعية؟",
+  "@gamiyaCancelConfirm": {
+    "description": "Localized Gamiya app text: gamiyaCancelConfirm."
+  },
+  "gamiyaLeaveConfirm": "هل تريد مغادرة هذه الجمعية؟",
+  "@gamiyaLeaveConfirm": {
+    "description": "Localized Gamiya app text: gamiyaLeaveConfirm."
+  },
+  "confirmAction": "تأكيد",
+  "@confirmAction": {
+    "description": "Localized Gamiya app text: confirmAction."
   }
 }

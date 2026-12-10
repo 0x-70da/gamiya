@@ -1,13 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamiya/bootstrap.dart';
+import 'package:gamiya/core/config/app_config.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('registers, signs out, and signs back in', (tester) async {
+  testWidgets('organizer creates a gamiya and a second user joins live', (
+    tester,
+  ) async {
     final app = await createGamiyaApp();
     await tester.pumpWidget(ProviderScope(child: app));
     await tester.pumpAndSettle();
@@ -16,14 +20,20 @@ void main() {
       await tester.tap(find.byKey(const Key('home-sign-out')));
       await tester.pumpAndSettle();
     }
-    expect(find.byKey(const Key('login-submit')), findsOneWidget);
     await tester.tap(find.text('إنشاء حساب جديد'));
     await tester.pumpAndSettle();
 
-    final email = 'mvp1-${DateTime.now().microsecondsSinceEpoch}@example.com';
+    final suffix = DateTime.now().microsecondsSinceEpoch;
+    final organizerEmail = 'mvp2-organizer-$suffix@example.com';
     const password = 'gamiya-test-password';
-    await tester.enterText(find.byKey(const Key('register-name')), 'Test User');
-    await tester.enterText(find.byKey(const Key('register-email')), email);
+    await tester.enterText(
+      find.byKey(const Key('register-name')),
+      'MVP2 Organizer',
+    );
+    await tester.enterText(
+      find.byKey(const Key('register-email')),
+      organizerEmail,
+    );
     await tester.enterText(
       find.byKey(const Key('register-password')),
       password,
@@ -36,22 +46,71 @@ void main() {
     await tester.tap(find.byKey(const Key('register-submit')));
     await tester.pumpAndSettle();
 
-    expect(find.text('أهلاً بك في جمعية'), findsOneWidget);
-    expect(
-      Directionality.of(tester.element(find.text('جمعية'))),
-      TextDirection.rtl,
+    expect(find.byKey(const Key('create-gamiya')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('create-gamiya')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('create-name')),
+      'MVP2 live test',
+    );
+    await tester.tap(find.byKey(const Key('create-next')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('create-amount')), '100');
+    await tester.tap(find.byKey(const Key('create-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('create-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('create-submit')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('gamiya-create-invite')));
+    await tester.pumpAndSettle();
+    final inviteCode = tester
+        .widget<SelectableText>(find.byKey(const Key('invite-code')))
+        .data!;
+    expect(inviteCode, hasLength(8));
+    await tester.tap(find.byKey(const Key('invite-dialog-close')));
+    await tester.pumpAndSettle();
+
+    // The second actor uses the ordinary public sign-up flow; this test never
+    // places a service-role key in the app or test bundle.
+    final config = AppConfig.fromEnvironment();
+    final secondClient = SupabaseClient(
+      config.supabaseUrl,
+      config.publishableKey,
+    );
+    addTearDown(secondClient.dispose);
+    final response = await secondClient.auth.signUp(
+      email: 'mvp2-member-$suffix@example.com',
+      password: password,
+      data: const {'display_name': 'MVP2 Member'},
+    );
+    if (response.session == null) {
+      throw StateError(
+        'The Gamiya dev project must allow immediate email sign-in for this '
+        'device flow; disable email confirmation for the dev project.',
+      );
+    }
+    final gamiyaId = await secondClient.rpc<String>(
+      'join_gamiya',
+      params: {'p_code': inviteCode},
     );
 
-    await tester.tap(find.byTooltip('تسجيل الخروج'));
+    // Let the hosted Realtime event reach the organizer subscription.
+    await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('login-submit')), findsOneWidget);
+    expect(find.text('MVP2 Member'), findsOneWidget);
 
-    await tester.enterText(find.byKey(const Key('login-email')), email);
-    await tester.enterText(find.byKey(const Key('login-password')), password);
-    await tester.tap(find.byKey(const Key('login-submit')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('أهلاً بك في جمعية'), findsOneWidget);
-    expect(find.text('متصل بالخادم'), findsOneWidget);
+    // Leave the dev project with no active test group. Auth users remain
+    // because deleting users requires an admin key, which must not enter this
+    // client-side integration test.
+    await secondClient.rpc<void>(
+      'leave_gamiya',
+      params: {'p_gamiya_id': gamiyaId},
+    );
+    await Supabase.instance.client.rpc<void>(
+      'cancel_gamiya',
+      params: {'p_gamiya_id': gamiyaId},
+    );
   });
 }

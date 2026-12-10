@@ -1,0 +1,111 @@
+import 'package:gamiya/core/errors/app_error_mapper.dart';
+import 'package:gamiya/features/gamiyas/data/supabase_gamiya_data_source.dart';
+import 'package:gamiya/features/gamiyas/domain/gamiya.dart';
+import 'package:gamiya/features/gamiyas/domain/gamiya_repository.dart';
+
+/// Maps Supabase records to the gamiya domain contract.
+class SupabaseGamiyaRepository implements GamiyaRepository {
+  const new(this._dataSource);
+
+  final SupabaseGamiyaDataSource _dataSource;
+
+  @override
+  Future<List<Gamiya>> listMyGamiyas() async {
+    try {
+      final ids = await _dataSource.listMyGamiyaIds();
+      final rows = await _dataSource.getGamiyas(ids);
+      return rows.map(Gamiya.fromJson).toList();
+    } on Object catch (error) {
+      throw mapException(error);
+    }
+  }
+
+  @override
+  Future<Gamiya> getGamiya(String gamiyaId) async {
+    try {
+      return Gamiya.fromJson(await _dataSource.getGamiya(gamiyaId));
+    } on Object catch (error) {
+      throw mapException(error);
+    }
+  }
+
+  @override
+  Stream<List<GamiyaMember>> watchMembers(String gamiyaId) async* {
+    try {
+      await for (final rows in _dataSource.watchMembershipRows(gamiyaId)) {
+        yield [
+          for (final row in rows)
+            GamiyaMember(
+              userId: row['user_id'] as String,
+              displayName: row['display_name'] as String?,
+              role: row['role'] as String,
+              joinedAt: DateTime.parse(row['joined_at'] as String),
+            ),
+        ];
+      }
+    } on Object catch (error) {
+      throw mapException(error);
+    }
+  }
+
+  @override
+  Future<String> createGamiya(GamiyaDraftInput input) async {
+    try {
+      return await _dataSource.createGamiya(
+        name: input.name.trim(),
+        contributionAmount: input.contributionAmount,
+        frequency: input.frequency,
+        startDate: input.startDate,
+        payoutOrderMode: input.payoutOrderMode,
+        maxMembers: input.maxMembers,
+      );
+    } on Object catch (error) {
+      throw mapException(error);
+    }
+  }
+
+  @override
+  Future<String> createInvite(String gamiyaId) async {
+    try {
+      return await _dataSource.createInvite(gamiyaId);
+    } on Object catch (error) {
+      throw mapException(error);
+    }
+  }
+
+  @override
+  Future<String> joinGamiya(String code) async {
+    try {
+      return await _dataSource.joinGamiya(code.trim().toUpperCase());
+    } on Object catch (error) {
+      throw mapException(error);
+    }
+  }
+
+  @override
+  Future<void> leaveGamiya(String gamiyaId) async {
+    try {
+      await _dataSource.leaveGamiya(gamiyaId);
+    } on Object catch (error) {
+      throw mapException(error);
+    }
+  }
+
+  @override
+  Future<void> removeMember(String gamiyaId, String userId) async {
+    try {
+      await _dataSource.removeMember(gamiyaId, userId);
+    } on Object catch (error) {
+      throw mapException(error);
+    }
+  }
+
+  @override
+  Future<void> cancelGamiya(String gamiyaId) async {
+    try {
+      await _dataSource.cancelGamiya(gamiyaId);
+    } on Object catch (error) {
+      throw mapException(error);
+    }
+  }
+}

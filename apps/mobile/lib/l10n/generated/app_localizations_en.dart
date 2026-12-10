@@ -64,6 +64,178 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTitle => 'Home';
 
   @override
+  String get myGamiyasTitle => 'My gamiyas';
+
+  @override
+  String get gamiyaEmptyTitle => 'Start a savings group';
+
+  @override
+  String get gamiyaEmptyBody => 'Create a gamiya and invite people to join.';
+
+  @override
+  String get createGamiyaAction => 'Create gamiya';
+
+  @override
+  String get joinGamiyaAction => 'Join with an invite code';
+
+  @override
+  String get createGamiyaTitle => 'New gamiya';
+
+  @override
+  String get wizardStepName => 'Name';
+
+  @override
+  String get wizardStepContribution => 'Contribution';
+
+  @override
+  String get wizardStepSchedule => 'Schedule and order';
+
+  @override
+  String get wizardStepReview => 'Review';
+
+  @override
+  String get gamiyaNameLabel => 'Gamiya name';
+
+  @override
+  String get gamiyaNameRequired => 'Enter a name between 1 and 80 characters.';
+
+  @override
+  String get gamiyaAmountLabel => 'Contribution in Egyptian pounds';
+
+  @override
+  String get gamiyaAmountInvalid =>
+      'Enter an amount above zero with at most two decimals.';
+
+  @override
+  String get gamiyaFrequencyLabel => 'Contribution frequency';
+
+  @override
+  String get frequencyWeekly => 'Weekly';
+
+  @override
+  String get frequencyBiweekly => 'Every two weeks';
+
+  @override
+  String get frequencyMonthly => 'Monthly';
+
+  @override
+  String get gamiyaStartDateLabel => 'Start date';
+
+  @override
+  String get gamiyaPayoutOrderLabel => 'Payout order';
+
+  @override
+  String get payoutManual => 'Choose later';
+
+  @override
+  String get payoutRandom => 'Random draw later';
+
+  @override
+  String get maxMembersLabel => 'Maximum members (including organizer)';
+
+  @override
+  String get wizardNext => 'Next';
+
+  @override
+  String get wizardBack => 'Back';
+
+  @override
+  String get wizardCreate => 'Create gamiya';
+
+  @override
+  String get gamiyaDetailsTitle => 'Gamiya details';
+
+  @override
+  String get membersTitle => 'Members';
+
+  @override
+  String get organizerRole => 'Organizer';
+
+  @override
+  String get memberRole => 'Member';
+
+  @override
+  String get inviteAction => 'Create and share invite code';
+
+  @override
+  String get inviteCodeLabel => 'Invite code';
+
+  @override
+  String inviteCreatedMessage(String code) {
+    return 'Invite code: $code';
+  }
+
+  @override
+  String inviteShareMessage(String name, String code) {
+    return 'Join “$name” on Gamiya. Use this invite code: $code';
+  }
+
+  @override
+  String get joinGamiyaTitle => 'Join a gamiya';
+
+  @override
+  String get inviteCodeInputLabel => 'Invite code';
+
+  @override
+  String get joinGamiyaSubmit => 'Join';
+
+  @override
+  String get leaveGamiyaAction => 'Leave gamiya';
+
+  @override
+  String get removeMemberAction => 'Remove member';
+
+  @override
+  String get cancelGamiyaAction => 'Cancel gamiya';
+
+  @override
+  String get gamiyaCancelledMessage => 'Gamiya cancelled.';
+
+  @override
+  String get gamiyaJoinedMessage => 'You joined the gamiya.';
+
+  @override
+  String get gamiyaNotFoundMessage => 'The requested gamiya was not found.';
+
+  @override
+  String get gamiyaFullMessage => 'This gamiya has reached its member limit.';
+
+  @override
+  String get inviteInvalidMessage =>
+      'This invite code is invalid, expired, or revoked.';
+
+  @override
+  String get gamiyaPermissionMessage =>
+      'You do not have permission to do that.';
+
+  @override
+  String get gamiyaMutationError =>
+      'The action could not be completed. Try again.';
+
+  @override
+  String get gamiyaStatusDraft => 'Draft';
+
+  @override
+  String get gamiyaStatusCancelled => 'Cancelled';
+
+  @override
+  String get gamiyaStatusActive => 'Active';
+
+  @override
+  String get gamiyaStatusCompleted => 'Completed';
+
+  @override
+  String get gamiyaLoadError => 'Could not load gamiyas.';
+
+  @override
+  String get gamiyaContribution => 'Contribution';
+
+  @override
+  String gamiyaMembersCount(int count) {
+    return '$count members';
+  }
+
+  @override
   String get loginTitle => 'Sign in';
 
   @override
@@ -165,4 +337,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profileDisplayNameRequiredError =>
       'Enter your name to create an account.';
+
+  @override
+  String get inviteCodeHint => 'Example: AB12CD34';
+
+  @override
+  String get memberUnknownName => 'Member';
+
+  @override
+  String get gamiyaCancelConfirm => 'Do you want to cancel this gamiya?';
+
+  @override
+  String get gamiyaLeaveConfirm => 'Do you want to leave this gamiya?';
+
+  @override
+  String get confirmAction => 'Confirm';
 }
