@@ -17,7 +17,10 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
   email-send rate limit. The repository still has no BrowserStack App
   Automate runner, so automated device e2e was not executed either. Retry
   the exploratory pass (Arabic/RTL first, then English) when a device is
-  available; the uploaded APK remains in App Live.
+  available; the uploaded APK remains in App Live. A wasmdroid.dev
+  (Android 17 in a browser tab) attempt the same evening also could not
+  start: its Cloudflare human check rejected this browser/network
+  ("Verification failed"), including during owner takeover.
 
 - **Vertical slices:** (1) document tables/RPCs/error codes; (2) migration with
   RLS, RPCs and transactional pgTAP; (3) hosted Vitest authorization/flow tests;
