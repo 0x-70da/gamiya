@@ -1,6 +1,6 @@
 # Gamiya backend contract
 
-Status: **MVP 1 — auth & profile**.
+Status: **MVP 2 — gamiya and membership contract drafted; implementation in progress**.
 Source of truth for schema changes: `supabase/migrations/`. This file documents the
 contract that the mobile app and tests rely on.
 
@@ -75,6 +75,71 @@ is not executable by API roles. Profile input is not used for authorization.
 
 MVP 1 adds no RPCs. Profile updates use the `profiles` table with self-row RLS and
 column-level update grants.
+
+## MVP 2 — gamiya, membership, invites, and activity
+
+### Tables
+
+All new public tables enable RLS in the creating migration. API clients have no
+direct `INSERT`, `UPDATE`, or `DELETE` grants on these business tables. Foreign
+key and RLS lookup columns are indexed.
+
+| Table                    | Contract                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `public.gamiyas`         | `id uuid` primary key; `name text` trimmed to 1–80 characters; `organizer_id uuid` references `profiles.id`; `contribution_amount bigint` positive piasters; `currency text` fixed to `EGP`; `frequency` is `weekly`, `biweekly`, or `monthly`; `start_date date`; `payout_order_mode` is `manual` or `random`; `max_members` is 3–30; `status` is `draft`, `active`, `completed`, or `cancelled`; database-managed `created_at` and `updated_at`. MVP 2 creates and cancels drafts; later transitions are reserved for later MVPs. |
+| `public.memberships`     | Composite primary key `(gamiya_id, user_id)`; both IDs reference their parent rows; `role` is `organizer` or `member`; `joined_at timestamptz`; optional `payout_position` reserved for MVP 3. Each gamiya has exactly one organizer membership created atomically with the gamiya.                                                                                                                                                                                                                                                 |
+| `public.invites`         | `id uuid` primary key; `gamiya_id` references `gamiyas.id`; globally unique eight-character code from a cryptographically secure alphabet; `created_by` references `profiles.id`; `created_at`, optional `expires_at`, optional `revoked_at`. Codes are reusable until expired, revoked, or the gamiya is full.                                                                                                                                                                                                                     |
+| `public.activity_events` | Append-only audit records: `id uuid`, `gamiya_id`, `actor_id`, stable `type`, JSON object `payload`, and `created_at`. Each state-changing MVP 2 RPC inserts its event in the same transaction. Invite codes and other secrets are never copied into the payload.                                                                                                                                                                                                                                                                   |
+
+RLS permits authenticated members to read their own gamiyas, the membership
+list and activity for those gamiyas, and co-member profile rows. Invite rows are
+readable only by the gamiya organizer. Private, non-API helper predicates avoid
+recursive membership policies; they use the caller's `auth.uid()` and are
+`security definer` with an empty `search_path`, fully qualified names, and
+explicit execute grants. All client mutations go through the RPCs below.
+
+### RPCs
+
+Every RPC is `security definer`, has `set search_path = ''`, checks the caller
+inside the function, writes an activity event when state changes, and has
+`execute` revoked from `public` and `anon` before an explicit grant to
+`authenticated`.
+
+| RPC                                                                                                                | Contract                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `create_gamiya(name, contribution_amount, frequency, start_date, payout_order_mode, max_members)`                  | Authenticated organizer creates a draft and its organizer membership atomically. Returns the new gamiya UUID.                                                         |
+| `update_gamiya_draft(gamiya_id, name, contribution_amount, frequency, start_date, payout_order_mode, max_members)` | Organizer-only update; draft status required.                                                                                                                         |
+| `create_invite(gamiya_id, expires_at, p_now)`                                                                      | Organizer-only, draft-only. `p_now` defaults to `now()` for deterministic expiry validation. Returns an eight-character code generated from secure random bytes.      |
+| `revoke_invite(invite_id)`                                                                                         | Organizer-only revocation; repeated revocation is idempotent.                                                                                                         |
+| `join_gamiya(code, p_now)`                                                                                         | Authenticated non-member joins by code; the function locks the gamiya row while checking validity and capacity. `p_now` defaults to `now()`. Returns the gamiya UUID. |
+| `leave_gamiya(gamiya_id)`                                                                                          | A member may leave a draft; the organizer cannot leave and must cancel the draft.                                                                                     |
+| `remove_member(gamiya_id, user_id)`                                                                                | Organizer removes a non-organizer member from a draft.                                                                                                                |
+| `cancel_gamiya(gamiya_id)`                                                                                         | Organizer cancels a draft and revokes its outstanding invites. Repeated cancellation is idempotent.                                                                   |
+
+Stable business error messages: `NOT_AUTHENTICATED`, `INVALID_GAMIYA_NAME`,
+`INVALID_CONTRIBUTION_AMOUNT`, `INVALID_FREQUENCY`,
+`INVALID_PAYOUT_ORDER_MODE`, `INVALID_MAX_MEMBERS`, `GAMIYA_NOT_FOUND`,
+`NOT_ORGANIZER`, `GAMIYA_NOT_DRAFT`, `GAMIYA_FULL`, `INVALID_INVITE`,
+`ALREADY_MEMBER`, `MEMBER_NOT_FOUND`, and `ORGANIZER_CANNOT_LEAVE`.
+
+### Realtime
+
+Only `public.memberships` is added to `supabase_realtime` for MVP 2. Clients
+subscribe to changes filtered by `gamiya_id`; Postgres Changes authorization
+uses the same member read policy. The client disposes its subscription when
+leaving the detail screen or losing access.
+
+### MVP 2 test contract
+
+pgTAP checks RLS on every new public table, constraints and indexes, direct
+write revocations, helper/RPC `search_path` and grants, state transitions, and
+atomic event creation. Vitest exercises each RPC and table as organizer,
+member, outsider, and anon, including expired/revoked/invalid invites, already
+joined users, and capacity races. Flutter tests cover amount parsing and
+formatting, wizard validation and states, detail/member states, join states,
+and the live member-list lifecycle in Arabic RTL and English LTR. The integration
+flow is organizer A creates a draft and invite, member B joins with its code,
+and A sees B in the live membership list.
 
 ## Error codes
 

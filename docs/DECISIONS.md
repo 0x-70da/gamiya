@@ -2,6 +2,25 @@
 
 Short, ADR-style notes for non-obvious choices. Newest entries at the top.
 
+## MVP 2 — Gamiya creation and membership (in progress)
+
+- **Dev project identity:** the user confirmed that active Supabase project
+  `ezform` (`ngecpgbmaxpvousrlxjm`) is the Gamiya dev project. The available
+  Supabase MCP and CLI expose no project-rename operation, so work targets this
+  verified project ref; the user may rename the display name in Supabase later.
+- **New project bootstrap:** the hosted project has no public tables or migration
+  history. Apply the already-committed MVP 0 and MVP 1 migrations in filename
+  order before the MVP 2 migration, and verify migration history after each one.
+  This is forward-only schema setup; do not reset the project.
+- **Audit and membership capacity:** MVP 2 creates `activity_events` because the
+  PLAN invariant requires every business state change to be audited in the same
+  transaction. `max_members` counts the organizer as one member, matching the
+  domain definition of a group of N members.
+- **Invite codes:** use a 32-character uppercase alphabet without easily confused
+  characters and eight uniformly selected characters (40 bits from secure random
+  bytes). Codes are reusable until expiration, revocation, cancellation, or group
+  capacity; `join_gamiya` serializes capacity checks with a row lock.
+
 ## Chore R — CI, releases, and hosted backend tooling
 
 ### Backend tooling without Docker
