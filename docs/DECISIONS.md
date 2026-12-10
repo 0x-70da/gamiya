@@ -20,6 +20,10 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
   characters and eight uniformly selected characters (40 bits from secure random
   bytes). Codes are reusable until expiration, revocation, cancellation, or group
   capacity; `join_gamiya` serializes capacity checks with a row lock.
+- **Injectable time stays server-side:** private, unexposed helper functions take
+  `p_now timestamptz default now()` for deterministic expiry/revocation tests.
+  Public RPCs pass the database clock internally instead of accepting a caller
+  clock, which would let a client backdate an invite join.
 
 ## Chore R — CI, releases, and hosted backend tooling
 

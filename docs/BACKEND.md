@@ -28,12 +28,12 @@ them only against dev using the documented MCP flow or `supabase test db
 root `.env`, creates uniquely named users, and cleans up only IDs it created.
 
 The CLI also supports `supabase db lint --remote` and
-`supabase gen types typescript --remote --schema public`. By default, these
-commands target the local stack; `scripts/gen-types.sh` currently uses that
-default. See [DECISIONS.md](DECISIONS.md#backend-tooling-without-docker) for the
-full command mapping and safety boundary. In the Chore R environment, the MCP
-project listing did not include a Gamiya dev project and the checkout was not
-linked to a project ref, so no remote database operation was performed.
+`supabase gen types typescript --remote --schema public` when linked and
+authenticated with database access. The current Codespace uses the Supabase MCP
+project `ezform` (`ngecpgbmaxpvousrlxjm`), which the user confirmed is Gamiya dev.
+The display name was mistyped; project rename is unavailable through the
+connected MCP and CLI. See [DECISIONS.md](DECISIONS.md#backend-tooling-without-docker)
+for the command mapping and safety boundary.
 
 ## Tables
 
@@ -84,12 +84,12 @@ All new public tables enable RLS in the creating migration. API clients have no
 direct `INSERT`, `UPDATE`, or `DELETE` grants on these business tables. Foreign
 key and RLS lookup columns are indexed.
 
-| Table                    | Contract                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `public.gamiyas`         | `id uuid` primary key; `name text` trimmed to 1–80 characters; `organizer_id uuid` references `profiles.id`; `contribution_amount bigint` positive piasters; `currency text` fixed to `EGP`; `frequency` is `weekly`, `biweekly`, or `monthly`; `start_date date`; `payout_order_mode` is `manual` or `random`; `max_members` is 3–30; `status` is `draft`, `active`, `completed`, or `cancelled`; database-managed `created_at` and `updated_at`. MVP 2 creates and cancels drafts; later transitions are reserved for later MVPs. |
-| `public.memberships`     | Composite primary key `(gamiya_id, user_id)`; both IDs reference their parent rows; `role` is `organizer` or `member`; `joined_at timestamptz`; optional `payout_position` reserved for MVP 3. Each gamiya has exactly one organizer membership created atomically with the gamiya.                                                                                                                                                                                                                                                 |
-| `public.invites`         | `id uuid` primary key; `gamiya_id` references `gamiyas.id`; globally unique eight-character code from a cryptographically secure alphabet; `created_by` references `profiles.id`; `created_at`, optional `expires_at`, optional `revoked_at`. Codes are reusable until expired, revoked, or the gamiya is full.                                                                                                                                                                                                                     |
-| `public.activity_events` | Append-only audit records: `id uuid`, `gamiya_id`, `actor_id`, stable `type`, JSON object `payload`, and `created_at`. Each state-changing MVP 2 RPC inserts its event in the same transaction. Invite codes and other secrets are never copied into the payload.                                                                                                                                                                                                                                                                   |
+| Table                    | Contract                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `public.gamiyas`         | `id uuid` primary key; `name text` trimmed to 1–80 characters; `organizer_id uuid` references `profiles.id`; `contribution_amount bigint` positive piasters; `currency text` fixed to `EGP`; `frequency` is `weekly`, `biweekly`, or `monthly`; `start_date date`; `payout_order_mode` is `manual` or `random`; `max_members` is 3–30; `status` is `draft`, `active`, `completed`, or `cancelled`; database-managed `created_at`. MVP 2 creates and cancels drafts; later transitions are reserved for later MVPs. |
+| `public.memberships`     | Composite primary key `(gamiya_id, user_id)`; both IDs reference their parent rows; `role` is `organizer` or `member`; `joined_at timestamptz`; optional `payout_position` reserved for MVP 3. Each gamiya has exactly one organizer membership created atomically with the gamiya.                                                                                                                                                                                                                                |
+| `public.invites`         | `id uuid` primary key; `gamiya_id` references `gamiyas.id`; globally unique eight-character code from a cryptographically secure alphabet; `created_by` references `profiles.id`; `created_at`, optional `expires_at`, optional `revoked_at`. Codes are reusable until expired, revoked, or the gamiya is full.                                                                                                                                                                                                    |
+| `public.activity_events` | Append-only audit records: `id uuid`, `gamiya_id`, nullable `actor_id`, stable `event_type`, JSON object `payload`, and `created_at`. Each state-changing MVP 2 RPC inserts its event in the same transaction. Invite codes and other secrets are never copied into the payload.                                                                                                                                                                                                                                   |
 
 RLS permits authenticated members to read their own gamiyas, the membership
 list and activity for those gamiyas, and co-member profile rows. Invite rows are
@@ -105,22 +105,31 @@ inside the function, writes an activity event when state changes, and has
 `execute` revoked from `public` and `anon` before an explicit grant to
 `authenticated`.
 
-| RPC                                                                                                                | Contract                                                                                                                                                              |
-| ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `create_gamiya(name, contribution_amount, frequency, start_date, payout_order_mode, max_members)`                  | Authenticated organizer creates a draft and its organizer membership atomically. Returns the new gamiya UUID.                                                         |
-| `update_gamiya_draft(gamiya_id, name, contribution_amount, frequency, start_date, payout_order_mode, max_members)` | Organizer-only update; draft status required.                                                                                                                         |
-| `create_invite(gamiya_id, expires_at, p_now)`                                                                      | Organizer-only, draft-only. `p_now` defaults to `now()` for deterministic expiry validation. Returns an eight-character code generated from secure random bytes.      |
-| `revoke_invite(invite_id)`                                                                                         | Organizer-only revocation; repeated revocation is idempotent.                                                                                                         |
-| `join_gamiya(code, p_now)`                                                                                         | Authenticated non-member joins by code; the function locks the gamiya row while checking validity and capacity. `p_now` defaults to `now()`. Returns the gamiya UUID. |
-| `leave_gamiya(gamiya_id)`                                                                                          | A member may leave a draft; the organizer cannot leave and must cancel the draft.                                                                                     |
-| `remove_member(gamiya_id, user_id)`                                                                                | Organizer removes a non-organizer member from a draft.                                                                                                                |
-| `cancel_gamiya(gamiya_id)`                                                                                         | Organizer cancels a draft and revokes its outstanding invites. Repeated cancellation is idempotent.                                                                   |
+| RPC                                                                                                                | Contract                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `create_gamiya(name, contribution_amount, frequency, start_date, payout_order_mode, max_members)`                  | Authenticated organizer creates a draft and its organizer membership atomically. Returns the new gamiya UUID.                            |
+| `update_gamiya_draft(gamiya_id, name, contribution_amount, frequency, start_date, payout_order_mode, max_members)` | Organizer-only update; draft status required.                                                                                            |
+| `create_invite(gamiya_id, expires_at)`                                                                             | Organizer-only, draft-only. Returns an eight-character code generated from secure random bytes.                                          |
+| `revoke_invite(invite_id)`                                                                                         | Organizer-only revocation; repeated revocation is idempotent.                                                                            |
+| `join_gamiya(code)`                                                                                                | Authenticated non-member joins by code; the function locks the gamiya row while checking validity and capacity. Returns the gamiya UUID. |
+| `leave_gamiya(gamiya_id)`                                                                                          | A member may leave a draft; the organizer cannot leave and must cancel the draft.                                                        |
+| `remove_member(gamiya_id, user_id)`                                                                                | Organizer removes a non-organizer member from a draft.                                                                                   |
+| `cancel_gamiya(gamiya_id)`                                                                                         | Organizer cancels a draft and revokes its outstanding invites. Repeated cancellation is idempotent.                                      |
+
+Time-sensitive implementation helpers are in the unexposed `private` schema
+and take `p_now timestamptz default now()` for deterministic SQL tests. Public
+RPCs do not accept a client-supplied clock, so a client cannot backdate itself
+past an invite expiration. Helpers have execute revoked from API roles; only
+their security-definer wrappers invoke them.
 
 Stable business error messages: `NOT_AUTHENTICATED`, `INVALID_GAMIYA_NAME`,
 `INVALID_CONTRIBUTION_AMOUNT`, `INVALID_FREQUENCY`,
-`INVALID_PAYOUT_ORDER_MODE`, `INVALID_MAX_MEMBERS`, `GAMIYA_NOT_FOUND`,
+`INVALID_PAYOUT_ORDER_MODE`, `INVALID_MAX_MEMBERS`, `INVALID_START_DATE`,
+`GAMIYA_NOT_FOUND`,
 `NOT_ORGANIZER`, `GAMIYA_NOT_DRAFT`, `GAMIYA_FULL`, `INVALID_INVITE`,
-`ALREADY_MEMBER`, `MEMBER_NOT_FOUND`, and `ORGANIZER_CANNOT_LEAVE`.
+`INVALID_INVITE_EXPIRY`, `INVITE_NOT_FOUND`, `INVITE_CODE_GENERATION_FAILED`,
+`ALREADY_MEMBER`, `MEMBER_NOT_FOUND`, `CANNOT_REMOVE_ORGANIZER`, and
+`ORGANIZER_CANNOT_LEAVE`.
 
 ### Realtime
 
@@ -146,9 +155,28 @@ and A sees B in the live membership list.
 RPCs raise stable `SNAKE_CASE` codes as the exception message (for example
 `NOT_ORGANIZER`). The client maps each code to a localized message. Registry:
 
-| Code                            | Meaning                                                                  | RPC(s)                   |
-| ------------------------------- | ------------------------------------------------------------------------ | ------------------------ |
-| `PROFILE_DISPLAY_NAME_REQUIRED` | Sign-up metadata must contain a trimmed display name of 1–80 characters. | Auth user insert trigger |
+| Code                            | Meaning                                                                                | RPC(s)                                                                 |
+| ------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `PROFILE_DISPLAY_NAME_REQUIRED` | Sign-up metadata must contain a trimmed display name of 1–80 characters.               | Auth user insert trigger                                               |
+| `NOT_AUTHENTICATED`             | A valid authenticated user session is required.                                        | All MVP 2 RPCs                                                         |
+| `INVALID_GAMIYA_NAME`           | Name must contain 1–80 characters after trimming.                                      | `create_gamiya`, `update_gamiya_draft`                                 |
+| `INVALID_CONTRIBUTION_AMOUNT`   | Contribution must be a positive integer number of piasters.                            | `create_gamiya`, `update_gamiya_draft`                                 |
+| `INVALID_FREQUENCY`             | Frequency must be weekly, biweekly, or monthly.                                        | `create_gamiya`, `update_gamiya_draft`                                 |
+| `INVALID_START_DATE`            | A start date is required.                                                              | `create_gamiya`, `update_gamiya_draft`                                 |
+| `INVALID_PAYOUT_ORDER_MODE`     | Order mode must be manual or random.                                                   | `create_gamiya`, `update_gamiya_draft`                                 |
+| `INVALID_MAX_MEMBERS`           | Capacity must be between 3 and 30 inclusive.                                           | `create_gamiya`, `update_gamiya_draft`                                 |
+| `GAMIYA_NOT_FOUND`              | The requested gamiya does not exist.                                                   | Draft update, invite, membership, and cancellation RPCs                |
+| `NOT_ORGANIZER`                 | Only the gamiya organizer can perform this operation.                                  | Draft update, invite creation/revocation, member removal, cancellation |
+| `GAMIYA_NOT_DRAFT`              | The operation is available only while the gamiya is a draft.                           | Draft update, invite creation/revocation, member leave/removal         |
+| `GAMIYA_FULL`                   | No additional member can join, or capacity cannot be lowered below current membership. | `create_invite`, `join_gamiya`, `update_gamiya_draft`                  |
+| `INVALID_INVITE`                | The code is malformed, missing, expired, revoked, or unavailable.                      | `join_gamiya`                                                          |
+| `INVALID_INVITE_EXPIRY`         | An optional invite expiry must be in the future.                                       | `create_invite`                                                        |
+| `INVITE_NOT_FOUND`              | The invite does not exist.                                                             | `revoke_invite`                                                        |
+| `INVITE_CODE_GENERATION_FAILED` | A unique invite code could not be generated after bounded retries.                     | `create_invite`                                                        |
+| `ALREADY_MEMBER`                | The caller already belongs to this gamiya.                                             | `join_gamiya`                                                          |
+| `MEMBER_NOT_FOUND`              | The requested membership does not exist.                                               | `leave_gamiya`, `remove_member`                                        |
+| `CANNOT_REMOVE_ORGANIZER`       | Organizer membership cannot be removed.                                                | `remove_member`                                                        |
+| `ORGANIZER_CANNOT_LEAVE`        | The organizer must cancel the draft instead of leaving.                                | `leave_gamiya`                                                         |
 
 ## Realtime
 
