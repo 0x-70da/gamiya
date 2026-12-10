@@ -37,9 +37,11 @@ the public Supabase URL and publishable key.
 - Started test gamiyas are permanent in MVP 3: the device integration test has
   no deletion RPC and cannot carry the service-role key. Remove disposable test
   groups and test accounts manually from the dev project when needed.
-- BrowserStack device verification was not executed: the CI debug APK is 167 MB,
-  above BrowserStack's documented 50 MB app upload limit, and the remote MCP
-  cannot upload a file from this Codespace. The release APK is arm64 only.
+- BrowserStack device verification was not executed: the CI debug APK is
+  167 MB, above BrowserStack's documented 50 MB app upload limit. A slim
+  20 MB arm64 release APK was built and uploaded to App Live on 2026-12-10,
+  but every enabled real Android device tried (Android 12-14) was busy, so
+  no device session ran. The release APK is arm64 only.
 
 ## Installation and verification notes
 

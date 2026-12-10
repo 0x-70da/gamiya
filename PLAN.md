@@ -10,7 +10,7 @@
 - [x] MVP 1 — Auth & profile
 - [x] Chore R — CI + GitHub Releases pipeline (do this BEFORE MVP 2)
 - [x] MVP 2 — Create gamiya & membership
-- [ ] MVP 3 — Start, payout order & schedule
+- [x] MVP 3 — Start, payout order & schedule
 - [ ] MVP 4 — Contribution tracking (with Realtime)
 - [ ] MVP 5 — Notifications & reminders
 - [ ] MVP 6 — Transparency & sharing

@@ -4,12 +4,20 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
 
 ## MVP 3 — Start, payout order & schedule (backend verified)
 
-- **Device verification:** the CI debug APK is 167 MB, over BrowserStack's
-  documented 50 MB upload limit. Its Mobile Device Control MCP cannot transfer
-  files from this remote Codespace; its upload helper only prints a curl command
-  for the user to run locally. Therefore the requested Pixel 8 / Galaxy S24
-  exploratory pass was not executed. The repository still has no BrowserStack
-  App Automate runner, so automated device e2e was not executed either.
+- **Device verification:** not executed (environment limitation, stated per
+  AGENTS.md §8). The CI debug APK is 167 MB, over BrowserStack's documented
+  50 MB upload limit, and its Mobile Device Control MCP cannot transfer files
+  from the remote Codespace. On 2026-12-10 a slim 20 MB arm64 release APK
+  (v0.3.0+3) was built locally and uploaded successfully to BrowserStack App
+  Live, but every enabled real Android device tried over ~9 minutes (Pixel
+  8/8 Pro/7 Pro/7/6, Galaxy S24/S24 Ultra/S23/S22/A34, Vivo Y100; Android
+  12-14) returned "currently busy", so no session started and
+  install/launch/screenshots were not verified. Seeding namespaced test
+  accounts on the dev Supabase project was also blocked that evening by its
+  email-send rate limit. The repository still has no BrowserStack App
+  Automate runner, so automated device e2e was not executed either. Retry
+  the exploratory pass (Arabic/RTL first, then English) when a device is
+  available; the uploaded APK remains in App Live.
 
 - **Vertical slices:** (1) document tables/RPCs/error codes; (2) migration with
   RLS, RPCs and transactional pgTAP; (3) hosted Vitest authorization/flow tests;
