@@ -96,6 +96,20 @@ class _GamiyaDetailContent extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 20),
+        if (gamiya.status == 'active') ...[
+          _CurrentRoundCard(gamiya: gamiya),
+          const SizedBox(height: 8),
+        ],
+        if (gamiya.status == 'active' || canManageDraft) ...[
+          OutlinedButton.icon(
+            key: const Key('gamiya-open-schedule'),
+            onPressed: () =>
+                context.push(AppRoutes.gamiyaSchedulePath(gamiya.id)),
+            icon: const Icon(Icons.calendar_month_outlined),
+            label: Text(l10n.scheduleOpenAction),
+          ),
+          const SizedBox(height: 20),
+        ],
         Text(l10n.membersTitle, style: theme.textTheme.titleLarge),
         const SizedBox(height: 8),
         members.when(
@@ -281,6 +295,53 @@ class _MemberTile extends StatelessWidget {
               )
             : null,
       ),
+    );
+  }
+}
+
+class _CurrentRoundCard extends ConsumerWidget {
+  const new({required this.gamiya});
+
+  final Gamiya gamiya;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final schedule = ref.watch(gamiyaScheduleProvider(gamiya.id));
+    return schedule.when(
+      loading: () =>
+          const Card(child: ListTile(leading: CircularProgressIndicator())),
+      error: (error, _) => Card(
+        child: ListTile(
+          title: Text(l10n.scheduleLoadError),
+          trailing: IconButton(
+            tooltip: l10n.retry,
+            onPressed: () => ref.invalidate(gamiyaScheduleProvider(gamiya.id)),
+            icon: const Icon(Icons.refresh),
+          ),
+        ),
+      ),
+      data: (rounds) {
+        final current = rounds.where((round) => round.status == 'active');
+        if (current.isEmpty) return const SizedBox.shrink();
+        final round = current.first;
+        final date = MaterialLocalizations.of(context)
+            .formatMediumDate(round.dueDate);
+        return Card(
+          child: ListTile(
+            key: const Key('gamiya-current-round'),
+            leading: const CircleAvatar(
+              child: Icon(Icons.event_available_outlined),
+            ),
+            title: Text(l10n.scheduleRoundLabel(round.roundNumber)),
+            subtitle: Text(
+              '${round.recipientName ?? l10n.memberUnknownName} · $date',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(AppRoutes.gamiyaSchedulePath(gamiya.id)),
+          ),
+        );
+      },
     );
   }
 }

@@ -24,16 +24,23 @@ final class _FakeGamiyaRepository implements GamiyaRepository {
   final AppError? joinError;
   GamiyaDraftInput? createdInput;
   String? joinedCode;
+  bool started = false;
+  bool payoutSaved = false;
+  List<String> savedOrder = [];
 
   @override
   Future<List<Gamiya>> listMyGamiyas() async => gamiyas;
 
   @override
-  Future<Gamiya> getGamiya(String gamiyaId) async => _group;
+  Future<Gamiya> getGamiya(String gamiyaId) async =>
+      started ? _activeGroup : _group;
 
   @override
   Stream<List<GamiyaMember>> watchMembers(String gamiyaId) =>
       membersStream?.call() ?? Stream.value([_organizer]);
+
+  @override
+  Future<List<GamiyaRound>> getSchedule(String gamiyaId) async => _schedule;
 
   @override
   Future<String> createGamiya(GamiyaDraftInput input) async {
@@ -59,6 +66,17 @@ final class _FakeGamiyaRepository implements GamiyaRepository {
 
   @override
   Future<void> cancelGamiya(String gamiyaId) async {}
+
+  @override
+  Future<void> reorderPayout(String gamiyaId, List<String> userIds) async {
+    payoutSaved = true;
+    savedOrder = [...userIds];
+  }
+
+  @override
+  Future<void> startGamiya(String gamiyaId) async {
+    started = true;
+  }
 }
 
 final _group = Gamiya(
@@ -71,6 +89,18 @@ final _group = Gamiya(
   payoutOrderMode: 'manual',
   maxMembers: 3,
   status: 'draft',
+);
+
+final _activeGroup = Gamiya(
+  id: _group.id,
+  name: _group.name,
+  organizerId: _group.organizerId,
+  contributionAmount: _group.contributionAmount,
+  frequency: _group.frequency,
+  startDate: _group.startDate,
+  payoutOrderMode: _group.payoutOrderMode,
+  maxMembers: _group.maxMembers,
+  status: 'active',
 );
 
 final _organizer = GamiyaMember(
@@ -86,6 +116,40 @@ final _member = GamiyaMember(
   role: 'member',
   joinedAt: DateTime(2026, 12, 2),
 );
+
+final _thirdMember = GamiyaMember(
+  userId: 'member-third-id',
+  displayName: 'Member Three',
+  role: 'member',
+  joinedAt: DateTime(2026, 12, 3),
+);
+
+final _schedule = [
+  GamiyaRound(
+    id: 'round-1',
+    roundNumber: 1,
+    recipientId: _organizer.userId,
+    recipientName: _organizer.displayName,
+    dueDate: DateTime(2027, 1, 15),
+    status: 'active',
+  ),
+  GamiyaRound(
+    id: 'round-2',
+    roundNumber: 2,
+    recipientId: _member.userId,
+    recipientName: _member.displayName,
+    dueDate: DateTime(2027, 2, 15),
+    status: 'upcoming',
+  ),
+  GamiyaRound(
+    id: 'round-3',
+    roundNumber: 3,
+    recipientId: _thirdMember.userId,
+    recipientName: _thirdMember.displayName,
+    dueDate: DateTime(2027, 3, 15),
+    status: 'upcoming',
+  ),
+];
 
 final class _FakeAuthRepository implements AuthRepository {
   @override
@@ -294,4 +358,100 @@ void main() {
       findsOneWidget,
     );
   });
+
+  for (final locale in [const Locale('ar'), const Locale('en')]) {
+    testWidgets(
+      'saves payout order and starts the schedule (${locale.languageCode})',
+      (tester) async {
+        final repository = _FakeGamiyaRepository(
+          gamiyas: [_group],
+          membersStream: () =>
+              Stream.value([_organizer, _member, _thirdMember]),
+        );
+        await _pumpApp(tester, locale: locale, repository: repository);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('gamiya-group-id')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('gamiya-open-schedule')));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('gamiya-save-payout-order')),
+          findsOneWidget,
+        );
+        expect(
+          tester
+              .widget<FilledButton>(find.byKey(const Key('gamiya-start')))
+              .onPressed,
+          isNull,
+        );
+        if (locale.languageCode == 'ar') {
+          expect(
+            Directionality.of(
+              tester.element(
+                find.text('رتّب الأعضاء بالسحب لتحديد من يستلم المبلغ أولاً.'),
+              ),
+            ),
+            TextDirection.rtl,
+          );
+        } else {
+          expect(
+            Directionality.of(
+              tester.element(
+                find.text('Drag members to choose who receives the pot first.'),
+              ),
+            ),
+            TextDirection.ltr,
+          );
+        }
+
+        await tester.tap(find.byKey(const Key('gamiya-save-payout-order')));
+        await tester.pumpAndSettle();
+        expect(repository.payoutSaved, isTrue);
+        expect(repository.savedOrder, [
+          'organizer-id',
+          'member-id',
+          'member-third-id',
+        ]);
+        expect(
+          tester
+              .widget<FilledButton>(find.byKey(const Key('gamiya-start')))
+              .onPressed,
+          isNotNull,
+        );
+
+        await tester.tap(find.byKey(const Key('gamiya-start')));
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining(
+            locale.languageCode == 'ar'
+                ? 'قفل قائمة الأعضاء'
+                : 'locks the member list',
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const Key('gamiya-start-confirm')));
+        await tester.pumpAndSettle();
+
+        expect(repository.started, isTrue);
+        expect(
+          find.textContaining(
+            locale.languageCode == 'ar' ? 'الجولة 1' : 'Round 1',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.text(
+            locale.languageCode == 'ar'
+                ? 'ترتيب الاستلام المحفوظ'
+                : 'Saved payout order',
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(find.byIcon(Icons.arrow_back));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('gamiya-current-round')), findsOneWidget);
+      },
+    );
+  }
 }

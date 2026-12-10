@@ -15,6 +15,16 @@ extension AppErrorLocalization on AppError {
     ValidationError(code: 'GAMIYA_NOT_FOUND' || 'INVITE_NOT_FOUND') =>
       l10n.gamiyaNotFoundMessage,
     ValidationError(code: 'GAMIYA_FULL') => l10n.gamiyaFullMessage,
+    ValidationError(code: 'MINIMUM_MEMBERS_REQUIRED') =>
+      l10n.minimumMembersRequiredError,
+    ValidationError(code: 'PAYOUT_ORDER_REQUIRED') =>
+      l10n.payoutOrderRequiredError,
+    ValidationError(
+      code: 'GAMIYA_NOT_DRAFT' ||
+          'INVALID_PAYOUT_ORDER' ||
+          'INVALID_PAYOUT_ORDER_MODE',
+    ) =>
+      l10n.gamiyaMutationError,
     ValidationError(code: 'INVALID_INVITE' || 'INVALID_INVITE_EXPIRY') =>
       l10n.inviteInvalidMessage,
     ValidationError(

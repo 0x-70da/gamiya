@@ -101,16 +101,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('MVP2 Member'), findsOneWidget);
 
-    // Leave the dev project with no active test group. Auth users remain
-    // because deleting users requires an admin key, which must not enter this
-    // client-side integration test.
-    await secondClient.rpc<void>(
-      'leave_gamiya',
-      params: {'p_gamiya_id': gamiyaId},
+    final thirdClient = SupabaseClient(
+      config.supabaseUrl,
+      config.publishableKey,
     );
-    await Supabase.instance.client.rpc<void>(
-      'cancel_gamiya',
-      params: {'p_gamiya_id': gamiyaId},
+    addTearDown(thirdClient.dispose);
+    final thirdResponse = await thirdClient.auth.signUp(
+      email: 'mvp3-member-$suffix@example.com',
+      password: password,
+      data: const {'display_name': 'MVP3 Member'},
     );
+    if (thirdResponse.session == null) {
+      throw StateError(
+        'The Gamiya dev project must allow immediate email sign-in for this '
+        'device flow; disable email confirmation for the dev project.',
+      );
+    }
+    await thirdClient.rpc<String>(
+      'join_gamiya',
+      params: {'p_code': inviteCode},
+    );
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('MVP3 Member'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('gamiya-open-schedule')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('gamiya-save-payout-order')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('gamiya-start')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('gamiya-start-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('الجولة 1'), findsOneWidget);
+
+    final memberSchedule = await secondClient
+        .from('rounds')
+        .select('round_number, recipient_id, due_date, status')
+        .eq('gamiya_id', gamiyaId)
+        .order('round_number');
+    expect(memberSchedule, hasLength(3));
+
+    // This group is deliberately started and cannot be cancelled. The device
+    // integration uses normal sign-up flows, so it cannot carry the service
+    // key needed for test-fixture deletion.
   });
 }

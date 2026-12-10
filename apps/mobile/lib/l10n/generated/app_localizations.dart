@@ -754,6 +754,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm'**
   String get confirmAction;
+
+  /// Title for the payout schedule screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout schedule'**
+  String get scheduleTitle;
+
+  /// Manual payout ordering instruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag members to choose who receives the pot first.'**
+  String get payoutOrderInstruction;
+
+  /// Action to persist the manual payout order.
+  ///
+  /// In en, this message translates to:
+  /// **'Save payout order'**
+  String get payoutOrderSave;
+
+  /// Confirmation that the manual payout order was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout order saved.'**
+  String get payoutOrderSaved;
+
+  /// Starts the draft gamiya.
+  ///
+  /// In en, this message translates to:
+  /// **'Start gamiya'**
+  String get startGamiyaAction;
+
+  /// Confirmation dialog title before starting.
+  ///
+  /// In en, this message translates to:
+  /// **'Start this gamiya?'**
+  String get startGamiyaConfirmTitle;
+
+  /// Explains the effects of starting a gamiya.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting creates the full payout schedule and locks the member list. You cannot change the order or members afterward.'**
+  String get startGamiyaConfirmBody;
+
+  /// Heading for the persisted random draw result.
+  ///
+  /// In en, this message translates to:
+  /// **'Random draw result'**
+  String get scheduleDrawTitle;
+
+  /// Heading for a manually saved payout order.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved payout order'**
+  String get scheduleManualTitle;
+
+  /// One-based payout round label.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round}'**
+  String scheduleRoundLabel(int round);
+
+  /// Label for the member receiving a round.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient'**
+  String get scheduleRecipientLabel;
+
+  /// Label for a round's due date.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get scheduleDueDateLabel;
+
+  /// Status for the active round.
+  ///
+  /// In en, this message translates to:
+  /// **'Current round'**
+  String get scheduleStatusActive;
+
+  /// Status for a future round.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get scheduleStatusUpcoming;
+
+  /// Status for a completed round.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get scheduleStatusCompleted;
+
+  /// Opens the gamiya payout schedule.
+  ///
+  /// In en, this message translates to:
+  /// **'View schedule'**
+  String get scheduleOpenAction;
+
+  /// Schedule empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'The schedule is not available yet.'**
+  String get scheduleEmpty;
+
+  /// Schedule loading error fallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the payout schedule.'**
+  String get scheduleLoadError;
+
+  /// Explains that manual order must be saved before start.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the complete member order before starting.'**
+  String get payoutOrderRequiredError;
+
+  /// Start validation for the minimum member count.
+  ///
+  /// In en, this message translates to:
+  /// **'At least three members are required to start.'**
+  String get minimumMembersRequiredError;
+
+  /// Explains random payout resolution before start.
+  ///
+  /// In en, this message translates to:
+  /// **'A secure random draw will determine the order when you start.'**
+  String get payoutRandomWillReveal;
+
+  /// Message shown to members before the organizer starts.
+  ///
+  /// In en, this message translates to:
+  /// **'The organizer will choose the payout order before starting.'**
+  String get payoutOrderWaitingOrganizer;
 }
 
 class _AppLocalizationsDelegate

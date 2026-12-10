@@ -2,6 +2,7 @@ import 'package:gamiya/features/auth/presentation/login_screen.dart';
 import 'package:gamiya/features/auth/presentation/register_screen.dart';
 import 'package:gamiya/features/gamiyas/presentation/create_gamiya_screen.dart';
 import 'package:gamiya/features/gamiyas/presentation/gamiya_detail_screen.dart';
+import 'package:gamiya/features/gamiyas/presentation/gamiya_schedule_screen.dart';
 import 'package:gamiya/features/gamiyas/presentation/join_gamiya_screen.dart';
 import 'package:gamiya/features/home/presentation/home_screen.dart';
 import 'package:gamiya/features/profile/presentation/profile_screen.dart';
@@ -26,9 +27,15 @@ abstract final class AppRoutes {
   static const joinGamiyaName = 'join-gamiya';
   static const gamiyaDetail = '/gamiyas/:gamiyaId';
   static const gamiyaDetailName = 'gamiya-detail';
+  static const gamiyaSchedule = '/gamiyas/:gamiyaId/schedule';
+  static const gamiyaScheduleName = 'gamiya-schedule';
 
   /// Route location for a gamiya details page.
   static String gamiyaDetailPath(String gamiyaId) => '/gamiyas/$gamiyaId';
+
+  /// Route location for a gamiya payout schedule.
+  static String gamiyaSchedulePath(String gamiyaId) =>
+      '/gamiyas/$gamiyaId/schedule';
 }
 
 /// Builds the app router. Kept in one place so deep links can be added later.
@@ -81,6 +88,12 @@ GoRouter createAppRouter({
       path: AppRoutes.joinGamiya,
       name: AppRoutes.joinGamiyaName,
       builder: (context, state) => const JoinGamiyaScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.gamiyaSchedule,
+      name: AppRoutes.gamiyaScheduleName,
+      builder: (context, state) =>
+          GamiyaScheduleScreen(gamiyaId: state.pathParameters['gamiyaId']!),
     ),
     GoRoute(
       path: AppRoutes.gamiyaDetail,
