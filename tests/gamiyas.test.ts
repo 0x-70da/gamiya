@@ -51,15 +51,33 @@ async function createGamiya(client: SupabaseClient<Database>, maxMembers = 3) {
 }
 
 afterEach(async () => {
-  const { error: gamiyaCleanupError } = await admin.from('gamiyas').delete().in('id', gamiyaIds);
+  const expectedGamiyaCount = gamiyaIds.length;
+  const { data: removedGamiyas, error: gamiyaCleanupError } = await admin
+    .from('gamiyas')
+    .delete()
+    .in('id', gamiyaIds)
+    .select('id');
   gamiyaIds.length = 0;
   if (gamiyaCleanupError) {
     throw new Error('Failed to clean up test-owned gamiyas.', { cause: gamiyaCleanupError });
   }
+  if ((removedGamiyas?.length ?? 0) !== expectedGamiyaCount) {
+    throw new Error('Test cleanup did not remove every gamiya ID created by this test.');
+  }
   const results = await Promise.all(userIds.map((id) => admin.auth.admin.deleteUser(id)));
+  const deletedUserIds = [...userIds];
   userIds.length = 0;
   const errors = results.flatMap(({ error }) => (error ? [error] : []));
   if (errors.length > 0) throw new AggregateError(errors, 'Failed to clean up MVP 2 users.');
+  const remainingUsers = await Promise.all(
+    deletedUserIds.map(async (id) => {
+      const { error } = await admin.auth.admin.getUserById(id);
+      return error ? null : id;
+    }),
+  );
+  if (remainingUsers.some((id) => id !== null)) {
+    throw new Error('Test cleanup left an Auth user that it created.');
+  }
 });
 
 describe('MVP 2 gamiya membership RPCs', () => {
