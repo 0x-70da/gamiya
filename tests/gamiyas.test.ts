@@ -278,4 +278,92 @@ describe('MVP 2 gamiya membership RPCs', () => {
     });
     expect(anonymousError).not.toBeNull();
   });
+
+  it('scopes reads by role and enforces member and outsider action boundaries', async () => {
+    const organizer = await createUser('organizer');
+    const member = await createUser('member');
+    const outsider = await createUser('outsider');
+    const anon = createClient<Database>(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, options);
+
+    const { data: createdId, error: createError } = await createGamiya(organizer.client);
+    expect(createError).toBeNull();
+    const id = requireValue(createdId, 'created gamiya id');
+    const { data: inviteCode, error: inviteError } = await organizer.client.rpc('create_invite', {
+      p_gamiya_id: id,
+    });
+    expect(inviteError).toBeNull();
+    const code = requireValue(inviteCode, 'created invite code');
+    const { data: inviteRows } = await organizer.client
+      .from('invites')
+      .select('id')
+      .eq('code', code);
+    const inviteId = requireValue(inviteRows?.[0]?.id, 'invite id');
+
+    expect((await member.client.rpc('join_gamiya', { p_code: code })).error).toBeNull();
+
+    const memberMemberships = await member.client
+      .from('memberships')
+      .select('user_id')
+      .eq('gamiya_id', id);
+    expect(memberMemberships.error).toBeNull();
+    expect(memberMemberships.data).toHaveLength(2);
+    const memberInvites = await member.client.from('invites').select('*').eq('gamiya_id', id);
+    expect(memberInvites.error).toBeNull();
+    expect(memberInvites.data).toEqual([]);
+
+    const outsiderReads = await Promise.all([
+      outsider.client.from('gamiyas').select('*').eq('id', id),
+      outsider.client.from('memberships').select('*').eq('gamiya_id', id),
+      outsider.client.from('invites').select('*').eq('gamiya_id', id),
+      outsider.client.from('activity_events').select('*').eq('gamiya_id', id),
+    ]);
+    for (const read of outsiderReads) {
+      expect(read.error).toBeNull();
+      expect(read.data).toEqual([]);
+    }
+
+    const anonymousReads = await Promise.all([
+      anon.from('gamiyas').select('*').eq('id', id),
+      anon.from('memberships').select('*').eq('gamiya_id', id),
+      anon.from('invites').select('*').eq('gamiya_id', id),
+      anon.from('activity_events').select('*').eq('gamiya_id', id),
+    ]);
+    for (const read of anonymousReads) expect(read.error?.code).toBe('42501');
+
+    const { error: memberUpdateError } = await member.client.rpc('update_gamiya_draft', {
+      p_gamiya_id: id,
+      p_name: 'Member edit',
+      p_contribution_amount: 100,
+      p_frequency: 'weekly',
+      p_start_date: '2027-01-01',
+      p_payout_order_mode: 'manual',
+      p_max_members: 3,
+    });
+    expect(memberUpdateError?.message).toContain('NOT_ORGANIZER');
+    expect(
+      (await member.client.rpc('create_invite', { p_gamiya_id: id })).error?.message,
+    ).toContain('NOT_ORGANIZER');
+    expect(
+      (await outsider.client.rpc('revoke_invite', { p_invite_id: inviteId })).error?.message,
+    ).toContain('NOT_ORGANIZER');
+    expect(
+      (await member.client.rpc('remove_member', { p_gamiya_id: id, p_user_id: outsider.id })).error
+        ?.message,
+    ).toContain('NOT_ORGANIZER');
+    expect(
+      (await outsider.client.rpc('cancel_gamiya', { p_gamiya_id: id })).error?.message,
+    ).toContain('NOT_ORGANIZER');
+    expect(
+      (await organizer.client.rpc('leave_gamiya', { p_gamiya_id: id })).error?.message,
+    ).toContain('ORGANIZER_CANNOT_LEAVE');
+    expect(
+      (await outsider.client.rpc('leave_gamiya', { p_gamiya_id: id })).error?.message,
+    ).toContain('MEMBER_NOT_FOUND');
+
+    expect((await member.client.rpc('leave_gamiya', { p_gamiya_id: id })).error).toBeNull();
+    expect(
+      (await organizer.client.rpc('revoke_invite', { p_invite_id: inviteId })).error,
+    ).toBeNull();
+    expect((await organizer.client.rpc('cancel_gamiya', { p_gamiya_id: id })).error).toBeNull();
+  });
 });

@@ -2,7 +2,7 @@
 
 Short, ADR-style notes for non-obvious choices. Newest entries at the top.
 
-## MVP 2 — Gamiya creation and membership (in progress)
+## MVP 2 — Gamiya creation and membership (implementation verified)
 
 - **Dev project identity:** the user confirmed that active Supabase project
   `ezform` (`ngecpgbmaxpvousrlxjm`) is the Gamiya dev project. The available
@@ -34,6 +34,10 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
   grant on `gamiyas` lets tests remove only their recorded gamiya IDs; cascading
   foreign keys clean up the associated test rows before the helper deletes its
   own Auth users.
+- **Device-flow cleanup:** the client-side integration flow signs up both actors
+  through normal Auth because the service-role key must never be in the app. It
+  leaves the test member and cancels the draft after verifying Realtime. Auth
+  users remain in the dev project; removing Auth users requires an admin context.
 
 ## Chore R — CI, releases, and hosted backend tooling
 
@@ -46,10 +50,12 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
   regenerate `tests/types/database.ts` with `generate_typescript_types`. Never use
   `execute_sql` for ad-hoc DDL.
 - **Database tests:** the SQL files in `supabase/tests/database/` are pgTAP scripts;
-  each opens a transaction and rolls it back. The Supabase CLI supports
-  `supabase test db --remote` when explicitly targeted at the dev project. The
-  MCP `execute_sql` tool can also run a reviewed transactional test script. Do
-  not run tests against production.
+  each opens a transaction and rolls it back. In this Codespace, run them with
+  Supabase MCP `execute_sql` against the confirmed dev project by wrapping the
+  script in `begin; create extension if not exists pgtap with schema extensions;`
+  and `rollback;` (remove the script's own outer `begin`/`rollback`). The
+  extension installation is rolled back with the test. This is the verified
+  path; do not run the Docker-backed `supabase test db` path here.
 - **Vitest:** `pnpm exec vitest run --config tests/vitest.config.ts` targets the
   project in root `.env` using `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and
   `SUPABASE_SERVICE_ROLE_KEY`. Tests create unique `@example.test` users and
@@ -63,11 +69,19 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
   project link and database credentials to be verified first. The CLI commands
   without `--remote` target local Supabase. `scripts/gen-types.sh` currently uses
   the local target by default.
-- **Current access limitation:** in the Chore R session, the Supabase MCP project
-  listing did not include a Gamiya dev project, and this checkout had no linked
-  project ref. No remote project operation was run. Verify the MCP binding or
-  CLI project target before any future hosted database work; never guess based on
-  the currently visible project.
+- **Project display name:** the Supabase MCP project listing contains active
+  project `ezform` (`ngecpgbmaxpvousrlxjm`), which the user confirmed is Gamiya
+  dev. The project display name is mistyped; neither the connected MCP nor the
+  CLI exposes a rename operation. Continue targeting this verified project ref;
+  the user can rename the display name manually in Supabase.
+- **Verified MVP 2 run:** the committed foundation/profile/gamiya migrations
+  were applied forward with `apply_migration`; `list_migrations` matched the
+  repository. After each MVP 2 migration, security/performance advisors were
+  checked and database types regenerated through MCP. The transactional pgTAP
+  script returned 22 passing assertions. Hosted Vitest uses test-only Auth admin
+  users, namespaced `@example.com` emails, scoped cleanup of recorded gamiya IDs,
+  and then removes the created users. The local Docker/reset gate remains
+  intentionally unused.
 
 ### Keep one Flutter version source and build APKs in Actions
 

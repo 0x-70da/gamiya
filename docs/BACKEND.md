@@ -1,6 +1,6 @@
 # Gamiya backend contract
 
-Status: **MVP 2 — gamiya and membership contract drafted; implementation in progress**.
+Status: **MVP 2 — gamiya and membership implementation verified on the hosted dev project; PR/release checks pending**.
 Source of truth for schema changes: `supabase/migrations/`. This file documents the
 contract that the mobile app and tests rely on.
 
@@ -22,18 +22,17 @@ For hosted dev work, use the Supabase MCP scoped to the verified Gamiya dev
 project: apply committed migration SQL with `apply_migration`; confirm the
 history with `list_migrations`; run security/performance advisors; and regenerate
 types with `generate_typescript_types`. The SQL tests in
-`supabase/tests/database/` are pgTAP scripts wrapped in `begin`/`rollback`; run
-them only against dev using the documented MCP flow or `supabase test db
---remote` after explicitly verifying the CLI target. Vitest uses the values in
-root `.env`, creates uniquely named users, and cleans up only IDs it created.
+`supabase/tests/database/` are pgTAP scripts run transactionally through MCP
+`execute_sql`; the verified wrapper and extension handling are recorded in
+[DECISIONS.md](DECISIONS.md#backend-tooling-without-docker). Vitest uses values
+from root `.env`, creates uniquely named `@example.com` users through the Auth
+admin API, and cleans up only IDs it created.
 
-The CLI also supports `supabase db lint --remote` and
-`supabase gen types typescript --remote --schema public` when linked and
-authenticated with database access. The current Codespace uses the Supabase MCP
-project `ezform` (`ngecpgbmaxpvousrlxjm`), which the user confirmed is Gamiya dev.
-The display name was mistyped; project rename is unavailable through the
-connected MCP and CLI. See [DECISIONS.md](DECISIONS.md#backend-tooling-without-docker)
-for the command mapping and safety boundary.
+The current Codespace uses the Supabase MCP project `ezform`
+(`ngecpgbmaxpvousrlxjm`), which the user confirmed is Gamiya dev. The display
+name was mistyped; project rename is unavailable through the connected MCP and
+CLI. See [DECISIONS.md](DECISIONS.md#backend-tooling-without-docker) for the
+verified migration, advisor, type-generation, and transactional pgTAP commands.
 
 ## Tables
 
@@ -232,12 +231,13 @@ conditionally runs `deno lint`, `deno check`, and `deno test` once
 
 ## Types and tests
 
-- `tests/types/database.ts` is generated with `pnpm types:gen` for the local target
-  or `supabase gen types typescript --remote --schema public` for a verified dev
-  target. Never compare a hosted database with types from an unrelated project.
+- `tests/types/database.ts` is regenerated from the verified hosted dev project
+  with Supabase MCP `generate_typescript_types`. The legacy `pnpm types:gen`
+  script targets the local stack. Never compare a hosted database with types
+  from an unrelated project.
 - pgTAP tests live in `supabase/tests/database/`. The legacy local command is
-  `pnpm exec supabase test db`; hosted CLI use requires `--remote` and a verified
-  dev target.
+  `pnpm exec supabase test db`; this Codespace runs the scripts through Supabase
+  MCP `execute_sql` in a transaction on the verified dev project.
 - Vitest integration tests live in `tests/` and run with
   `pnpm exec vitest run --config tests/vitest.config.ts` against the URL in root
   `.env`; MVP 1 covers trigger creation, self-access, cross-user isolation, and
