@@ -55,6 +55,7 @@ select ok(
 
 select ok(
   has_table_privilege('service_role', 'public.gamiyas', 'DELETE')
+    and has_table_privilege('service_role', 'public.gamiyas', 'SELECT')
     and not has_table_privilege('service_role', 'public.gamiyas', 'INSERT')
     and not has_table_privilege('service_role', 'public.gamiyas', 'UPDATE')
     and not has_table_privilege('service_role', 'public.memberships', 'INSERT')
