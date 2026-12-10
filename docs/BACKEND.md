@@ -242,3 +242,61 @@ conditionally runs `deno lint`, `deno check`, and `deno test` once
   `pnpm exec vitest run --config tests/vitest.config.ts` against the URL in root
   `.env`; MVP 1 covers trigger creation, self-access, cross-user isolation, and
   forbidden table operations.
+
+## MVP 3 — Start, payout order & schedule
+
+### Tables and access
+
+`rounds` stores one row per gamiya cycle (`round_number` 1..N), its recipient,
+Cairo calendar `due_date`, and `upcoming`/`active` status. `contributions` stores
+one `pending` row per member and round with the gamiya's integer-piaster amount.
+It is a ledger placeholder in MVP 3; no claim/confirmation or payment mutation is
+available until MVP 4. `draw_records` stores the random seed, algorithm
+identifier, and complete UUID result order for random-mode gamiyas.
+
+All three tables have RLS enabled in their creation migration. Authenticated
+members can read rows belonging to their gamiya; clients cannot write these
+tables. Mutations are made by security-definer RPCs with an empty search path,
+fully qualified objects, caller authorization, revoked default execute grants,
+and explicit authenticated grants. `start_gamiya` locks the gamiya and its
+membership rows, requires a draft with 3..30 current members, then atomically
+generates all rounds/contributions, activates round 1, changes the gamiya to
+active, and inserts activity events. Repeated starts fail with
+`GAMIYA_NOT_DRAFT`.
+
+### Payout ordering and schedules
+
+`reorder_payout(gamiya_id, user_ids)` is organizer-only, draft-only and manual
+mode only. The array must be an exact permutation of current members; positions
+are persisted as contiguous `1..N`. A manual start requires that complete saved
+order. Membership changes serialize on the gamiya row, so a change between
+reorder and start invalidates the order and requires a fresh save.
+
+Random order uses 32 bytes from `extensions.gen_random_bytes(32)`. For each
+member the database computes SHA-256 over the seed bytes followed by the UTF-8
+canonical UUID text, sorting by digest and then UUID as a deterministic
+tie-breaker. The exact algorithm name is stored with the seed and result order.
+The sequence can be reproduced without trusting the app.
+
+`private.compute_due_dates(start_date, frequency, n)` is an immutable SQL helper
+returning the nth 1-based due date. Round 1 is on the start date; weekly and
+biweekly rounds add 7 or 14 calendar days; monthly dates use the start date plus
+`(n - 1) * interval '1 month'`, never chained from a prior due date. Keeping
+these as PostgreSQL `date` values makes Cairo calendar scheduling independent of
+DST offsets. It is not exposed to API roles; `start_gamiya` calls it.
+
+Stable MVP 3 errors: `GAMIYA_NOT_FOUND`, `NOT_ORGANIZER`, `GAMIYA_NOT_DRAFT`,
+`INVALID_PAYOUT_ORDER_MODE`, `MINIMUM_MEMBERS_REQUIRED`, `PAYOUT_ORDER_REQUIRED`,
+`INVALID_PAYOUT_ORDER`, `INVALID_FREQUENCY`, and `NOT_AUTHENTICATED`.
+
+### MVP 3 tests
+
+pgTAP checks date calculations (including month-end, leap year and DST-boundary
+calendar dates), row constraints/indexes/RLS, read and direct-write policies,
+RPC grants/search paths, authorization, exact-once recipients, draw
+reproducibility, transactional events, minimum-member validation, and repeated
+start rejection. Hosted Vitest checks the organizer/member/outsider/anon
+boundaries and end-to-end start/schedule reads using namespaced test data and
+scoped cleanup. Flutter tests cover schedule states in Arabic RTL and English
+LTR, reorder interactions and the start/draw flow. The MVP 3 integration flow is
+an organizer starting a group and members reading the same schedule.

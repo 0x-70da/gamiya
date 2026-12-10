@@ -2,6 +2,38 @@
 
 Short, ADR-style notes for non-obvious choices. Newest entries at the top.
 
+## MVP 3 — Start, payout order & schedule (implementation plan)
+
+- **Vertical slices:** (1) document tables/RPCs/error codes; (2) migration with
+  RLS, RPCs and transactional pgTAP; (3) hosted Vitest authorization/flow tests;
+  (4) Flutter data/domain/controller; (5) schedule, reorder and start/reveal UI;
+  (6) widget and integration flow tests; (7) release notes and CI/device review.
+- **Manual order:** `payout_position` stays nullable until the organizer saves a
+  complete ordering. The reorder screen starts in membership join order
+  (`joined_at`, then `user_id`); its RPC requires the submitted UUIDs to be an
+  exact permutation of current members and persists positions `1..N`. Starting
+  manually requires that saved contiguous order, so a concurrent join/leave
+  between save and start is rejected and the organizer can refresh and retry.
+- **Random draw:** store the 32-byte database-generated seed and an algorithm
+  identifier. Derive each member's rank from SHA-256 of the seed bytes followed
+  by the UTF-8 bytes of the canonical UUID string; sort by digest then UUID.
+  Store the complete resulting UUID order in `draw_records` for independent
+  verification. This makes the PLAN's `sha256(seed || user_id)` encoding
+  explicit and deterministic.
+- **Schedule dates:** round 1 is due on `start_date`; later weekly/biweekly
+  rounds add 7/14 calendar days, and monthly dates are calculated independently
+  as `start_date + (round_index - 1) * interval '1 month'`. Dates remain SQL
+  `date` values, so Cairo DST never shifts a due date.
+- **Initial display:** schedule and draw results are visible to all current
+  members through member-scoped SELECT RLS. Contributions are created as
+  `pending` records for every member/round, but MVP 3 adds no payment actions.
+- **Skills/tools:** use Supabase and Postgres best-practice skills for schema,
+  authorization, RPC and tests; Flutter architecture, unit/widget/integration
+  testing and Dart analysis skills for the client; Supabase MCP for the verified
+  hosted dev project and advisors/types, Dart MCP for mobile verification, and
+  BrowserStack MCP for the requested device pass. No dependency or secret is
+  expected to be added.
+
 ## MVP 2 — Gamiya creation and membership (implementation verified)
 
 - **Dev project identity:** the user confirmed that active Supabase project
