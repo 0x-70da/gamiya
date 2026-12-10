@@ -57,6 +57,85 @@ export type Database = {
           },
         ]
       }
+      contributions: {
+        Row: {
+          amount: number
+          gamiya_id: string
+          id: string
+          round_id: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          gamiya_id: string
+          id?: string
+          round_id: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          gamiya_id?: string
+          id?: string
+          round_id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contributions_gamiya_id_round_id_fkey"
+            columns: ["gamiya_id", "round_id"]
+            isOneToOne: false
+            referencedRelation: "rounds"
+            referencedColumns: ["gamiya_id", "id"]
+          },
+          {
+            foreignKeyName: "contributions_gamiya_id_user_id_fkey"
+            columns: ["gamiya_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["gamiya_id", "user_id"]
+          },
+        ]
+      }
+      draw_records: {
+        Row: {
+          algorithm: string
+          created_at: string
+          gamiya_id: string
+          id: string
+          result_order: string[]
+          seed: string
+        }
+        ComputedFields: never
+        Insert: {
+          algorithm: string
+          created_at?: string
+          gamiya_id: string
+          id?: string
+          result_order: string[]
+          seed: string
+        }
+        Update: {
+          algorithm?: string
+          created_at?: string
+          gamiya_id?: string
+          id?: string
+          result_order?: string[]
+          seed?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "draw_records_gamiya_id_fkey"
+            columns: ["gamiya_id"]
+            isOneToOne: true
+            referencedRelation: "gamiyas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gamiyas: {
         Row: {
           contribution_amount: number
@@ -222,6 +301,49 @@ export type Database = {
         }
         Relationships: []
       }
+      rounds: {
+        Row: {
+          due_date: string
+          gamiya_id: string
+          id: string
+          recipient_id: string
+          round_number: number
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          due_date: string
+          gamiya_id: string
+          id?: string
+          recipient_id: string
+          round_number: number
+          status?: string
+        }
+        Update: {
+          due_date?: string
+          gamiya_id?: string
+          id?: string
+          recipient_id?: string
+          round_number?: number
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rounds_gamiya_id_fkey"
+            columns: ["gamiya_id"]
+            isOneToOne: false
+            referencedRelation: "gamiyas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rounds_gamiya_id_recipient_id_fkey"
+            columns: ["gamiya_id", "recipient_id"]
+            isOneToOne: true
+            referencedRelation: "memberships"
+            referencedColumns: ["gamiya_id", "user_id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -250,7 +372,12 @@ export type Database = {
         Args: { p_gamiya_id: string; p_user_id: string }
         Returns: undefined
       }
+      reorder_payout: {
+        Args: { p_gamiya_id: string; p_user_ids: string[] }
+        Returns: undefined
+      }
       revoke_invite: { Args: { p_invite_id: string }; Returns: undefined }
+      start_gamiya: { Args: { p_gamiya_id: string }; Returns: undefined }
       update_gamiya_draft: {
         Args: {
           p_contribution_amount: number

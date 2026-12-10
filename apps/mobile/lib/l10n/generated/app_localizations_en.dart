@@ -352,4 +352,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmAction => 'Confirm';
+
+  @override
+  String get scheduleTitle => 'Payout schedule';
+
+  @override
+  String get payoutOrderInstruction =>
+      'Drag members to choose who receives the pot first.';
+
+  @override
+  String get payoutOrderSave => 'Save payout order';
+
+  @override
+  String get payoutOrderSaved => 'Payout order saved.';
+
+  @override
+  String get startGamiyaAction => 'Start gamiya';
+
+  @override
+  String get startGamiyaConfirmTitle => 'Start this gamiya?';
+
+  @override
+  String get startGamiyaConfirmBody =>
+      'Starting creates the full payout schedule and locks the member list. You cannot change the order or members afterward.';
+
+  @override
+  String get scheduleDrawTitle => 'Random draw result';
+
+  @override
+  String get scheduleManualTitle => 'Saved payout order';
+
+  @override
+  String scheduleRoundLabel(int round) {
+    return 'Round $round';
+  }
+
+  @override
+  String get scheduleRecipientLabel => 'Recipient';
+
+  @override
+  String get scheduleDueDateLabel => 'Due date';
+
+  @override
+  String get scheduleStatusActive => 'Current round';
+
+  @override
+  String get scheduleStatusUpcoming => 'Upcoming';
+
+  @override
+  String get scheduleStatusCompleted => 'Completed';
+
+  @override
+  String get scheduleOpenAction => 'View schedule';
+
+  @override
+  String get scheduleEmpty => 'The schedule is not available yet.';
+
+  @override
+  String get scheduleLoadError => 'Could not load the payout schedule.';
+
+  @override
+  String get payoutOrderRequiredError =>
+      'Save the complete member order before starting.';
+
+  @override
+  String get minimumMembersRequiredError =>
+      'At least three members are required to start.';
+
+  @override
+  String get payoutRandomWillReveal =>
+      'A secure random draw will determine the order when you start.';
+
+  @override
+  String get payoutOrderWaitingOrganizer =>
+      'The organizer will choose the payout order before starting.';
 }

@@ -60,6 +60,7 @@ class GamiyaMember {
     required this.displayName,
     required this.role,
     required this.joinedAt,
+    this.payoutPosition,
   });
 
   /// Supabase Auth user ID.
@@ -73,6 +74,39 @@ class GamiyaMember {
 
   /// Time the member joined.
   final DateTime joinedAt;
+
+  /// Saved manual or resolved random payout position, if one exists.
+  final int? payoutPosition;
+}
+
+/// A generated payout round visible to every member of its gamiya.
+class GamiyaRound {
+  const new({
+    required this.id,
+    required this.roundNumber,
+    required this.recipientId,
+    required this.recipientName,
+    required this.dueDate,
+    required this.status,
+  });
+
+  /// Stable round identifier.
+  final String id;
+
+  /// One-based position in the schedule.
+  final int roundNumber;
+
+  /// Auth user ID receiving this round's pot.
+  final String recipientId;
+
+  /// Profile display name, if readable.
+  final String? recipientName;
+
+  /// Cairo calendar date from the database.
+  final DateTime dueDate;
+
+  /// `upcoming`, `active`, or `completed`.
+  final String status;
 }
 
 /// Validated input for creating a draft.

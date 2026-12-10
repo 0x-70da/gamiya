@@ -11,6 +11,9 @@ abstract interface class GamiyaRepository {
   /// Streams the current members and subsequent Realtime changes.
   Stream<List<GamiyaMember>> watchMembers(String gamiyaId);
 
+  /// Loads the payout schedule visible to the authenticated gamiya members.
+  Future<List<GamiyaRound>> getSchedule(String gamiyaId);
+
   /// Creates a draft and its organizer membership atomically.
   Future<String> createGamiya(GamiyaDraftInput input);
 
@@ -28,4 +31,10 @@ abstract interface class GamiyaRepository {
 
   /// Cancels a draft as its organizer.
   Future<void> cancelGamiya(String gamiyaId);
+
+  /// Persists an exact manual payout ordering for a draft.
+  Future<void> reorderPayout(String gamiyaId, List<String> userIds);
+
+  /// Starts a draft and creates its schedule atomically.
+  Future<void> startGamiya(String gamiyaId);
 }

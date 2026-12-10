@@ -2,6 +2,72 @@
 
 Short, ADR-style notes for non-obvious choices. Newest entries at the top.
 
+## MVP 3 — Start, payout order & schedule (backend verified)
+
+- **Device verification:** not executed (environment limitation, stated per
+  AGENTS.md §8). The CI debug APK is 167 MB, over BrowserStack's documented
+  50 MB upload limit, and its Mobile Device Control MCP cannot transfer files
+  from the remote Codespace. On 2026-12-10 a slim 20 MB arm64 release APK
+  (v0.3.0+3) was built locally and uploaded successfully to BrowserStack App
+  Live, but every enabled real Android device tried over ~9 minutes (Pixel
+  8/8 Pro/7 Pro/7/6, Galaxy S24/S24 Ultra/S23/S22/A34, Vivo Y100; Android
+  12-14) returned "currently busy", so no session started and
+  install/launch/screenshots were not verified. Seeding namespaced test
+  accounts on the dev Supabase project was also blocked that evening by its
+  email-send rate limit. The repository still has no BrowserStack App
+  Automate runner, so automated device e2e was not executed either. Retry
+  the exploratory pass (Arabic/RTL first, then English) when a device is
+  available; the uploaded APK remains in App Live. A wasmdroid.dev
+  (Android 17 in a browser tab) attempt the same evening also could not
+  start: its Cloudflare human check rejected this browser/network
+  ("Verification failed"), including during owner takeover.
+
+- **Vertical slices:** (1) document tables/RPCs/error codes; (2) migration with
+  RLS, RPCs and transactional pgTAP; (3) hosted Vitest authorization/flow tests;
+  (4) Flutter data/domain/controller; (5) schedule, reorder and start/reveal UI;
+  (6) widget and integration flow tests; (7) release notes and CI/device review.
+- **Manual order:** `payout_position` stays nullable until the organizer saves a
+  complete ordering. The reorder screen starts in membership join order
+  (`joined_at`, then `user_id`); its RPC requires the submitted UUIDs to be an
+  exact permutation of current members and persists positions `1..N`. Starting
+  manually requires that saved contiguous order, so a concurrent join/leave
+  between save and start is rejected and the organizer can refresh and retry.
+- **Random draw:** store the 32-byte database-generated seed and an algorithm
+  identifier. Derive each member's rank from SHA-256 of the seed bytes followed
+  by the UTF-8 bytes of the canonical UUID string; sort by digest then UUID.
+  Store the complete resulting UUID order in `draw_records` for independent
+  verification. This makes the PLAN's `sha256(seed || user_id)` encoding
+  explicit and deterministic.
+- **Schedule dates:** round 1 is due on `start_date`; later weekly/biweekly
+  rounds add 7/14 calendar days, and monthly dates are calculated independently
+  as `start_date + (round_index - 1) * interval '1 month'`. Dates remain SQL
+  `date` values, so Cairo DST never shifts a due date.
+- **Initial display:** schedule and draw results are visible to all current
+  members through member-scoped SELECT RLS. Contributions are created as
+  `pending` records for every member/round, but MVP 3 adds no payment actions.
+- **Skills/tools:** use Supabase and Postgres best-practice skills for schema,
+  authorization, RPC and tests; Flutter architecture, unit/widget/integration
+  testing and Dart analysis skills for the client; Supabase MCP for the verified
+  hosted dev project and advisors/types, Dart MCP for mobile verification, and
+  BrowserStack MCP for the requested device pass. No dependency or secret is
+  expected to be added.
+- **Dev database verification:** applied migrations
+  `mvp3_start_payout_schedule` and `mvp3_scoped_test_cleanup` through Supabase
+  MCP. After each apply, hosted migration history matched the local files, public
+  types were regenerated, and security/performance advisors were checked.
+  Security output includes the pre-existing `ping()` exposure, expected
+  authenticated-only security-definer mutation RPC notices, and the project's
+  existing leaked-password warning. Performance reports unused indexes on empty
+  MVP 3 tables; these include foreign-key lookup indexes retained for correctness
+  and expected schedule access paths. No new anonymous execution grant was
+  introduced.
+- **Hosted test cleanup:** Vitest uses its test-owned UUIDs and removes its own
+  contributions, rounds and draw record before deleting the test gamiya and its
+  Auth users. The narrowly granted `service_role` SELECT/DELETE access on the
+  three MVP 3 child tables is used only by the hosted test helper. The mobile
+  integration flow cannot carry this secret; its successfully started test
+  gamiya and normal sign-up users remain in dev for manual cleanup.
+
 ## MVP 2 — Gamiya creation and membership (implementation verified)
 
 - **Dev project identity:** the user confirmed that active Supabase project

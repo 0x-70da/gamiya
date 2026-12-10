@@ -267,6 +267,92 @@ final class GamiyaMembersFamily extends $Family
   String toString() => r'gamiyaMembersProvider';
 }
 
+/// Loads the generated schedule for one visible gamiya.
+
+@ProviderFor(gamiyaSchedule)
+final gamiyaScheduleProvider = GamiyaScheduleFamily._();
+
+/// Loads the generated schedule for one visible gamiya.
+
+final class GamiyaScheduleProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<GamiyaRound>>,
+          List<GamiyaRound>,
+          FutureOr<List<GamiyaRound>>
+        >
+    with
+        $FutureModifier<List<GamiyaRound>>,
+        $FutureProvider<List<GamiyaRound>> {
+  /// Loads the generated schedule for one visible gamiya.
+  GamiyaScheduleProvider._({
+    required GamiyaScheduleFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'gamiyaScheduleProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$gamiyaScheduleHash();
+
+  @override
+  String toString() {
+    return r'gamiyaScheduleProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<GamiyaRound>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<GamiyaRound>> create(Ref ref) {
+    final argument = this.argument as String;
+    return gamiyaSchedule(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is GamiyaScheduleProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$gamiyaScheduleHash() => r'dc7da77dac8a3c14320fe9426749aa5c42db200b';
+
+/// Loads the generated schedule for one visible gamiya.
+
+final class GamiyaScheduleFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<GamiyaRound>>, String> {
+  GamiyaScheduleFamily._()
+    : super(
+        retry: null,
+        name: r'gamiyaScheduleProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Loads the generated schedule for one visible gamiya.
+
+  GamiyaScheduleProvider call(String gamiyaId) =>
+      GamiyaScheduleProvider._(argument: gamiyaId, from: this);
+
+  @override
+  String toString() => r'gamiyaScheduleProvider';
+}
+
 /// Runs RPC mutations and invalidates affected read providers.
 
 @ProviderFor(GamiyaActions)
@@ -303,7 +389,7 @@ final class GamiyaActionsProvider
   }
 }
 
-String _$gamiyaActionsHash() => r'8431d819c514114741cb6cb71efc5cde4c7f9c04';
+String _$gamiyaActionsHash() => r'a1d50e4e9677a9d889ede5ba2b12e80c3aa1e75a';
 
 /// Runs RPC mutations and invalidates affected read providers.
 

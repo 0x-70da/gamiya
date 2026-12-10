@@ -38,6 +38,9 @@ final class _FakeGamiyaRepository implements GamiyaRepository {
       Stream.value(const []);
 
   @override
+  Future<List<GamiyaRound>> getSchedule(String gamiyaId) async => const [];
+
+  @override
   Future<String> createGamiya(GamiyaDraftInput input) async => 'group-id';
 
   @override
@@ -54,6 +57,12 @@ final class _FakeGamiyaRepository implements GamiyaRepository {
 
   @override
   Future<void> cancelGamiya(String gamiyaId) async {}
+
+  @override
+  Future<void> reorderPayout(String gamiyaId, List<String> userIds) async {}
+
+  @override
+  Future<void> startGamiya(String gamiyaId) async {}
 }
 
 final _testGamiya = Gamiya(

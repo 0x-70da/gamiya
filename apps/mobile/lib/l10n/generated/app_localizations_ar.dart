@@ -347,4 +347,77 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get confirmAction => 'تأكيد';
+
+  @override
+  String get scheduleTitle => 'جدول الاستلام';
+
+  @override
+  String get payoutOrderInstruction =>
+      'رتّب الأعضاء بالسحب لتحديد من يستلم المبلغ أولاً.';
+
+  @override
+  String get payoutOrderSave => 'حفظ ترتيب الاستلام';
+
+  @override
+  String get payoutOrderSaved => 'تم حفظ ترتيب الاستلام.';
+
+  @override
+  String get startGamiyaAction => 'بدء الجمعية';
+
+  @override
+  String get startGamiyaConfirmTitle => 'بدء هذه الجمعية؟';
+
+  @override
+  String get startGamiyaConfirmBody =>
+      'سيؤدي البدء إلى إنشاء جدول الاستلام الكامل وقفل قائمة الأعضاء. لن تتمكن من تغيير الترتيب أو الأعضاء بعد ذلك.';
+
+  @override
+  String get scheduleDrawTitle => 'نتيجة القرعة العشوائية';
+
+  @override
+  String get scheduleManualTitle => 'ترتيب الاستلام المحفوظ';
+
+  @override
+  String scheduleRoundLabel(int round) {
+    return 'الجولة $round';
+  }
+
+  @override
+  String get scheduleRecipientLabel => 'المستلم';
+
+  @override
+  String get scheduleDueDateLabel => 'تاريخ الاستحقاق';
+
+  @override
+  String get scheduleStatusActive => 'الجولة الحالية';
+
+  @override
+  String get scheduleStatusUpcoming => 'قادمة';
+
+  @override
+  String get scheduleStatusCompleted => 'مكتملة';
+
+  @override
+  String get scheduleOpenAction => 'عرض الجدول';
+
+  @override
+  String get scheduleEmpty => 'الجدول غير متاح بعد.';
+
+  @override
+  String get scheduleLoadError => 'تعذّر تحميل جدول الاستلام.';
+
+  @override
+  String get payoutOrderRequiredError => 'احفظ ترتيب جميع الأعضاء قبل البدء.';
+
+  @override
+  String get minimumMembersRequiredError =>
+      'يلزم وجود ثلاثة أعضاء على الأقل لبدء الجمعية.';
+
+  @override
+  String get payoutRandomWillReveal =>
+      'ستحدد قرعة عشوائية آمنة الترتيب عند بدء الجمعية.';
+
+  @override
+  String get payoutOrderWaitingOrganizer =>
+      'سيحدد المنظّم ترتيب الاستلام قبل بدء الجمعية.';
 }

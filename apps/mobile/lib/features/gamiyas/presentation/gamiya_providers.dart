@@ -28,6 +28,11 @@ Future<Gamiya> gamiyaById(Ref ref, String gamiyaId) =>
 Stream<List<GamiyaMember>> gamiyaMembers(Ref ref, String gamiyaId) =>
     ref.watch(gamiyaRepositoryProvider).watchMembers(gamiyaId);
 
+/// Loads the generated schedule for one visible gamiya.
+@riverpod
+Future<List<GamiyaRound>> gamiyaSchedule(Ref ref, String gamiyaId) =>
+    ref.watch(gamiyaRepositoryProvider).getSchedule(gamiyaId);
+
 /// Runs RPC mutations and invalidates affected read providers.
 @riverpod
 class GamiyaActions extends _$GamiyaActions {
@@ -77,6 +82,24 @@ class GamiyaActions extends _$GamiyaActions {
     ref
       ..invalidate(myGamiyasProvider)
       ..invalidate(gamiyaByIdProvider(gamiyaId));
+  });
+
+  /// Saves the organizer's exact manual payout ordering.
+  Future<void> reorderPayout(String gamiyaId, List<String> userIds) => _run(
+    () async {
+      await ref.read(gamiyaRepositoryProvider).reorderPayout(gamiyaId, userIds);
+      ref.invalidate(gamiyaMembersProvider(gamiyaId));
+    },
+  );
+
+  /// Starts a gamiya and refreshes the group and its schedule.
+  Future<void> startGamiya(String gamiyaId) => _run(() async {
+    await ref.read(gamiyaRepositoryProvider).startGamiya(gamiyaId);
+    ref
+      ..invalidate(myGamiyasProvider)
+      ..invalidate(gamiyaByIdProvider(gamiyaId))
+      ..invalidate(gamiyaMembersProvider(gamiyaId))
+      ..invalidate(gamiyaScheduleProvider(gamiyaId));
   });
 
   Future<T> _run<T>(Future<T> Function() action) async {

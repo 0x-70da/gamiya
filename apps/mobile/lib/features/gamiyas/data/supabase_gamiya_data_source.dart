@@ -68,6 +68,33 @@ class SupabaseGamiyaDataSource {
     ];
   }
 
+  /// Loads generated rounds and the member profile for each recipient.
+  Future<List<Map<String, dynamic>>> getSchedule(String gamiyaId) async {
+    final rows = await _client
+        .from('rounds')
+        .select('id, round_number, recipient_id, due_date, status')
+        .eq('gamiya_id', gamiyaId)
+        .order('round_number');
+    if (rows.isEmpty) return [];
+
+    final recipientIds = rows
+        .map((row) => row['recipient_id'] as String)
+        .toSet()
+        .toList();
+    final profiles = await _client
+        .from('profiles')
+        .select('id, display_name')
+        .inFilter('id', recipientIds);
+    final namesById = {
+      for (final profile in profiles)
+        profile['id'] as String: profile['display_name'] as String,
+    };
+    return [
+      for (final row in rows)
+        {...row, 'recipient_name': namesById[row['recipient_id']]},
+    ];
+  }
+
   /// Calls the `create_gamiya` RPC.
   Future<String> createGamiya({
     required String name,
@@ -112,6 +139,19 @@ class SupabaseGamiyaDataSource {
   /// Calls the `cancel_gamiya` RPC.
   Future<void> cancelGamiya(String gamiyaId) async {
     await _client.rpc<void>('cancel_gamiya', params: {'p_gamiya_id': gamiyaId});
+  }
+
+  /// Calls the `reorder_payout` RPC.
+  Future<void> reorderPayout(String gamiyaId, List<String> userIds) async {
+    await _client.rpc<void>(
+      'reorder_payout',
+      params: {'p_gamiya_id': gamiyaId, 'p_user_ids': userIds},
+    );
+  }
+
+  /// Calls the `start_gamiya` RPC.
+  Future<void> startGamiya(String gamiyaId) async {
+    await _client.rpc<void>('start_gamiya', params: {'p_gamiya_id': gamiyaId});
   }
 
   String _requireUserId() {

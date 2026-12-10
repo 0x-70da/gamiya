@@ -40,9 +40,30 @@ class SupabaseGamiyaRepository implements GamiyaRepository {
               displayName: row['display_name'] as String?,
               role: row['role'] as String,
               joinedAt: DateTime.parse(row['joined_at'] as String),
+              payoutPosition: row['payout_position'] as int?,
             ),
         ];
       }
+    } on Object catch (error) {
+      throw mapException(error);
+    }
+  }
+
+  @override
+  Future<List<GamiyaRound>> getSchedule(String gamiyaId) async {
+    try {
+      final rows = await _dataSource.getSchedule(gamiyaId);
+      return [
+        for (final row in rows)
+          GamiyaRound(
+            id: row['id'] as String,
+            roundNumber: row['round_number'] as int,
+            recipientId: row['recipient_id'] as String,
+            recipientName: row['recipient_name'] as String?,
+            dueDate: DateTime.parse(row['due_date'] as String),
+            status: row['status'] as String,
+          ),
+      ];
     } on Object catch (error) {
       throw mapException(error);
     }
@@ -104,6 +125,24 @@ class SupabaseGamiyaRepository implements GamiyaRepository {
   Future<void> cancelGamiya(String gamiyaId) async {
     try {
       await _dataSource.cancelGamiya(gamiyaId);
+    } on Object catch (error) {
+      throw mapException(error);
+    }
+  }
+
+  @override
+  Future<void> reorderPayout(String gamiyaId, List<String> userIds) async {
+    try {
+      await _dataSource.reorderPayout(gamiyaId, userIds);
+    } on Object catch (error) {
+      throw mapException(error);
+    }
+  }
+
+  @override
+  Future<void> startGamiya(String gamiyaId) async {
+    try {
+      await _dataSource.startGamiya(gamiyaId);
     } on Object catch (error) {
       throw mapException(error);
     }
