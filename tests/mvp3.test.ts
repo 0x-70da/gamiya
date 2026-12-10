@@ -114,11 +114,19 @@ describe('MVP 3 payout order and schedule', () => {
     const firstMember = await createUser('first-member');
     const secondMember = await createUser('second-member');
     const outsider = await createUser('outsider');
+    const anon = createClient<Database>(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, options);
     const gamiyaId = await createGamiya(organizer.client, 'manual');
 
     expect(
       (await organizer.client.rpc('start_gamiya', { p_gamiya_id: gamiyaId })).error?.message,
     ).toContain('MINIMUM_MEMBERS_REQUIRED');
+    expect(
+      (await organizer.client.rpc('start_gamiya', { p_gamiya_id: randomUUID() })).error?.message,
+    ).toContain('GAMIYA_NOT_FOUND');
+    expect(
+      (await outsider.client.rpc('start_gamiya', { p_gamiya_id: gamiyaId })).error?.message,
+    ).toContain('NOT_ORGANIZER');
+    expect((await anon.rpc('start_gamiya', { p_gamiya_id: gamiyaId })).error?.code).toBe('42501');
     await joinByInvite(organizer.client, firstMember.client, gamiyaId);
     await joinByInvite(organizer.client, secondMember.client, gamiyaId);
 
@@ -189,9 +197,21 @@ describe('MVP 3 payout order and schedule', () => {
     const organizer = await createUser('random-organizer');
     const firstMember = await createUser('random-first-member');
     const secondMember = await createUser('random-second-member');
+    const outsider = await createUser('random-outsider');
     const gamiyaId = await createGamiya(organizer.client, 'random');
+    expect(
+      (
+        await organizer.client.rpc('reorder_payout', {
+          p_gamiya_id: gamiyaId,
+          p_user_ids: [],
+        })
+      ).error?.message,
+    ).toContain('INVALID_PAYOUT_ORDER_MODE');
     await joinByInvite(organizer.client, firstMember.client, gamiyaId);
     await joinByInvite(organizer.client, secondMember.client, gamiyaId);
+    expect(
+      (await outsider.client.rpc('start_gamiya', { p_gamiya_id: gamiyaId })).error?.message,
+    ).toContain('NOT_ORGANIZER');
 
     expect(
       (await organizer.client.rpc('start_gamiya', { p_gamiya_id: gamiyaId })).error,
