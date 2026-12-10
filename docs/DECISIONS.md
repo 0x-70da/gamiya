@@ -2,7 +2,7 @@
 
 Short, ADR-style notes for non-obvious choices. Newest entries at the top.
 
-## MVP 3 — Start, payout order & schedule (implementation plan)
+## MVP 3 — Start, payout order & schedule (backend verified)
 
 - **Vertical slices:** (1) document tables/RPCs/error codes; (2) migration with
   RLS, RPCs and transactional pgTAP; (3) hosted Vitest authorization/flow tests;
@@ -33,6 +33,22 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
   hosted dev project and advisors/types, Dart MCP for mobile verification, and
   BrowserStack MCP for the requested device pass. No dependency or secret is
   expected to be added.
+- **Dev database verification:** applied migrations
+  `mvp3_start_payout_schedule` and `mvp3_scoped_test_cleanup` through Supabase
+  MCP. After each apply, hosted migration history matched the local files, public
+  types were regenerated, and security/performance advisors were checked.
+  Security output includes the pre-existing `ping()` exposure, expected
+  authenticated-only security-definer mutation RPC notices, and the project's
+  existing leaked-password warning. Performance reports unused indexes on empty
+  MVP 3 tables; these include foreign-key lookup indexes retained for correctness
+  and expected schedule access paths. No new anonymous execution grant was
+  introduced.
+- **Hosted test cleanup:** Vitest uses its test-owned UUIDs and removes its own
+  contributions, rounds and draw record before deleting the test gamiya and its
+  Auth users. The narrowly granted `service_role` SELECT/DELETE access on the
+  three MVP 3 child tables is used only by the hosted test helper. The mobile
+  integration flow cannot carry this secret; its successfully started test
+  gamiya and normal sign-up users remain in dev for manual cleanup.
 
 ## MVP 2 — Gamiya creation and membership (implementation verified)
 
