@@ -30,6 +30,9 @@ supabase/functions/.env
 **/android/app/debug/
 **/android/app/profile/
 **/android/app/release/
+**/android/key.properties
+**/android/**/*.jks
+**/android/**/*.keystore
 **/.widget_preview/
 
 # OS / editors

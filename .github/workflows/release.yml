@@ -1,0 +1,181 @@
+name: Release Android APK
+
+on:
+  push:
+    tags:
+      - 'mvp-*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to publish (for example mvp-1)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  android-release:
+    name: Build and publish signed arm64 APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Check out the workflow ref
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref }}
+
+      - name: Validate release tag, version, notes, and configuration
+        id: release
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ ! "$RELEASE_TAG" =~ ^mvp-[0-9]+(-fix[0-9]+)?$ ]]; then
+            echo "::error::Unsupported release tag '$RELEASE_TAG'. Expected mvp-N or mvp-N-fixN."
+            exit 1
+          fi
+
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$GITHUB_REF_NAME" != "main" ]]; then
+            echo "::error::Run workflow_dispatch from main so the published APK matches the current release configuration."
+            exit 1
+          fi
+
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$RELEASE_TAG" "refs/tags/$RELEASE_TAG^{}" >/dev/null; then
+            echo "::error::Release tag '$RELEASE_TAG' does not exist on origin."
+            exit 1
+          fi
+
+          notes="docs/releases/$RELEASE_TAG.md"
+          if [[ ! -f "$notes" ]]; then
+            echo "::error::Release notes are missing: $notes"
+            exit 1
+          fi
+
+          version="$(sed -n 's/^version:[[:space:]]*//p' apps/mobile/pubspec.yaml | head -n 1)"
+          if [[ "$RELEASE_TAG" =~ ^mvp-([0-9]+)$ ]]; then
+            mvp_number="${BASH_REMATCH[1]}"
+            expected="0.${mvp_number}.0+${mvp_number}"
+            if [[ "$version" != "$expected" ]]; then
+              echo "::error::Tag $RELEASE_TAG requires pubspec version $expected, found $version."
+              exit 1
+            fi
+          else
+            [[ "$RELEASE_TAG" =~ ^mvp-([0-9]+)-fix([0-9]+)$ ]]
+            mvp_number="${BASH_REMATCH[1]}"
+            patch_number="${BASH_REMATCH[2]}"
+            if [[ ! "$version" =~ ^0\.${mvp_number}\.${patch_number}\+([0-9]+)$ ]]; then
+              echo "::error::Tag $RELEASE_TAG requires version 0.${mvp_number}.${patch_number}+BUILD, found $version."
+              exit 1
+            fi
+            build_number="${BASH_REMATCH[1]}"
+            if (( build_number <= mvp_number )); then
+              echo "::error::Hotfix build number $build_number must be greater than MVP build number $mvp_number."
+              exit 1
+            fi
+          fi
+
+          missing=()
+          [[ -n "$SUPABASE_URL" ]] || missing+=(SUPABASE_URL)
+          [[ -n "$SUPABASE_PUBLISHABLE_KEY" ]] || missing+=(SUPABASE_PUBLISHABLE_KEY)
+          [[ -n "$ANDROID_KEYSTORE_BASE64" ]] || missing+=(ANDROID_KEYSTORE_BASE64)
+          [[ -n "$ANDROID_KEYSTORE_PASSWORD" ]] || missing+=(ANDROID_KEYSTORE_PASSWORD)
+          [[ -n "$ANDROID_KEY_ALIAS" ]] || missing+=(ANDROID_KEY_ALIAS)
+          [[ -n "$ANDROID_KEY_PASSWORD" ]] || missing+=(ANDROID_KEY_PASSWORD)
+          if (( ${#missing[@]} > 0 )); then
+            echo "::error::Missing GitHub secret(s) or variable(s): ${missing[*]}"
+            exit 1
+          fi
+
+          echo "notes=$notes" >> "$GITHUB_OUTPUT"
+          echo "apk_name=gamiya-${RELEASE_TAG}-arm64.apk" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Read Flutter version
+        id: flutter-version
+        run: echo "version=$(cat .flutter-version)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.flutter-version.outputs.version }}
+          channel: stable
+          cache: true
+
+      - name: Write Android signing files
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > apps/mobile/android/app/gamiya-upload-key.jks
+          chmod 600 apps/mobile/android/app/gamiya-upload-key.jks
+          umask 077
+          cat > apps/mobile/android/key.properties <<EOF
+          storeFile=app/gamiya-upload-key.jks
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          keyPassword=$ANDROID_KEY_PASSWORD
+          EOF
+          chmod 600 apps/mobile/android/key.properties
+
+      - name: Get Flutter dependencies
+        working-directory: apps/mobile
+        run: flutter pub get
+
+      - name: Build signed arm64 release APK
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        working-directory: apps/mobile
+        run: >-
+          flutter build apk --release --target-platform android-arm64
+          --dart-define=SUPABASE_URL="$SUPABASE_URL"
+          --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
+
+      - name: Prepare release APK, checksum, and notes
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_apk=apps/mobile/build/app/outputs/flutter-apk/app-release.apk
+          apk="${RUNNER_TEMP}/${{ steps.release.outputs.apk_name }}"
+          cp "$source_apk" "$apk"
+          checksum="$(sha256sum "$apk" | awk '{print $1}')"
+          printf '%s  %s\n' "$checksum" "${{ steps.release.outputs.apk_name }}" > "${apk}.sha256"
+          {
+            cat "${{ steps.release.outputs.notes }}"
+            printf '\n\n---\n\n**APK SHA-256:** `%s`\n' "$checksum"
+          } > "$RUNNER_TEMP/release-body.md"
+          echo "apk=$apk" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: Gamiya ${{ env.RELEASE_TAG }}
+          body_path: ${{ runner.temp }}/release-body.md
+          prerelease: true
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          files: |
+            ${{ steps.package.outputs.apk }}
+            ${{ steps.package.outputs.apk }}.sha256

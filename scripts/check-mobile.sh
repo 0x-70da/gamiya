@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Mobile quality gate: codegen, l10n, format, analyze (incl. riverpod_lint),
-# unit/widget tests, debug APK.
+# and unit/widget tests. APK builds run in GitHub Actions to avoid Codespace disk use.
 set -euo pipefail
 
 # shellcheck source=common.sh
@@ -8,13 +8,10 @@ set -euo pipefail
 
 require_cmd flutter
 require_cmd dart
-load_env
 
 if [[ ! -d "$ROOT_DIR/apps/mobile" ]]; then
   die "apps/mobile does not exist yet."
 fi
-
-defines="$(bash "$ROOT_DIR/scripts/dart-defines.sh")"
 
 cd "$ROOT_DIR/apps/mobile"
 
@@ -39,23 +36,10 @@ ok "Generated Flutter files are up to date."
 log "==> dart format"
 dart format --output=none --set-exit-if-changed .
 
-log "==> Stop idle Gradle daemons before analysis"
-./android/gradlew --stop
-
 log "==> flutter analyze --fatal-infos --verbose (includes riverpod_lint)"
 flutter analyze --fatal-infos --verbose
 
 log "==> flutter test"
 flutter test
 
-log "==> Android NDK"
-bash "$ROOT_DIR/scripts/ensure-android-ndk.sh"
-
-log "==> flutter build apk --debug"
-# shellcheck disable=SC2086 # two flags, no spaces in values
-flutter build apk --debug $defines
-
-log "==> Stop Gradle daemons after the build"
-./android/gradlew --stop
-
-ok "Mobile gate is green."
+ok "Mobile checks are green (APK builds run in GitHub Actions)."
