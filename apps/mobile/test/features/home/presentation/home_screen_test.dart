@@ -8,6 +8,9 @@ import 'package:gamiya/core/theme/theme_preference_provider.dart';
 import 'package:gamiya/features/auth/domain/auth_repository.dart';
 import 'package:gamiya/features/auth/domain/auth_user.dart';
 import 'package:gamiya/features/auth/presentation/auth_controller.dart';
+import 'package:gamiya/features/contributions/domain/contribution.dart';
+import 'package:gamiya/features/contributions/domain/contribution_repository.dart';
+import 'package:gamiya/features/contributions/presentation/contribution_providers.dart';
 import 'package:gamiya/features/gamiyas/domain/gamiya.dart';
 import 'package:gamiya/features/gamiyas/domain/gamiya_repository.dart';
 import 'package:gamiya/features/gamiyas/presentation/gamiya_providers.dart';
@@ -39,6 +42,10 @@ final class _FakeGamiyaRepository implements GamiyaRepository {
 
   @override
   Future<List<GamiyaRound>> getSchedule(String gamiyaId) async => const [];
+
+  @override
+  Stream<List<GamiyaRound>> watchSchedule(String gamiyaId) =>
+      const Stream.empty();
 
   @override
   Future<String> createGamiya(GamiyaDraftInput input) async => 'group-id';
@@ -76,6 +83,27 @@ final _testGamiya = Gamiya(
   maxMembers: 3,
   status: 'draft',
 );
+
+final class _FakeContributionRepository implements ContributionRepository {
+  new({this.dues = const []});
+  final List<Contribution> dues;
+
+  @override
+  Stream<List<Contribution>> watchRound(String roundId) =>
+      Stream.value(const []);
+
+  @override
+  Future<List<Contribution>> myDues() async => dues;
+
+  @override
+  Future<void> claim(String contributionId) async {}
+
+  @override
+  Future<void> confirm(String contributionId) async {}
+
+  @override
+  Future<void> reject(String contributionId, String reason) async {}
+}
 
 final class _FakeAuthRepository implements AuthRepository {
   @override
@@ -133,11 +161,15 @@ Future<void> _pumpHome(
   WidgetTester tester, {
   required Locale locale,
   required _FakeGamiyaRepository repository,
+  List<Contribution> dues = const [],
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         gamiyaRepositoryProvider.overrideWithValue(repository),
+        contributionRepositoryProvider.overrideWithValue(
+          _FakeContributionRepository(dues: dues),
+        ),
         authRepositoryProvider.overrideWithValue(_FakeAuthRepository()),
         profileRepositoryProvider.overrideWithValue(
           const _FakeProfileRepository(),
@@ -226,5 +258,33 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Try again'), findsOneWidget);
+  });
+
+  testWidgets('shows outstanding dues with overdue styling', (tester) async {
+    await _pumpHome(
+      tester,
+      locale: const Locale('ar'),
+      repository: _FakeGamiyaRepository(gamiyas: [_testGamiya]),
+      dues: [
+        Contribution(
+          id: 'due-1',
+          gamiyaId: _testGamiya.id,
+          roundId: 'round-1',
+          userId: 'user-id',
+          amount: 12550,
+          status: 'pending',
+          dueDate: DateTime(2026, 12),
+          memberName: null,
+          gamiyaName: 'Test group',
+          roundNumber: 1,
+          overdue: true,
+        ),
+      ],
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('مستحقاتي'), findsOneWidget);
+    expect(find.byKey(const Key('my-due-due-1')), findsOneWidget);
+    expect(find.text('متأخرة'), findsOneWidget);
   });
 }

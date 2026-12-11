@@ -60,42 +60,92 @@ Contribution _contribution({
 );
 
 final class _FakeContributionRepository implements ContributionRepository {
-  new({this.items = const [], this.error});
-  final List<Contribution> items;
+  new({
+    List<Contribution> items = const [],
+    this.error,
+    this.pending = false,
+    this.claimError,
+  }) : _items = [...items];
+  final List<Contribution> _items;
   final AppError? error;
+  final bool pending;
+  final AppError? claimError;
   String? claimedId;
   String? confirmedId;
   String? rejectedId;
   String? rejectReasonUsed;
 
+  void _transition(String contributionId, String status, {String? reason}) {
+    for (var i = 0; i < _items.length; i++) {
+      final item = _items[i];
+      if (item.id != contributionId) continue;
+      _items[i] = Contribution(
+        id: item.id,
+        gamiyaId: item.gamiyaId,
+        roundId: item.roundId,
+        userId: item.userId,
+        amount: item.amount,
+        status: status,
+        dueDate: item.dueDate,
+        memberName: item.memberName,
+        gamiyaName: item.gamiyaName,
+        roundNumber: item.roundNumber,
+        rejectReason: status == 'claimed'
+            ? null
+            : (reason ?? item.rejectReason),
+        overdue: item.overdue,
+      );
+    }
+  }
+
   @override
   Stream<List<Contribution>> watchRound(String roundId) async* {
     // async* so provider invalidation can resubscribe after a mutation, and
     // errors surface through the stream like the real repository.
+    if (pending) await Completer<void>().future;
     if (error case final failure?) {
       throw failure;
     }
-    yield items;
+    yield [..._items];
   }
 
   @override
   Future<List<Contribution>> myDues() async => const [];
 
   @override
-  Future<void> claim(String contributionId) async => claimedId = contributionId;
+  Future<void> claim(String contributionId) async {
+    if (claimError case final failure?) throw failure;
+    claimedId = contributionId;
+    _transition(contributionId, 'claimed');
+  }
 
   @override
-  Future<void> confirm(String contributionId) async =>
-      confirmedId = contributionId;
+  Future<void> confirm(String contributionId) async {
+    confirmedId = contributionId;
+    _transition(contributionId, 'confirmed');
+  }
 
   @override
   Future<void> reject(String contributionId, String reason) async {
     rejectedId = contributionId;
     rejectReasonUsed = reason;
+    _transition(contributionId, 'pending', reason: reason);
   }
 }
 
 final class _FakeGamiyaRepository implements GamiyaRepository {
+  new({this.roundStatus = 'active'});
+  final String roundStatus;
+
+  GamiyaRound get _effectiveRound => GamiyaRound(
+    id: _round.id,
+    roundNumber: _round.roundNumber,
+    recipientId: _round.recipientId,
+    recipientName: _round.recipientName,
+    dueDate: _round.dueDate,
+    status: roundStatus,
+  );
+
   @override
   Future<List<Gamiya>> listMyGamiyas() async => [_group];
 
@@ -107,7 +157,13 @@ final class _FakeGamiyaRepository implements GamiyaRepository {
       const Stream.empty();
 
   @override
-  Future<List<GamiyaRound>> getSchedule(String gamiyaId) async => [_round];
+  Future<List<GamiyaRound>> getSchedule(String gamiyaId) async => [
+    _effectiveRound,
+  ];
+
+  @override
+  Stream<List<GamiyaRound>> watchSchedule(String gamiyaId) =>
+      Stream.value([_effectiveRound]);
 
   @override
   Future<String> createGamiya(GamiyaDraftInput input) async => _group.id;
@@ -166,6 +222,7 @@ Future<void> _pumpRound(
   required Locale locale,
   required String currentUserId,
   required _FakeContributionRepository contributions,
+  String roundStatus = 'active',
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -174,7 +231,9 @@ Future<void> _pumpRound(
       retry: (_, _) => null,
       overrides: [
         contributionRepositoryProvider.overrideWithValue(contributions),
-        gamiyaRepositoryProvider.overrideWithValue(_FakeGamiyaRepository()),
+        gamiyaRepositoryProvider.overrideWithValue(
+          _FakeGamiyaRepository(roundStatus: roundStatus),
+        ),
         authRepositoryProvider.overrideWithValue(
           _FakeAuthRepository(currentUserId),
         ),
@@ -287,5 +346,101 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('إعادة المحاولة'), findsOneWidget);
+  });
+
+  testWidgets('rejects a claimed contribution with a reason', (tester) async {
+    final fake = _FakeContributionRepository(
+      items: [_contribution(status: 'claimed')],
+    );
+    await _pumpRound(
+      tester,
+      locale: const Locale('en'),
+      currentUserId: _organizerId,
+      contributions: fake,
+    );
+
+    await tester.tap(find.text('Reject'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reject contribution'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'amount did not arrive');
+    await tester.tap(find.text('Reject').last);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(fake.rejectedId, 'contribution-1');
+    expect(fake.rejectReasonUsed, 'amount did not arrive');
+  });
+
+  testWidgets('rolls back the optimistic status when a claim fails', (
+    tester,
+  ) async {
+    final fake = _FakeContributionRepository(
+      items: [_contribution(status: 'pending')],
+      claimError: const NetworkError(),
+    );
+    await _pumpRound(
+      tester,
+      locale: const Locale('en'),
+      currentUserId: _memberId,
+      contributions: fake,
+    );
+
+    await tester.tap(find.text('I paid'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(find.text('Pending'), findsOneWidget);
+    expect(
+      find.text('No internet connection. Check your network and try again.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('shows the loading state while contributions load', (
+    tester,
+  ) async {
+    final fake = _FakeContributionRepository(pending: true);
+    await _pumpRound(
+      tester,
+      locale: const Locale('en'),
+      currentUserId: _memberId,
+      contributions: fake,
+    );
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsWidgets);
+  });
+
+  testWidgets('shows the empty state when a round has no contributions', (
+    tester,
+  ) async {
+    final fake = _FakeContributionRepository();
+    await _pumpRound(
+      tester,
+      locale: const Locale('en'),
+      currentUserId: _memberId,
+      contributions: fake,
+    );
+
+    expect(find.text('No contributions in this round yet.'), findsOneWidget);
+  });
+
+  testWidgets('offers no claim action in an upcoming round', (tester) async {
+    final fake = _FakeContributionRepository(
+      items: [_contribution(status: 'pending')],
+    );
+    await _pumpRound(
+      tester,
+      locale: const Locale('en'),
+      currentUserId: _memberId,
+      contributions: fake,
+      roundStatus: 'upcoming',
+    );
+
+    expect(find.text('I paid'), findsNothing);
+    expect(find.text('Pending'), findsOneWidget);
   });
 }

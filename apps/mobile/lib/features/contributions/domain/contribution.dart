@@ -51,19 +51,4 @@ class Contribution {
   /// to `pending` with its rejection reason retained for the audit trail.
   bool get hasRejectedClaim =>
       status == 'pending' && (rejectReason?.isNotEmpty ?? false);
-
-  Contribution withStatus(String nextStatus) => Contribution(
-    id: id,
-    gamiyaId: gamiyaId,
-    roundId: roundId,
-    userId: userId,
-    amount: amount,
-    status: nextStatus,
-    dueDate: dueDate,
-    memberName: memberName,
-    gamiyaName: gamiyaName,
-    roundNumber: roundNumber,
-    rejectReason: nextStatus == 'claimed' ? null : rejectReason,
-    overdue: overdue,
-  );
 }

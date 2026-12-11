@@ -14,6 +14,9 @@ abstract interface class GamiyaRepository {
   /// Loads the payout schedule visible to the authenticated gamiya members.
   Future<List<GamiyaRound>> getSchedule(String gamiyaId);
 
+  /// Streams the payout schedule and subsequent Realtime round changes.
+  Stream<List<GamiyaRound>> watchSchedule(String gamiyaId);
+
   /// Creates a draft and its organizer membership atomically.
   Future<String> createGamiya(GamiyaDraftInput input);
 

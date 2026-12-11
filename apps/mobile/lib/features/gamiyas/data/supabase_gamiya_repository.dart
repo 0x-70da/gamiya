@@ -53,21 +53,31 @@ class SupabaseGamiyaRepository implements GamiyaRepository {
   Future<List<GamiyaRound>> getSchedule(String gamiyaId) async {
     try {
       final rows = await _dataSource.getSchedule(gamiyaId);
-      return [
-        for (final row in rows)
-          GamiyaRound(
-            id: row['id'] as String,
-            roundNumber: row['round_number'] as int,
-            recipientId: row['recipient_id'] as String,
-            recipientName: row['recipient_name'] as String?,
-            dueDate: DateTime.parse(row['due_date'] as String),
-            status: row['status'] as String,
-          ),
-      ];
+      return [for (final row in rows) _roundFromRow(row)];
     } on Object catch (error) {
       throw mapException(error);
     }
   }
+
+  @override
+  Stream<List<GamiyaRound>> watchSchedule(String gamiyaId) async* {
+    try {
+      await for (final rows in _dataSource.watchScheduleRows(gamiyaId)) {
+        yield [for (final row in rows) _roundFromRow(row)];
+      }
+    } on Object catch (error) {
+      throw mapException(error);
+    }
+  }
+
+  GamiyaRound _roundFromRow(Map<String, dynamic> row) => GamiyaRound(
+    id: row['id'] as String,
+    roundNumber: row['round_number'] as int,
+    recipientId: row['recipient_id'] as String,
+    recipientName: row['recipient_name'] as String?,
+    dueDate: DateTime.parse(row['due_date'] as String),
+    status: row['status'] as String,
+  );
 
   @override
   Future<String> createGamiya(GamiyaDraftInput input) async {

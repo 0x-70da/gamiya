@@ -113,6 +113,7 @@ class _RoundDetailScreenState extends ConsumerState<RoundDetailScreen> {
                     .firstOrNull;
                 final canConfirm =
                     userId == organizerId || userId == round?.recipientId;
+                final isRoundActive = round?.status == 'active';
                 return Column(
                   children: [
                     for (final item in items)
@@ -122,6 +123,7 @@ class _RoundDetailScreenState extends ConsumerState<RoundDetailScreen> {
                             _optimisticStatuses[item.id] ?? item.status,
                         currentUserId: userId,
                         canConfirm: canConfirm,
+                        isRoundActive: isRoundActive,
                         isBusy: _busyIds.contains(item.id),
                         l10n: l10n,
                         onClaim: () => _mutate(item, 'claimed'),
@@ -152,6 +154,7 @@ class _RoundDetailScreenState extends ConsumerState<RoundDetailScreen> {
       _busyIds.add(contribution.id);
       _optimisticStatuses[contribution.id] = nextStatus;
     });
+    var succeeded = false;
     try {
       final repository = ref.read(contributionRepositoryProvider);
       switch (nextStatus) {
@@ -160,6 +163,7 @@ class _RoundDetailScreenState extends ConsumerState<RoundDetailScreen> {
         case 'confirmed':
           await repository.confirm(contribution.id);
       }
+      succeeded = true;
       ref
         ..invalidate(roundContributionsProvider(widget.roundId))
         ..invalidate(gamiyaScheduleProvider(widget.gamiyaId))
@@ -179,37 +183,29 @@ class _RoundDetailScreenState extends ConsumerState<RoundDetailScreen> {
           ),
         );
       }
-    } finally {
-      if (mounted) setState(() => _busyIds.remove(contribution.id));
+    }
+    if (succeeded) {
+      // Wait for the refreshed stream, then drop the optimistic overlay so
+      // later remote transitions are shown as-is.
+      try {
+        await ref.read(roundContributionsProvider(widget.roundId).future);
+      } on Object catch (_) {
+        // The mutation already succeeded; the stream will recover on its own.
+      }
+    }
+    if (mounted) {
+      setState(() {
+        _busyIds.remove(contribution.id);
+        if (succeeded) _optimisticStatuses.remove(contribution.id);
+      });
     }
   }
 
   Future<void> _reject(Contribution contribution) async {
-    final l10n = AppLocalizations.of(context);
-    final controller = TextEditingController();
     final reason = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.contributionRejectTitle),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLength: 300,
-          decoration: InputDecoration(labelText: l10n.contributionRejectReason),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.cancelAction),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: Text(l10n.contributionRejectAction),
-          ),
-        ],
-      ),
+      builder: (context) => const _RejectReasonDialog(),
     );
-    controller.dispose();
     if (reason == null || reason.isEmpty) return;
     final oldStatus =
         _optimisticStatuses[contribution.id] ?? contribution.status;
@@ -217,14 +213,19 @@ class _RoundDetailScreenState extends ConsumerState<RoundDetailScreen> {
       _busyIds.add(contribution.id);
       _optimisticStatuses[contribution.id] = 'pending';
     });
+    var succeeded = false;
     try {
       await ref
           .read(contributionRepositoryProvider)
           .reject(contribution.id, reason);
-      ref.invalidate(roundContributionsProvider(widget.roundId));
+      succeeded = true;
+      ref
+        ..invalidate(roundContributionsProvider(widget.roundId))
+        ..invalidate(myDuesProvider);
     } on Object catch (error) {
       if (mounted) {
         setState(() => _optimisticStatuses[contribution.id] = oldStatus);
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -235,9 +236,66 @@ class _RoundDetailScreenState extends ConsumerState<RoundDetailScreen> {
           ),
         );
       }
-    } finally {
-      if (mounted) setState(() => _busyIds.remove(contribution.id));
     }
+    if (succeeded) {
+      try {
+        await ref.read(roundContributionsProvider(widget.roundId).future);
+      } on Object catch (_) {
+        // The rejection already succeeded; the stream will recover on its own.
+      }
+    }
+    if (mounted) {
+      setState(() {
+        _busyIds.remove(contribution.id);
+        if (succeeded) _optimisticStatuses.remove(contribution.id);
+      });
+    }
+  }
+}
+
+/// Owns its text controller so it is disposed with the dialog, after the
+/// exit animation has finished using it.
+class _RejectReasonDialog extends StatefulWidget {
+  const new();
+
+  @override
+  State<_RejectReasonDialog> createState() => _RejectReasonDialogState();
+}
+
+class _RejectReasonDialogState extends State<_RejectReasonDialog> {
+  final TextEditingController _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.contributionRejectTitle),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        maxLength: 500,
+        decoration: InputDecoration(labelText: l10n.contributionRejectReason),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancelAction),
+        ),
+        FilledButton(
+          onPressed: () {
+            final trimmed = _controller.text.trim();
+            if (trimmed.isNotEmpty) Navigator.pop(context, trimmed);
+          },
+          child: Text(l10n.contributionRejectAction),
+        ),
+      ],
+    );
   }
 }
 
@@ -298,6 +356,7 @@ class _ContributionTile extends StatelessWidget {
     required this.displayStatus,
     required this.currentUserId,
     required this.canConfirm,
+    required this.isRoundActive,
     required this.isBusy,
     required this.l10n,
     required this.onClaim,
@@ -309,6 +368,7 @@ class _ContributionTile extends StatelessWidget {
   final String displayStatus;
   final String? currentUserId;
   final bool canConfirm;
+  final bool isRoundActive;
   final bool isBusy;
   final AppLocalizations l10n;
   final VoidCallback onClaim;
@@ -360,7 +420,8 @@ class _ContributionTile extends StatelessWidget {
             if (isOverdue)
               Text(l10n.contributionOverdue, style: TextStyle(color: tint)),
             if (isBusy) const LinearProgressIndicator(),
-            if (currentUserId == contribution.userId &&
+            if (isRoundActive &&
+                currentUserId == contribution.userId &&
                 (displayStatus == 'pending' || displayStatus == 'rejected'))
               TextButton.icon(
                 key: Key('claim-${contribution.id}'),
@@ -368,7 +429,7 @@ class _ContributionTile extends StatelessWidget {
                 icon: const Icon(Icons.check_circle_outline),
                 label: Text(l10n.contributionClaimAction),
               ),
-            if (canConfirm && displayStatus == 'claimed')
+            if (isRoundActive && canConfirm && displayStatus == 'claimed')
               Wrap(
                 spacing: 8,
                 children: [
