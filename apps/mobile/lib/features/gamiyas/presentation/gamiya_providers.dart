@@ -28,10 +28,10 @@ Future<Gamiya> gamiyaById(Ref ref, String gamiyaId) =>
 Stream<List<GamiyaMember>> gamiyaMembers(Ref ref, String gamiyaId) =>
     ref.watch(gamiyaRepositoryProvider).watchMembers(gamiyaId);
 
-/// Loads the generated schedule for one visible gamiya.
+/// Streams the generated schedule for one visible gamiya (live via Realtime).
 @riverpod
-Future<List<GamiyaRound>> gamiyaSchedule(Ref ref, String gamiyaId) =>
-    ref.watch(gamiyaRepositoryProvider).getSchedule(gamiyaId);
+Stream<List<GamiyaRound>> gamiyaSchedule(Ref ref, String gamiyaId) =>
+    ref.watch(gamiyaRepositoryProvider).watchSchedule(gamiyaId);
 
 /// Runs RPC mutations and invalidates affected read providers.
 @riverpod

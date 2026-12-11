@@ -2,6 +2,56 @@
 
 Short, ADR-style notes for non-obvious choices. Newest entries at the top.
 
+## MVP 4 — Rejected claims preserve an audit trail
+
+- **Decision:** rejecting a claimed contribution returns its status to `pending`
+  and records `rejected_at` plus the reason. A subsequent member claim clears
+  those rejection fields. Confirmation remains terminal and immutable.
+- **Why:** the planned state machine explicitly returns rejected claims to
+  pending, while retaining the reason makes the correction understandable to
+  the member and preserves the audit context.
+- **Skills and tools:** use the Supabase and Supabase Postgres best-practices
+  skills for the hosted migration, RLS, RPCs, locking and database tests; Flutter
+  architecture, widget-test and integration-test skills plus Dart unit-test and
+  analyzer skills for app work. Verify the `ezform` dev project through Supabase
+  MCP, apply only committed migration files, run transactional pgTAP through MCP,
+  inspect advisors and regenerate hosted database types. Context7 is used for
+  current Supabase Realtime and Flutter SDK APIs.
+- **Ambiguity resolved:** MVP 4 release notes will be named `mvp-4.md` to match
+  the release workflow and the MVP being shipped; the prompt's reference to
+  `mvp-3.md` is a copy-forward typo.
+
+## MVP 4 — Contribution actions are locked to active rounds; advisors checked
+
+- **Decision:** `claim_contribution`, `confirm_contribution`, and
+  `reject_contribution` accept changes only while the target round is `active`
+  (`CONTRIBUTION_ROUND_NOT_ACTIVE` otherwise). Confirming an already-confirmed
+  contribution stays a no-op for idempotency, and confirmation remains the only
+  path that completes a round, activates the next one, or completes the gamiya.
+- **Why:** without the guard a member could claim a future round early and an
+  organizer could confirm it, advancing the schedule out of order.
+- **Verification:** migrations `20261211100000_mvp4_contributions` and
+  `20261211120000_mvp4_contribution_confirmer_index` applied to the verified dev
+  project (`ezform`, `ngecpgbmaxpvousrlxjm`); transactional pgTAP
+  `004_mvp4_contributions.test.sql` passes 14 assertions and the hosted Vitest
+  flow in `tests/mvp4.test.ts` passes. Security advisors show only the
+  pre-existing intentional findings (public `ping`, authenticated-only
+  SECURITY DEFINER RPCs, leaked-password protection disabled by project
+  setting); performance advisors flagged the new `confirmed_by` foreign key,
+  which the follow-up index migration fixes (the new indexes report as
+  initially "unused", which is expected).
+
+## MVP 4 — Mobile providers use Riverpod generators; widget tests disable retry
+
+- **Decision:** contribution providers are generator-style (`@riverpod`) like
+  the gamiya providers, and the round-detail widget tests construct their
+  `ProviderScope` with `retry: (_, _) => null`.
+- **Why:** `StreamProviderFamily` is not exported by `flutter_riverpod`'s main
+  entry point in Riverpod 3, and Riverpod 3's automatic retry-with-backoff
+  keeps a failing stream in a loading state in tests, hiding the error state
+  the screen must render. Disabling retry is test-only; app behavior is
+  unchanged.
+
 ## MVP 3 — Start, payout order & schedule (backend verified)
 
 - **Device verification:** not executed (environment limitation, stated per

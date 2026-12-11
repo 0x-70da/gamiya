@@ -886,6 +886,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The organizer will choose the payout order before starting.'**
   String get payoutOrderWaitingOrganizer;
+
+  /// Title of the round contribution detail screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round} Contributions'**
+  String contributionRoundTitle(int round);
+
+  /// Error message when contributions fail to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load contributions.'**
+  String get contributionLoadError;
+
+  /// Empty state for contributions list.
+  ///
+  /// In en, this message translates to:
+  /// **'No contributions in this round yet.'**
+  String get contributionEmpty;
+
+  /// Label for contribution progress bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get contributionProgress;
+
+  /// Contribution status: pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get contributionStatusPending;
+
+  /// Contribution status: claimed by member.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed'**
+  String get contributionStatusClaimed;
+
+  /// Contribution status: confirmed by organizer/recipient.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get contributionStatusConfirmed;
+
+  /// Contribution status: rejected, awaiting re-claim.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get contributionStatusRejected;
+
+  /// Label for rejection reason display.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejection reason'**
+  String get contributionRejectReason;
+
+  /// Label for overdue contributions.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get contributionOverdue;
+
+  /// Button label for member to claim payment.
+  ///
+  /// In en, this message translates to:
+  /// **'I paid'**
+  String get contributionClaimAction;
+
+  /// Button label for organizer/recipient to confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm receipt'**
+  String get contributionConfirmAction;
+
+  /// Button label to reject a claimed contribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get contributionRejectAction;
+
+  /// Dialog title for rejecting a contribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject contribution'**
+  String get contributionRejectTitle;
+
+  /// Generic error for contribution actions.
+  ///
+  /// In en, this message translates to:
+  /// **'The action could not be completed. Try again.'**
+  String get contributionActionError;
+
+  /// Generic cancel button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelAction;
+
+  /// Title of the outstanding dues section on home.
+  ///
+  /// In en, this message translates to:
+  /// **'My dues'**
+  String get myDuesTitle;
+
+  /// Empty state when the user has no outstanding dues.
+  ///
+  /// In en, this message translates to:
+  /// **'No outstanding dues.'**
+  String get myDuesEmpty;
 }
 
 class _AppLocalizationsDelegate

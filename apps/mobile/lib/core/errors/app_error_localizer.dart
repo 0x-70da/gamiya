@@ -10,10 +10,26 @@ extension AppErrorLocalization on AppError {
   String localizedMessage(AppLocalizations l10n) => switch (this) {
     NetworkError() => l10n.errorNetwork,
     AuthError() => l10n.errorAuth,
-    ValidationError(code: 'NOT_AUTHENTICATED' || 'NOT_ORGANIZER') =>
+    ValidationError(
+      code: 'NOT_AUTHENTICATED' ||
+          'NOT_ORGANIZER' ||
+          'NOT_CONTRIBUTION_OWNER' ||
+          'NOT_PAYMENT_CONFIRMER',
+    ) =>
       l10n.gamiyaPermissionMessage,
-    ValidationError(code: 'GAMIYA_NOT_FOUND' || 'INVITE_NOT_FOUND') =>
+    ValidationError(
+      code: 'GAMIYA_NOT_FOUND' ||
+          'INVITE_NOT_FOUND' ||
+          'CONTRIBUTION_NOT_FOUND',
+    ) =>
       l10n.gamiyaNotFoundMessage,
+    ValidationError(
+      code: 'CONTRIBUTION_NOT_PENDING' ||
+          'CONTRIBUTION_NOT_CLAIMED' ||
+          'CONTRIBUTION_ROUND_NOT_ACTIVE' ||
+          'INVALID_REJECTION_REASON',
+    ) =>
+      l10n.contributionActionError,
     ValidationError(code: 'GAMIYA_FULL') => l10n.gamiyaFullMessage,
     ValidationError(code: 'MINIMUM_MEMBERS_REQUIRED') =>
       l10n.minimumMembersRequiredError,

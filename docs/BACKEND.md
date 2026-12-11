@@ -1,6 +1,6 @@
 # Gamiya backend contract
 
-Status: **MVP 3 — backend implementation verified on the hosted dev project; PR CI, device review, merge and release pending**.
+Status: **MVP 4 — contribution tracking verified on the hosted dev project (pgTAP 14 assertions, hosted Vitest flow, advisors checked); PR CI, merge and release pending**.
 Source of truth for schema changes: `supabase/migrations/`. This file documents the
 contract that the mobile app and tests rely on.
 
@@ -179,6 +179,13 @@ RPCs raise stable `SNAKE_CASE` codes as the exception message (for example
 | `MINIMUM_MEMBERS_REQUIRED`      | At least three current members are required to start.                                  | `start_gamiya`                                                         |
 | `PAYOUT_ORDER_REQUIRED`         | Save an exact manual order before starting the gamiya.                                 | `start_gamiya`                                                         |
 | `INVALID_PAYOUT_ORDER`          | The submitted order must contain each current member exactly once.                    | `reorder_payout`                                                       |
+| `CONTRIBUTION_NOT_FOUND`        | The contribution does not exist.                                                      | `claim_contribution`, `confirm_contribution`, `reject_contribution`    |
+| `NOT_CONTRIBUTION_OWNER`        | Only the owning member can claim their contribution.                                  | `claim_contribution`                                                   |
+| `NOT_PAYMENT_CONFIRMER`         | Only the organizer or the round recipient can confirm or reject.                      | `confirm_contribution`, `reject_contribution`                          |
+| `CONTRIBUTION_NOT_PENDING`      | The contribution is not awaiting a claim.                                             | `claim_contribution`                                                   |
+| `CONTRIBUTION_NOT_CLAIMED`      | The contribution has not been claimed by its member.                                  | `confirm_contribution`, `reject_contribution`                          |
+| `CONTRIBUTION_ROUND_NOT_ACTIVE` | Contribution actions are available only in the active round.                          | `claim_contribution`, `confirm_contribution`, `reject_contribution`    |
+| `INVALID_REJECTION_REASON`      | Rejection reason must contain 1–500 characters after trimming.                        | `reject_contribution`                                                  |
 
 ## Realtime
 
@@ -311,3 +318,40 @@ boundaries and end-to-end start/schedule reads using namespaced test data and
 scoped cleanup. Flutter tests cover schedule states in Arabic RTL and English
 LTR, reorder interactions and the start/draw flow. The MVP 3 integration flow is
 an organizer starting a group and members reading the same schedule.
+
+## MVP 4 — Contributions and round progression
+
+`public.contributions` keeps its existing `(round_id, user_id)` identity and
+integer-piaster amount. MVP 4 adds claim/confirmation/rejection timestamps,
+confirmer identity, and a rejection reason. Stored statuses are `pending`, `claimed`, and `confirmed`; rejection returns
+the row to `pending` while retaining its reason and rejection timestamp for
+the audit trail (the client presents a pending row with a rejection reason as
+"rejected"). A new claim
+clears the prior rejection metadata. Confirmed rows are immutable.
+
+Authenticated members can read their group's contribution and round rows. Direct
+client writes remain revoked. `claim_contribution(contribution_id)` is limited
+to the owning member. `confirm_contribution(contribution_id)` and
+`reject_contribution(contribution_id, reason)` are limited to the organizer or
+the active round's recipient. All three are security-definer functions with an
+empty search path and explicit authenticated-only execute grants. Stable errors
+include `NOT_AUTHENTICATED`, `CONTRIBUTION_NOT_FOUND`, `NOT_CONTRIBUTION_OWNER`,
+`NOT_PAYMENT_CONFIRMER`, `CONTRIBUTION_NOT_CLAIMED`, `CONTRIBUTION_NOT_PENDING`,
+`CONTRIBUTION_ROUND_NOT_ACTIVE`, and `INVALID_REJECTION_REASON`. Claims,
+confirmations, and rejections are accepted only while the round is `active`;
+re-confirming an already-confirmed contribution is a no-op.
+
+Confirmation locks the gamiya, round, and contribution in a consistent order.
+It is idempotent for an already-confirmed contribution. When every contribution
+for the active round is confirmed, the same transaction completes that round,
+activates the next round, or marks the gamiya completed after its final round.
+Every state change writes an `activity_events` row in the same transaction.
+`public.my_dues()` returns the caller's pending/claimed contributions with group,
+round, amount, and Cairo calendar due date. `public.contribution_status` is a
+`security_invoker = true` view with derived `overdue` status based on the Cairo
+business date. The `rounds` and `contributions` tables are added to
+`supabase_realtime`; clients subscribe only to rows available under RLS.
+
+The contract's rejection behavior is deliberately non-destructive: a rejected
+claim is pending again, while rejection metadata stays visible until the member
+claims again. No payment proof or external payment processing is stored.

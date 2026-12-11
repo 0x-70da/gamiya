@@ -267,24 +267,24 @@ final class GamiyaMembersFamily extends $Family
   String toString() => r'gamiyaMembersProvider';
 }
 
-/// Loads the generated schedule for one visible gamiya.
+/// Streams the generated schedule for one visible gamiya (live via Realtime).
 
 @ProviderFor(gamiyaSchedule)
 final gamiyaScheduleProvider = GamiyaScheduleFamily._();
 
-/// Loads the generated schedule for one visible gamiya.
+/// Streams the generated schedule for one visible gamiya (live via Realtime).
 
 final class GamiyaScheduleProvider
     extends
         $FunctionalProvider<
           AsyncValue<List<GamiyaRound>>,
           List<GamiyaRound>,
-          FutureOr<List<GamiyaRound>>
+          Stream<List<GamiyaRound>>
         >
     with
         $FutureModifier<List<GamiyaRound>>,
-        $FutureProvider<List<GamiyaRound>> {
-  /// Loads the generated schedule for one visible gamiya.
+        $StreamProvider<List<GamiyaRound>> {
+  /// Streams the generated schedule for one visible gamiya (live via Realtime).
   GamiyaScheduleProvider._({
     required GamiyaScheduleFamily super.from,
     required String super.argument,
@@ -308,12 +308,12 @@ final class GamiyaScheduleProvider
 
   @$internal
   @override
-  $FutureProviderElement<List<GamiyaRound>> $createElement(
+  $StreamProviderElement<List<GamiyaRound>> $createElement(
     $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
+  ) => $StreamProviderElement(pointer);
 
   @override
-  FutureOr<List<GamiyaRound>> create(Ref ref) {
+  Stream<List<GamiyaRound>> create(Ref ref) {
     final argument = this.argument as String;
     return gamiyaSchedule(ref, argument);
   }
@@ -329,12 +329,12 @@ final class GamiyaScheduleProvider
   }
 }
 
-String _$gamiyaScheduleHash() => r'dc7da77dac8a3c14320fe9426749aa5c42db200b';
+String _$gamiyaScheduleHash() => r'36718a4ffe2f515ec4f1e875403134ed861999d6';
 
-/// Loads the generated schedule for one visible gamiya.
+/// Streams the generated schedule for one visible gamiya (live via Realtime).
 
 final class GamiyaScheduleFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<List<GamiyaRound>>, String> {
+    with $FunctionalFamilyOverride<Stream<List<GamiyaRound>>, String> {
   GamiyaScheduleFamily._()
     : super(
         retry: null,
@@ -344,7 +344,7 @@ final class GamiyaScheduleFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Loads the generated schedule for one visible gamiya.
+  /// Streams the generated schedule for one visible gamiya (live via Realtime).
 
   GamiyaScheduleProvider call(String gamiyaId) =>
       GamiyaScheduleProvider._(argument: gamiyaId, from: this);

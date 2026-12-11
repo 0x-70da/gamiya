@@ -68,6 +68,14 @@ class SupabaseGamiyaDataSource {
     ];
   }
 
+  /// Emits generated rounds and subsequent database changes.
+  Stream<List<Map<String, dynamic>>> watchScheduleRows(String gamiyaId) =>
+      _client
+          .from('rounds')
+          .stream(primaryKey: ['id'])
+          .eq('gamiya_id', gamiyaId)
+          .asyncMap(_attachRecipientNames);
+
   /// Loads generated rounds and the member profile for each recipient.
   Future<List<Map<String, dynamic>>> getSchedule(String gamiyaId) async {
     final rows = await _client
@@ -75,9 +83,20 @@ class SupabaseGamiyaDataSource {
         .select('id, round_number, recipient_id, due_date, status')
         .eq('gamiya_id', gamiyaId)
         .order('round_number');
-    if (rows.isEmpty) return [];
+    return await _attachRecipientNames(rows);
+  }
 
-    final recipientIds = rows
+  Future<List<Map<String, dynamic>>> _attachRecipientNames(
+    List<Map<String, dynamic>> rows,
+  ) async {
+    if (rows.isEmpty) return [];
+    final sorted = [...rows]
+      ..sort(
+        (left, right) => (left['round_number'] as int).compareTo(
+          right['round_number'] as int,
+        ),
+      );
+    final recipientIds = sorted
         .map((row) => row['recipient_id'] as String)
         .toSet()
         .toList();
@@ -90,7 +109,7 @@ class SupabaseGamiyaDataSource {
         profile['id'] as String: profile['display_name'] as String,
     };
     return [
-      for (final row in rows)
+      for (final row in sorted)
         {...row, 'recipient_name': namesById[row['recipient_id']]},
     ];
   }

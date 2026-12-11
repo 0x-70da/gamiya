@@ -426,4 +426,61 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get payoutOrderWaitingOrganizer =>
       'The organizer will choose the payout order before starting.';
+
+  @override
+  String contributionRoundTitle(int round) {
+    return 'Round $round Contributions';
+  }
+
+  @override
+  String get contributionLoadError => 'Could not load contributions.';
+
+  @override
+  String get contributionEmpty => 'No contributions in this round yet.';
+
+  @override
+  String get contributionProgress => 'Progress';
+
+  @override
+  String get contributionStatusPending => 'Pending';
+
+  @override
+  String get contributionStatusClaimed => 'Claimed';
+
+  @override
+  String get contributionStatusConfirmed => 'Confirmed';
+
+  @override
+  String get contributionStatusRejected => 'Rejected';
+
+  @override
+  String get contributionRejectReason => 'Rejection reason';
+
+  @override
+  String get contributionOverdue => 'Overdue';
+
+  @override
+  String get contributionClaimAction => 'I paid';
+
+  @override
+  String get contributionConfirmAction => 'Confirm receipt';
+
+  @override
+  String get contributionRejectAction => 'Reject';
+
+  @override
+  String get contributionRejectTitle => 'Reject contribution';
+
+  @override
+  String get contributionActionError =>
+      'The action could not be completed. Try again.';
+
+  @override
+  String get cancelAction => 'Cancel';
+
+  @override
+  String get myDuesTitle => 'My dues';
+
+  @override
+  String get myDuesEmpty => 'No outstanding dues.';
 }

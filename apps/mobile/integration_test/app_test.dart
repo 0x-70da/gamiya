@@ -137,10 +137,64 @@ void main() {
 
     final memberSchedule = await secondClient
         .from('rounds')
-        .select('round_number, recipient_id, due_date, status')
+        .select('id, round_number, recipient_id, due_date, status')
         .eq('gamiya_id', gamiyaId)
         .order('round_number');
     expect(memberSchedule, hasLength(3));
+    final firstRoundId = memberSchedule.first['id'] as String;
+
+    // MVP 4 flow: both members claim round 1 payment through their own
+    // ordinary clients, then the organizer confirms in the app UI and the
+    // round advances.
+    final roundContributions = await secondClient
+        .from('contributions')
+        .select('id, user_id')
+        .eq('round_id', firstRoundId);
+    final memberContributionId =
+        roundContributions.singleWhere(
+              (row) => row['user_id'] == secondClient.auth.currentUser!.id,
+            )['id']
+            as String;
+    final thirdContributionId =
+        roundContributions.singleWhere(
+              (row) => row['user_id'] == thirdClient.auth.currentUser!.id,
+            )['id']
+            as String;
+    await secondClient.rpc<void>(
+      'claim_contribution',
+      params: {'p_contribution_id': memberContributionId},
+    );
+    await thirdClient.rpc<void>(
+      'claim_contribution',
+      params: {'p_contribution_id': thirdContributionId},
+    );
+
+    await tester.tap(find.byKey(Key('schedule-round-$firstRoundId')));
+    await tester.pumpAndSettle();
+    expect(find.text('تأكيد الاستلام'), findsWidgets);
+
+    // The organizer claims their own round 1 contribution in the UI...
+    await tester.tap(find.text('أعلنت الدفع'));
+    await tester.pumpAndSettle();
+    // ...then confirms every claimed contribution, advancing the round.
+    var confirmButtons = find.text('تأكيد الاستلام');
+    while (tester.widgetList(confirmButtons).isNotEmpty) {
+      await tester.ensureVisible(confirmButtons.first);
+      await tester.tap(confirmButtons.first);
+      await tester.pumpAndSettle();
+      confirmButtons = find.text('تأكيد الاستلام');
+    }
+
+    final advancedSchedule = await secondClient
+        .from('rounds')
+        .select('round_number, status')
+        .eq('gamiya_id', gamiyaId)
+        .order('round_number');
+    expect(advancedSchedule.map((row) => row['status']), [
+      'completed',
+      'active',
+      'upcoming',
+    ]);
 
     // This group is deliberately started and cannot be cancelled. The device
     // integration uses normal sign-up flows, so it cannot carry the service

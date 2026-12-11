@@ -43,6 +43,10 @@ final class _FakeGamiyaRepository implements GamiyaRepository {
   Future<List<GamiyaRound>> getSchedule(String gamiyaId) async => _schedule;
 
   @override
+  Stream<List<GamiyaRound>> watchSchedule(String gamiyaId) =>
+      Stream.value(_schedule);
+
+  @override
   Future<String> createGamiya(GamiyaDraftInput input) async {
     createdInput = input;
     return _group.id;

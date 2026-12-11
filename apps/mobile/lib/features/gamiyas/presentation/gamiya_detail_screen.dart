@@ -338,7 +338,9 @@ class _CurrentRoundCard extends ConsumerWidget {
               '${round.recipientName ?? l10n.memberUnknownName} · $date',
             ),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(AppRoutes.gamiyaSchedulePath(gamiya.id)),
+            onTap: () => context.push(
+              AppRoutes.gamiyaRoundPath(gamiya.id, round.id, round.roundNumber),
+            ),
           ),
         );
       },

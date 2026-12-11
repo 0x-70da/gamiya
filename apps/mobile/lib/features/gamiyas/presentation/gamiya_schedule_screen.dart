@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gamiya/core/errors/app_error.dart';
 import 'package:gamiya/core/errors/app_error_localizer.dart';
 import 'package:gamiya/core/errors/app_error_mapper.dart';
+import 'package:gamiya/core/router/app_router.dart';
 import 'package:gamiya/features/auth/presentation/auth_controller.dart';
 import 'package:gamiya/features/gamiyas/domain/gamiya.dart';
 import 'package:gamiya/features/gamiyas/presentation/gamiya_providers.dart';
 import 'package:gamiya/l10n/generated/app_localizations.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Lets an organizer resolve payout order and view the generated rounds.
@@ -230,7 +232,18 @@ class _ScheduleContentState extends ConsumerState<_ScheduleContent> {
             children: [
               Text(title, style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 12),
-              for (final round in rounds) _RoundCard(round: round, l10n: l10n),
+              for (final round in rounds)
+                _RoundCard(
+                  round: round,
+                  l10n: l10n,
+                  onTap: () => context.push(
+                    AppRoutes.gamiyaRoundPath(
+                      widget.gamiya.id,
+                      round.id,
+                      round.roundNumber,
+                    ),
+                  ),
+                ),
             ],
           );
         },
@@ -288,10 +301,11 @@ class _ScheduleContentState extends ConsumerState<_ScheduleContent> {
 }
 
 class _RoundCard extends StatelessWidget {
-  const new({required this.round, required this.l10n});
+  const new({required this.round, required this.l10n, required this.onTap});
 
   final GamiyaRound round;
   final AppLocalizations l10n;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -305,6 +319,8 @@ class _RoundCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsetsDirectional.only(bottom: 8),
       child: ListTile(
+        key: Key('schedule-round-${round.id}'),
+        onTap: onTap,
         title: Text(l10n.scheduleRoundLabel(round.roundNumber)),
         subtitle: Text(
           '${l10n.scheduleRecipientLabel}: '
