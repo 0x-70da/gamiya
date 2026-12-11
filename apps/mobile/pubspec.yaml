@@ -1,7 +1,7 @@
 name: gamiya
 description: "Gamiya (جمعية) — a transparent ledger and reminder app for rotating savings groups."
 publish_to: "none"
-version: 0.3.0+3
+version: 0.4.0+4
 
 environment:
   sdk: ^3.14.0
