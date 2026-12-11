@@ -1,5 +1,6 @@
 import 'package:gamiya/features/auth/presentation/login_screen.dart';
 import 'package:gamiya/features/auth/presentation/register_screen.dart';
+import 'package:gamiya/features/contributions/presentation/round_detail_screen.dart';
 import 'package:gamiya/features/gamiyas/presentation/create_gamiya_screen.dart';
 import 'package:gamiya/features/gamiyas/presentation/gamiya_detail_screen.dart';
 import 'package:gamiya/features/gamiyas/presentation/gamiya_schedule_screen.dart';
@@ -29,6 +30,8 @@ abstract final class AppRoutes {
   static const gamiyaDetailName = 'gamiya-detail';
   static const gamiyaSchedule = '/gamiyas/:gamiyaId/schedule';
   static const gamiyaScheduleName = 'gamiya-schedule';
+  static const gamiyaRound = '/gamiyas/:gamiyaId/rounds/:roundId';
+  static const gamiyaRoundName = 'gamiya-round';
 
   /// Route location for a gamiya details page.
   static String gamiyaDetailPath(String gamiyaId) => '/gamiyas/$gamiyaId';
@@ -36,6 +39,13 @@ abstract final class AppRoutes {
   /// Route location for a gamiya payout schedule.
   static String gamiyaSchedulePath(String gamiyaId) =>
       '/gamiyas/$gamiyaId/schedule';
+
+  /// Route location for one round's contribution ledger.
+  static String gamiyaRoundPath(
+    String gamiyaId,
+    String roundId,
+    int roundNumber,
+  ) => '/gamiyas/$gamiyaId/rounds/$roundId?number=$roundNumber';
 }
 
 /// Builds the app router. Kept in one place so deep links can be added later.
@@ -94,6 +104,16 @@ GoRouter createAppRouter({
       name: AppRoutes.gamiyaScheduleName,
       builder: (context, state) =>
           GamiyaScheduleScreen(gamiyaId: state.pathParameters['gamiyaId']!),
+    ),
+    GoRoute(
+      path: AppRoutes.gamiyaRound,
+      name: AppRoutes.gamiyaRoundName,
+      builder: (context, state) => RoundDetailScreen(
+        gamiyaId: state.pathParameters['gamiyaId']!,
+        roundId: state.pathParameters['roundId']!,
+        roundNumber:
+            int.tryParse(state.uri.queryParameters['number'] ?? '') ?? 0,
+      ),
     ),
     GoRoute(
       path: AppRoutes.gamiyaDetail,

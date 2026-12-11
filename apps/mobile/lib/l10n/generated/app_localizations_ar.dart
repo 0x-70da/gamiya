@@ -420,4 +420,60 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get payoutOrderWaitingOrganizer =>
       'سيحدد المنظّم ترتيب الاستلام قبل بدء الجمعية.';
+
+  @override
+  String contributionRoundTitle(int round) {
+    return 'مساهمات الجولة $round';
+  }
+
+  @override
+  String get contributionLoadError => 'تعذّر تحميل المساهمات.';
+
+  @override
+  String get contributionEmpty => 'لا توجد مساهمات في هذه الجولة بعد.';
+
+  @override
+  String get contributionProgress => 'التقدم';
+
+  @override
+  String get contributionStatusPending => 'في الانتظار';
+
+  @override
+  String get contributionStatusClaimed => 'مُعلنة';
+
+  @override
+  String get contributionStatusConfirmed => 'مؤكدة';
+
+  @override
+  String get contributionStatusRejected => 'مرفوضة';
+
+  @override
+  String get contributionRejectReason => 'سبب الرفض';
+
+  @override
+  String get contributionOverdue => 'متأخرة';
+
+  @override
+  String get contributionClaimAction => 'أعلنت الدفع';
+
+  @override
+  String get contributionConfirmAction => 'تأكيد الاستلام';
+
+  @override
+  String get contributionRejectAction => 'رفض';
+
+  @override
+  String get contributionRejectTitle => 'رفض المساهمة';
+
+  @override
+  String get contributionActionError => 'تعذّر إكمال الإجراء. حاول مرة أخرى.';
+
+  @override
+  String get cancelAction => 'إلغاء';
+
+  @override
+  String get myDuesTitle => 'مستحقاتي';
+
+  @override
+  String get myDuesEmpty => 'لا توجد مستحقات معلّقة.';
 }
