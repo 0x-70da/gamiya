@@ -49,8 +49,14 @@ select ok(
     select 1 from pg_catalog.pg_proc as p
     join pg_catalog.pg_namespace as n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.proname = 'my_dues' and p.prosecdef
-  ),
-  'my_dues runs with caller rights (security invoker)'
+  )
+    and exists (
+      select 1 from pg_catalog.pg_proc as p
+      join pg_catalog.pg_namespace as n on n.oid = p.pronamespace
+      where n.nspname = 'public' and p.proname = 'my_dues'
+        and 'search_path=""' = any(p.proconfig)
+    ),
+  'my_dues runs with caller rights (security invoker) and empty search_path'
 );
 
 select ok(
@@ -64,7 +70,8 @@ select ok(
     and not has_function_privilege('anon', 'public.my_dues()', 'EXECUTE')
     and not has_function_privilege('service_role', 'public.claim_contribution(uuid)', 'EXECUTE')
     and not has_function_privilege('service_role', 'public.confirm_contribution(uuid)', 'EXECUTE')
-    and not has_function_privilege('service_role', 'public.reject_contribution(uuid,text)', 'EXECUTE'),
+    and not has_function_privilege('service_role', 'public.reject_contribution(uuid,text)', 'EXECUTE')
+    and not has_function_privilege('service_role', 'public.my_dues()', 'EXECUTE'),
   'MVP 4 RPC execution is granted only to authenticated'
 );
 

@@ -189,6 +189,31 @@ describe('MVP 4 contribution tracking', () => {
         })
       ).error?.message,
     ).toContain('CONTRIBUTION_NOT_CLAIMED');
+    expect(
+      (await organizer.client.rpc('confirm_contribution', { p_contribution_id: randomUUID() }))
+        .error?.message,
+    ).toContain('CONTRIBUTION_NOT_FOUND');
+    expect(
+      (
+        await organizer.client.rpc('reject_contribution', {
+          p_contribution_id: randomUUID(),
+          p_reason: 'no such contribution',
+        })
+      ).error?.message,
+    ).toContain('CONTRIBUTION_NOT_FOUND');
+    expect(
+      (await anon.rpc('confirm_contribution', { p_contribution_id: memberOneContribution })).error
+        ?.code,
+    ).toBe('42501');
+    expect(
+      (
+        await anon.rpc('reject_contribution', {
+          p_contribution_id: memberOneContribution,
+          p_reason: 'anon reject',
+        })
+      ).error?.code,
+    ).toBe('42501');
+    expect((await anon.rpc('my_dues')).error?.code).toBe('42501');
 
     // my_dues: three outstanding rounds, the first already overdue (Cairo date).
     const { data: dues, error: duesError } = await memberOne.client.rpc('my_dues');
@@ -213,6 +238,14 @@ describe('MVP 4 contribution tracking', () => {
         })
       ).error,
     ).toBeNull();
+    // A second claim while already claimed is an invalid transition.
+    expect(
+      (
+        await memberOne.client.rpc('claim_contribution', {
+          p_contribution_id: memberOneContribution,
+        })
+      ).error?.message,
+    ).toContain('CONTRIBUTION_NOT_PENDING');
     expect(
       (
         await memberTwo.client.rpc('reject_contribution', {
@@ -246,6 +279,15 @@ describe('MVP 4 contribution tracking', () => {
     expect(rejectedRow?.reject_reason).toBe('amount did not arrive');
     expect(rejectedRow?.rejected_at).not.toBeNull();
     expect(rejectedRow?.claimed_at).toBeNull();
+    // Rejecting a pending (already returned) contribution is invalid too.
+    expect(
+      (
+        await organizer.client.rpc('reject_contribution', {
+          p_contribution_id: memberOneContribution,
+          p_reason: 'still not received',
+        })
+      ).error?.message,
+    ).toContain('CONTRIBUTION_NOT_CLAIMED');
 
     // Re-claim clears the rejection metadata; recipient confirms (concurrently twice).
     expect(
@@ -269,6 +311,22 @@ describe('MVP 4 contribution tracking', () => {
     expect(confirmedRow?.status).toBe('confirmed');
     expect(confirmedRow?.reject_reason).toBeNull();
     expect([memberOne.id, organizer.id]).toContain(confirmedRow?.confirmed_by);
+    // Confirmed is terminal: neither re-claim nor reject is accepted.
+    expect(
+      (
+        await memberOne.client.rpc('claim_contribution', {
+          p_contribution_id: memberOneContribution,
+        })
+      ).error?.message,
+    ).toContain('CONTRIBUTION_NOT_PENDING');
+    expect(
+      (
+        await organizer.client.rpc('reject_contribution', {
+          p_contribution_id: memberOneContribution,
+          p_reason: 'too late',
+        })
+      ).error?.message,
+    ).toContain('CONTRIBUTION_NOT_CLAIMED');
 
     // Finish round 1: claims in a non-active round are refused first.
     const roundTwoId = requireValue(rounds[1], 'round 2').id;
@@ -300,17 +358,45 @@ describe('MVP 4 contribution tracking', () => {
     ]);
 
     // Complete the remaining rounds; the gamiya completes after the last one.
-    for (const round of rounds.slice(1)) {
+    const remainingRounds = rounds.slice(1);
+    for (const [roundIndex, round] of remainingRounds.entries()) {
+      const isFinalRound = roundIndex === remainingRounds.length - 1;
       for (const actor of actors) {
         const id = await contributionIdFor(organizer.client, round.id, actor.id);
         expect(
           (await actor.client.rpc('claim_contribution', { p_contribution_id: id })).error,
         ).toBeNull();
-        expect(
-          (await organizer.client.rpc('confirm_contribution', { p_contribution_id: id })).error,
-        ).toBeNull();
+        if (isFinalRound && actor.id === memberTwo.id) {
+          // Concurrent double-confirm on the very last contribution must
+          // advance the gamiya exactly once.
+          const [a, b] = await Promise.all([
+            organizer.client.rpc('confirm_contribution', { p_contribution_id: id }),
+            memberTwo.client.rpc('confirm_contribution', { p_contribution_id: id }),
+          ]);
+          expect(a.error).toBeNull();
+          expect(b.error).toBeNull();
+        } else {
+          expect(
+            (await organizer.client.rpc('confirm_contribution', { p_contribution_id: id })).error,
+          ).toBeNull();
+        }
       }
       void byId;
+    }
+
+    // Exactly-once progression events in the audit log.
+    for (const [eventType, expected] of [
+      ['round_completed', 3],
+      ['round_activated', 2],
+      ['gamiya_completed', 1],
+    ] as const) {
+      const { data: events, error: eventsError } = await organizer.client
+        .from('activity_events')
+        .select('id')
+        .eq('gamiya_id', gamiyaId)
+        .eq('event_type', eventType);
+      expect(eventsError).toBeNull();
+      expect(events).toHaveLength(expected);
     }
 
     const { data: finalGamiya } = await organizer.client

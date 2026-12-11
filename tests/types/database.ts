@@ -447,6 +447,7 @@ export type Database = {
           gamiya_id: string
           gamiya_name: string
           overdue: boolean
+          reject_reason: string | null
           round_id: string
           round_number: number
           status: string
