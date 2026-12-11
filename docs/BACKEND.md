@@ -311,3 +311,36 @@ boundaries and end-to-end start/schedule reads using namespaced test data and
 scoped cleanup. Flutter tests cover schedule states in Arabic RTL and English
 LTR, reorder interactions and the start/draw flow. The MVP 3 integration flow is
 an organizer starting a group and members reading the same schedule.
+
+## MVP 4 — Contributions and round progression
+
+`public.contributions` keeps its existing `(round_id, user_id)` identity and
+integer-piaster amount. MVP 4 adds claim/confirmation/rejection timestamps,
+confirmer identity, and a rejection reason. Statuses are `pending`, `claimed`,
+`rejected`, and `confirmed`; rejection returns the row to `pending` while
+retaining its reason and rejection timestamp for the audit trail. A new claim
+clears the prior rejection metadata. Confirmed rows are immutable.
+
+Authenticated members can read their group's contribution and round rows. Direct
+client writes remain revoked. `claim_contribution(contribution_id)` is limited
+to the owning member. `confirm_contribution(contribution_id)` and
+`reject_contribution(contribution_id, reason)` are limited to the organizer or
+the active round's recipient. All three are security-definer functions with an
+empty search path and explicit authenticated-only execute grants. Stable errors
+include `NOT_AUTHENTICATED`, `CONTRIBUTION_NOT_FOUND`, `NOT_CONTRIBUTION_OWNER`,
+`NOT_PAYMENT_CONFIRMER`, `CONTRIBUTION_NOT_CLAIMED`, and `INVALID_REJECTION_REASON`.
+
+Confirmation locks the gamiya, round, and contribution in a consistent order.
+It is idempotent for an already-confirmed contribution. When every contribution
+for the active round is confirmed, the same transaction completes that round,
+activates the next round, or marks the gamiya completed after its final round.
+Every state change writes an `activity_events` row in the same transaction.
+`public.my_dues()` returns the caller's pending/claimed contributions with group,
+round, amount, and Cairo calendar due date. `public.contribution_status` is a
+`security_invoker = true` view with derived `overdue` status based on the Cairo
+business date. The `rounds` and `contributions` tables are added to
+`supabase_realtime`; clients subscribe only to rows available under RLS.
+
+The contract's rejection behavior is deliberately non-destructive: a rejected
+claim is pending again, while rejection metadata stays visible until the member
+claims again. No payment proof or external payment processing is stored.

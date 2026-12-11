@@ -2,6 +2,25 @@
 
 Short, ADR-style notes for non-obvious choices. Newest entries at the top.
 
+## MVP 4 — Rejected claims preserve an audit trail
+
+- **Decision:** rejecting a claimed contribution returns its status to `pending`
+  and records `rejected_at` plus the reason. A subsequent member claim clears
+  those rejection fields. Confirmation remains terminal and immutable.
+- **Why:** the planned state machine explicitly returns rejected claims to
+  pending, while retaining the reason makes the correction understandable to
+  the member and preserves the audit context.
+- **Skills and tools:** use the Supabase and Supabase Postgres best-practices
+  skills for the hosted migration, RLS, RPCs, locking and database tests; Flutter
+  architecture, widget-test and integration-test skills plus Dart unit-test and
+  analyzer skills for app work. Verify the `ezform` dev project through Supabase
+  MCP, apply only committed migration files, run transactional pgTAP through MCP,
+  inspect advisors and regenerate hosted database types. Context7 is used for
+  current Supabase Realtime and Flutter SDK APIs.
+- **Ambiguity resolved:** MVP 4 release notes will be named `mvp-4.md` to match
+  the release workflow and the MVP being shipped; the prompt's reference to
+  `mvp-3.md` is a copy-forward typo.
+
 ## MVP 3 — Start, payout order & schedule (backend verified)
 
 - **Device verification:** not executed (environment limitation, stated per
