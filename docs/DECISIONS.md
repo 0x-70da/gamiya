@@ -21,6 +21,37 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
   the release workflow and the MVP being shipped; the prompt's reference to
   `mvp-3.md` is a copy-forward typo.
 
+## MVP 4 — Contribution actions are locked to active rounds; advisors checked
+
+- **Decision:** `claim_contribution`, `confirm_contribution`, and
+  `reject_contribution` accept changes only while the target round is `active`
+  (`CONTRIBUTION_ROUND_NOT_ACTIVE` otherwise). Confirming an already-confirmed
+  contribution stays a no-op for idempotency, and confirmation remains the only
+  path that completes a round, activates the next one, or completes the gamiya.
+- **Why:** without the guard a member could claim a future round early and an
+  organizer could confirm it, advancing the schedule out of order.
+- **Verification:** migrations `20261211100000_mvp4_contributions` and
+  `20261211120000_mvp4_contribution_confirmer_index` applied to the verified dev
+  project (`ezform`, `ngecpgbmaxpvousrlxjm`); transactional pgTAP
+  `004_mvp4_contributions.test.sql` passes 14 assertions and the hosted Vitest
+  flow in `tests/mvp4.test.ts` passes. Security advisors show only the
+  pre-existing intentional findings (public `ping`, authenticated-only
+  SECURITY DEFINER RPCs, leaked-password protection disabled by project
+  setting); performance advisors flagged the new `confirmed_by` foreign key,
+  which the follow-up index migration fixes (the new indexes report as
+  initially "unused", which is expected).
+
+## MVP 4 — Mobile providers use Riverpod generators; widget tests disable retry
+
+- **Decision:** contribution providers are generator-style (`@riverpod`) like
+  the gamiya providers, and the round-detail widget tests construct their
+  `ProviderScope` with `retry: (_, _) => null`.
+- **Why:** `StreamProviderFamily` is not exported by `flutter_riverpod`'s main
+  entry point in Riverpod 3, and Riverpod 3's automatic retry-with-backoff
+  keeps a failing stream in a loading state in tests, hiding the error state
+  the screen must render. Disabling retry is test-only; app behavior is
+  unchanged.
+
 ## MVP 3 — Start, payout order & schedule (backend verified)
 
 - **Device verification:** not executed (environment limitation, stated per

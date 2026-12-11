@@ -1,6 +1,6 @@
 # Gamiya backend contract
 
-Status: **MVP 3 — backend implementation verified on the hosted dev project; PR CI, device review, merge and release pending**.
+Status: **MVP 4 — contribution tracking verified on the hosted dev project (pgTAP 14 assertions, hosted Vitest flow, advisors checked); PR CI, merge and release pending**.
 Source of truth for schema changes: `supabase/migrations/`. This file documents the
 contract that the mobile app and tests rely on.
 
@@ -179,6 +179,13 @@ RPCs raise stable `SNAKE_CASE` codes as the exception message (for example
 | `MINIMUM_MEMBERS_REQUIRED`      | At least three current members are required to start.                                  | `start_gamiya`                                                         |
 | `PAYOUT_ORDER_REQUIRED`         | Save an exact manual order before starting the gamiya.                                 | `start_gamiya`                                                         |
 | `INVALID_PAYOUT_ORDER`          | The submitted order must contain each current member exactly once.                    | `reorder_payout`                                                       |
+| `CONTRIBUTION_NOT_FOUND`        | The contribution does not exist.                                                      | `claim_contribution`, `confirm_contribution`, `reject_contribution`    |
+| `NOT_CONTRIBUTION_OWNER`        | Only the owning member can claim their contribution.                                  | `claim_contribution`                                                   |
+| `NOT_PAYMENT_CONFIRMER`         | Only the organizer or the round recipient can confirm or reject.                      | `confirm_contribution`, `reject_contribution`                          |
+| `CONTRIBUTION_NOT_PENDING`      | The contribution is not awaiting a claim.                                             | `claim_contribution`                                                   |
+| `CONTRIBUTION_NOT_CLAIMED`      | The contribution has not been claimed by its member.                                  | `confirm_contribution`, `reject_contribution`                          |
+| `CONTRIBUTION_ROUND_NOT_ACTIVE` | Contribution actions are available only in the active round.                          | `claim_contribution`, `confirm_contribution`, `reject_contribution`    |
+| `INVALID_REJECTION_REASON`      | Rejection reason must contain 1–500 characters after trimming.                        | `reject_contribution`                                                  |
 
 ## Realtime
 
