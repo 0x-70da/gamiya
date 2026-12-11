@@ -60,8 +60,13 @@ export type Database = {
       contributions: {
         Row: {
           amount: number
+          claimed_at: string | null
+          confirmed_at: string | null
+          confirmed_by: string | null
           gamiya_id: string
           id: string
+          reject_reason: string | null
+          rejected_at: string | null
           round_id: string
           status: string
           user_id: string
@@ -69,21 +74,38 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount: number
+          claimed_at?: string | null
+          confirmed_at?: string | null
+          confirmed_by?: string | null
           gamiya_id: string
           id?: string
+          reject_reason?: string | null
+          rejected_at?: string | null
           round_id: string
           status?: string
           user_id: string
         }
         Update: {
           amount?: number
+          claimed_at?: string | null
+          confirmed_at?: string | null
+          confirmed_by?: string | null
           gamiya_id?: string
           id?: string
+          reject_reason?: string | null
+          rejected_at?: string | null
           round_id?: string
           status?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "contributions_confirmed_by_fkey"
+            columns: ["confirmed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "contributions_gamiya_id_round_id_fkey"
             columns: ["gamiya_id", "round_id"]
@@ -346,10 +368,59 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      contribution_status: {
+        Row: {
+          amount: number | null
+          claimed_at: string | null
+          confirmed_at: string | null
+          confirmed_by: string | null
+          contribution_id: string | null
+          due_date: string | null
+          gamiya_id: string | null
+          overdue: boolean | null
+          reject_reason: string | null
+          rejected_at: string | null
+          round_id: string | null
+          round_number: number | null
+          status: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "contributions_confirmed_by_fkey"
+            columns: ["confirmed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contributions_gamiya_id_round_id_fkey"
+            columns: ["gamiya_id", "round_id"]
+            isOneToOne: false
+            referencedRelation: "rounds"
+            referencedColumns: ["gamiya_id", "id"]
+          },
+          {
+            foreignKeyName: "contributions_gamiya_id_user_id_fkey"
+            columns: ["gamiya_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["gamiya_id", "user_id"]
+          },
+        ]
+      }
     }
     Functions: {
       cancel_gamiya: { Args: { p_gamiya_id: string }; Returns: undefined }
+      claim_contribution: {
+        Args: { p_contribution_id: string }
+        Returns: undefined
+      }
+      confirm_contribution: {
+        Args: { p_contribution_id: string }
+        Returns: undefined
+      }
       create_gamiya: {
         Args: {
           p_contribution_amount: number
@@ -367,7 +438,25 @@ export type Database = {
       }
       join_gamiya: { Args: { p_code: string }; Returns: string }
       leave_gamiya: { Args: { p_gamiya_id: string }; Returns: undefined }
+      my_dues: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          amount: number
+          contribution_id: string
+          due_date: string
+          gamiya_id: string
+          gamiya_name: string
+          overdue: boolean
+          round_id: string
+          round_number: number
+          status: string
+        }[]
+      }
       ping: { Args: Record<PropertyKey, never>; Returns: string }
+      reject_contribution: {
+        Args: { p_contribution_id: string; p_reason: string }
+        Returns: undefined
+      }
       remove_member: {
         Args: { p_gamiya_id: string; p_user_id: string }
         Returns: undefined

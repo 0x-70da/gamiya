@@ -316,9 +316,10 @@ an organizer starting a group and members reading the same schedule.
 
 `public.contributions` keeps its existing `(round_id, user_id)` identity and
 integer-piaster amount. MVP 4 adds claim/confirmation/rejection timestamps,
-confirmer identity, and a rejection reason. Statuses are `pending`, `claimed`,
-`rejected`, and `confirmed`; rejection returns the row to `pending` while
-retaining its reason and rejection timestamp for the audit trail. A new claim
+confirmer identity, and a rejection reason. Stored statuses are `pending`, `claimed`, and `confirmed`; rejection returns
+the row to `pending` while retaining its reason and rejection timestamp for
+the audit trail (the client presents a pending row with a rejection reason as
+"rejected"). A new claim
 clears the prior rejection metadata. Confirmed rows are immutable.
 
 Authenticated members can read their group's contribution and round rows. Direct
@@ -328,7 +329,10 @@ to the owning member. `confirm_contribution(contribution_id)` and
 the active round's recipient. All three are security-definer functions with an
 empty search path and explicit authenticated-only execute grants. Stable errors
 include `NOT_AUTHENTICATED`, `CONTRIBUTION_NOT_FOUND`, `NOT_CONTRIBUTION_OWNER`,
-`NOT_PAYMENT_CONFIRMER`, `CONTRIBUTION_NOT_CLAIMED`, and `INVALID_REJECTION_REASON`.
+`NOT_PAYMENT_CONFIRMER`, `CONTRIBUTION_NOT_CLAIMED`, `CONTRIBUTION_NOT_PENDING`,
+`CONTRIBUTION_ROUND_NOT_ACTIVE`, and `INVALID_REJECTION_REASON`. Claims,
+confirmations, and rejections are accepted only while the round is `active`;
+re-confirming an already-confirmed contribution is a no-op.
 
 Confirmation locks the gamiya, round, and contribution in a consistent order.
 It is idempotent for an already-confirmed contribution. When every contribution
