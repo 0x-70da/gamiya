@@ -29,6 +29,21 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
   `com.gamiya.app`; set GitHub secret `GOOGLE_SERVICES_JSON_BASE64`; set Edge
   Function secret `FIREBASE_SERVICE_ACCOUNT_JSON` on the dev project.
 
+## MVP 5 — Pinned firebase_messaging 16.x token APIs
+
+- **Decision:** `firebase_messaging` is pinned to `^16.5.0` (with
+  `firebase_core` `^4.13.0`) instead of the newest 17.x.
+- **Why:** firebase_messaging 17 deprecates `getToken()`/`onTokenRefresh` in
+  favor of `register()`/`onRegistered`, which emit a Firebase Installation ID
+  (FID) for direct-send — not the registration token our `send-push` Edge
+  Function targets via FCM HTTP v1 `message.token`. The 16.x token APIs are
+  current there and match the installed-skill guidance. Revisit when the
+  delivery path migrates to FID direct-send.
+- **Graceful degradation:** the Google Services Gradle plugin is applied only
+  when `android/app/google-services.json` exists (written from the
+  `GOOGLE_SERVICES_JSON_BASE64` secret in CI/release when set), and Firebase
+  init failure leaves push disabled with the in-app center still working.
+
 ## MVP 4 — Rejected claims preserve an audit trail
 
 - **Decision:** rejecting a claimed contribution returns its status to `pending`
