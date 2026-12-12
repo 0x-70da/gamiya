@@ -1,6 +1,6 @@
 # Gamiya backend contract
 
-Status: **MVP 4 — contribution tracking verified on the hosted dev project (pgTAP 14 assertions, hosted Vitest flow, advisors checked); PR CI, merge and release pending**.
+Status: **MVP 5 in progress — notification contract below; implementation pending** (MVP 4 shipped in release `mvp-4`).
 Source of truth for schema changes: `supabase/migrations/`. This file documents the
 contract that the mobile app and tests rely on.
 
@@ -355,3 +355,116 @@ business date. The `rounds` and `contributions` tables are added to
 The contract's rejection behavior is deliberately non-destructive: a rejected
 claim is pending again, while rejection metadata stays visible until the member
 claims again. No payment proof or external payment processing is stored.
+
+## MVP 5 — Notifications & reminders
+
+Push is a delivery hint, not durable state: the `notifications` row is the
+durable record (and feeds the in-app notification center), while FCM only
+carries a copy to devices. No notification content is trusted by clients for
+authorization — taps route to RLS-protected screens.
+
+### Tables
+
+All new public tables enable RLS in the creating migration. API clients have
+no direct insert/update/delete grants except where noted; mutations go
+through the RPCs below.
+
+| Table                        | Contract                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `public.device_tokens`       | `id uuid` pk; `user_id` references `profiles.id` on delete cascade; `token text` unique (FCM registration token, treated as a rotating installation route, never identity); `platform` is `android`, `ios`, or `web`; `locale` is `ar`/`en` nullable; `created_at`, `last_seen_at`. Indexed on `user_id`. Authenticated users can select only their own rows. |
+| `public.notifications`       | `id uuid` pk; `user_id` references `profiles.id` on delete cascade (the recipient); `gamiya_id` references `gamiyas.id` on delete cascade, nullable; `type` is one of `member_joined`, `payment_claimed`, `payment_confirmed`, `payment_rejected`, `round_started`, `recipient_you`, `due_reminder`, `overdue_organizer`; `dedupe_key text` with `unique (user_id, dedupe_key)`; `data jsonb` object holding routing ids (`round_id`, `contribution_id`, `stage`); `status` is `pending`, `sent`, `failed`, or `skipped`; `attempts integer >= 0`; `last_error text`; `read_at`, `sent_at`, `created_at`. Indexed on `(user_id, created_at desc)` and `(status)` partial. Authenticated users can select only their own rows; `service_role` may select/update delivery columns. |
+| `public.notification_preferences` | `user_id` pk referencing `profiles.id` on delete cascade; `reminders_enabled boolean` default true; `muted_until timestamptz` nullable. One row per user, backfilled for existing profiles and created by trigger for new profiles. Authenticated users can select their own row. |
+
+### Notification creation (triggers, same transaction as the event)
+
+A private `enqueue_notification(user, type, gamiya, dedupe_key, data, p_now)`
+helper inserts with `on conflict do nothing`, and suppresses delivery when
+the recipient muted notifications (`muted_until > p_now`) or disabled
+reminders (reminder/overdue types only). Triggers:
+
+- **member joined:** `memberships` insert with role `member` → `member_joined`
+  to the organizer.
+- **payment claimed:** contribution transition to `claimed` → `payment_claimed`
+  to the organizer and the round recipient.
+- **payment confirmed:** transition to `confirmed` → `payment_confirmed` to the payer.
+- **payment rejected:** `claimed → pending` with `rejected_at` set →
+  `payment_rejected` to the payer.
+- **round started / you are the recipient:** a round becomes `active` (insert
+  of round 1 at start, or activation of later rounds) → `round_started` to all
+  current members and `recipient_you` to that round's recipient.
+
+### Scheduled reminders
+
+`public.enqueue_due_reminders(p_now timestamptz default now()) returns integer`
+is called hourly by `pg_cron` (job `gamiya-due-reminders`). It interprets
+`p_now` in `Africa/Cairo` (DST-safe via the timezone name, never a fixed
+offset) and enqueues, for every unconfirmed contribution in an active round:
+
+- `due_reminder` to the payer when the due date is in 2 days (`stage=d2`), in
+  1 day (`d1`), or today and the Cairo time is at/after 09:00 (`d0`);
+- `overdue_organizer` to the organizer when the due date has passed and the
+  Cairo time is at/after 09:00 (one alert per contribution per Cairo day).
+
+Dedupe keys make re-runs idempotent. Execute is revoked from
+`public`/`anon`/`authenticated` and granted to `service_role`; `pg_cron` runs
+as the database owner. Tests call it with an injected `p_now`.
+
+### Delivery
+
+An `AFTER INSERT` trigger on `notifications` performs a `pg_net` `http_post`
+to the `send-push` Edge Function **only when** the database settings
+`app.supabase_url` and `app.service_role_key` are configured; otherwise it is
+a no-op and delivery waits for a dashboard Database Webhook on
+`notifications` INSERT (the supported alternative — configure exactly one of
+the two). The Edge Function (`supabase/functions/send-push`, Deno):
+
+- authenticates the caller: the service-role key, or a user JWT whose owner
+  matches the notification recipient;
+- loads the notification, recipient locale (profile `locale`, default `ar`),
+  and device tokens;
+- builds a localized FCM HTTP v1 payload (`notification` + `data` with
+  `notification_id`, `type`, `gamiya_id`, `round_id`, `contribution_id`);
+- in `dry_run` mode returns the payloads without calling FCM and without
+  mutating the row (used by tests);
+- otherwise exchanges the Firebase service account (Edge secret
+  `FIREBASE_SERVICE_ACCOUNT_JSON`) for an access token and sends per device,
+  then updates `status`/`attempts`/`last_error`/`sent_at`. Tokens FCM reports
+  as unregistered are deleted from `device_tokens`. No tokens results in
+  `status = 'skipped'` (the in-app center still shows the row).
+
+### RPCs
+
+All are `security definer`, `set search_path = ''`, authorize via
+`auth.uid()`, revoke execute from `public`/`anon`/`service_role`, and grant
+execute to `authenticated`. Stable errors: `NOT_AUTHENTICATED`,
+`INVALID_DEVICE_TOKEN`, `INVALID_PLATFORM`, `INVALID_LOCALE`,
+`INVALID_MUTE_UNTIL`, `NOTIFICATION_NOT_FOUND`.
+
+| RPC                                                                 | Contract                                                                                    |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `register_device_token(p_token, p_platform, p_locale)`              | Upserts the caller's device token (reassigns a token presented by a previous account on the same device). |
+| `unregister_device_token(p_token)`                                  | Deletes the caller's own token row; idempotent.                                             |
+| `mark_notification_read(p_notification_id)`                         | Sets `read_at` on the caller's own notification; idempotent.                                |
+| `set_notification_preferences(p_reminders_enabled, p_muted_until)`  | Upserts the caller's preferences row.                                                       |
+
+### Mobile contract
+
+- Firebase is initialized opportunistically: if native Firebase config is
+  absent (no `google-services.json`), notifications are disabled gracefully
+  and the app still runs. Permission is requested only from the profile
+  "Enable notifications" action, never silently at startup; when permission
+  is already granted, the coordinator registers/refreshes the token after
+  sign-in and on token refresh.
+- Foreground messages are presented locally (Android channel
+  `gamiya_default`) and added to the notification center; taps (foreground
+  handler, background tap, cold start) are parsed into a validated intent
+  before routing to the round or gamiya screen.
+- The in-app notification center lists the caller's rows newest-first with
+  unread state; marking read goes through the RPC above.
+- Release/CI builds write `google-services.json` from the GitHub secret
+  `GOOGLE_SERVICES_JSON_BASE64` when set; when unset the build proceeds with
+  push disabled and logs a warning.
+- Manual Firebase setup is required for real delivery (see DECISIONS.md):
+  Firebase project + Android app `com.gamiya.app`, `google-services.json` as
+  the GitHub secret, and the service-account JSON as the `send-push` Edge
+  Function secret `FIREBASE_SERVICE_ACCOUNT_JSON` on the dev project.

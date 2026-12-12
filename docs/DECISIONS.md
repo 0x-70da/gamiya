@@ -2,6 +2,33 @@
 
 Short, ADR-style notes for non-obvious choices. Newest entries at the top.
 
+## MVP 5 — Notifications & reminders plan
+
+- **Skills/tools:** `find-skills` located Flutter FCM candidates; installed
+  `flutter-firebase-messaging` (@ariaramin, low installs — treated as guidance
+  only, cross-checked against the installed `firebase_messaging` API) for its
+  coordinator/parser/router split, contextual permission rule, top-level
+  `@pragma('vm:entry-point')` background handler, and "FCM is a delivery hint,
+  not state" principle. Supabase + Postgres best-practices skills for tables,
+  RLS, triggers and cron; Dart/Flutter MCP for analysis/tests.
+- **Slices:** contract (this entry + BACKEND.md) → migration (tables, RPCs,
+  triggers, `enqueue_due_reminders`, pg_cron) + pgTAP → `send-push` Edge
+  Function + Deno tests + dry-run deploy/Vitest → mobile coordinator,
+  notification center and preferences → release workflow Firebase config →
+  gates/PR/CI/merge/tag.
+- **Ambiguities resolved:** notification rows are the durable record and FCM
+  only a copy; delivery uses a guarded `pg_net` dispatch trigger (no-op
+  unless `app.supabase_url`/`app.service_role_key` settings exist) with the
+  Dashboard Database Webhook as the documented alternative — exactly one
+  mechanism. Mute toggle stores `muted_until = now + 30 days`. The release
+  `google-services.json` step is soft-fail (warning, push disabled) when the
+  secret is unset so builds never break on a missing manual step. The prompt's
+  `docs/releases/mvp-3.md` reference is the known copy-forward typo; this
+  MVP's notes are `mvp-5.md`.
+- **Manual steps (never faked):** create the Firebase project + Android app
+  `com.gamiya.app`; set GitHub secret `GOOGLE_SERVICES_JSON_BASE64`; set Edge
+  Function secret `FIREBASE_SERVICE_ACCOUNT_JSON` on the dev project.
+
 ## MVP 4 — Rejected claims preserve an audit trail
 
 - **Decision:** rejecting a claimed contribution returns its status to `pending`
