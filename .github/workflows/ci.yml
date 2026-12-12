@@ -112,6 +112,6 @@ jobs:
         shell: bash
         run: |
           mapfile -t deno_files < <(find supabase/functions -type f -name '*.ts' -not -path '*/.git/*' | sort)
-          deno lint supabase/functions
-          deno check "${deno_files[@]}"
-          deno test --allow-none supabase/functions
+          deno lint --config supabase/functions/deno.json supabase/functions
+          deno check --config supabase/functions/deno.json "${deno_files[@]}"
+          deno test --config supabase/functions/deno.json supabase/functions
