@@ -6,6 +6,7 @@ import 'package:gamiya/features/gamiyas/presentation/gamiya_detail_screen.dart';
 import 'package:gamiya/features/gamiyas/presentation/gamiya_schedule_screen.dart';
 import 'package:gamiya/features/gamiyas/presentation/join_gamiya_screen.dart';
 import 'package:gamiya/features/home/presentation/home_screen.dart';
+import 'package:gamiya/features/notifications/presentation/notification_center_screen.dart';
 import 'package:gamiya/features/profile/presentation/profile_screen.dart';
 import 'package:gamiya/l10n/generated/app_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -32,6 +33,8 @@ abstract final class AppRoutes {
   static const gamiyaScheduleName = 'gamiya-schedule';
   static const gamiyaRound = '/gamiyas/:gamiyaId/rounds/:roundId';
   static const gamiyaRoundName = 'gamiya-round';
+  static const notifications = '/notifications';
+  static const notificationsName = 'notifications';
 
   /// Route location for a gamiya details page.
   static String gamiyaDetailPath(String gamiyaId) => '/gamiyas/$gamiyaId';
@@ -52,7 +55,9 @@ abstract final class AppRoutes {
 GoRouter createAppRouter({
   required bool Function() isAuthenticated,
   required Listenable refreshListenable,
+  GlobalKey<NavigatorState>? navigatorKey,
 }) => GoRouter(
+  navigatorKey: navigatorKey,
   initialLocation: AppRoutes.home,
   refreshListenable: refreshListenable,
   redirect: (context, state) {
@@ -104,6 +109,11 @@ GoRouter createAppRouter({
       name: AppRoutes.gamiyaScheduleName,
       builder: (context, state) =>
           GamiyaScheduleScreen(gamiyaId: state.pathParameters['gamiyaId']!),
+    ),
+    GoRoute(
+      path: AppRoutes.notifications,
+      name: AppRoutes.notificationsName,
+      builder: (context, state) => const NotificationCenterScreen(),
     ),
     GoRoute(
       path: AppRoutes.gamiyaRound,

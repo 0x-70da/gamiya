@@ -122,6 +122,45 @@ export type Database = {
           },
         ]
       }
+      device_tokens: {
+        Row: {
+          created_at: string
+          id: string
+          last_seen_at: string
+          locale: string | null
+          platform: string
+          token: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          last_seen_at?: string
+          locale?: string | null
+          platform: string
+          token: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_seen_at?: string
+          locale?: string | null
+          platform?: string
+          token?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "device_tokens_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       draw_records: {
         Row: {
           algorithm: string
@@ -295,6 +334,97 @@ export type Database = {
           },
         ]
       }
+      notification_preferences: {
+        Row: {
+          created_at: string
+          muted_until: string | null
+          reminders_enabled: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          muted_until?: string | null
+          reminders_enabled?: boolean
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          muted_until?: string | null
+          reminders_enabled?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          attempts: number
+          created_at: string
+          data: Json
+          dedupe_key: string
+          gamiya_id: string | null
+          id: string
+          last_error: string | null
+          read_at: string | null
+          sent_at: string | null
+          status: string
+          type: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          created_at?: string
+          data?: Json
+          dedupe_key: string
+          gamiya_id?: string | null
+          id?: string
+          last_error?: string | null
+          read_at?: string | null
+          sent_at?: string | null
+          status?: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          data?: Json
+          dedupe_key?: string
+          gamiya_id?: string | null
+          id?: string
+          last_error?: string | null
+          read_at?: string | null
+          sent_at?: string | null
+          status?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_gamiya_id_fkey"
+            columns: ["gamiya_id"]
+            isOneToOne: false
+            referencedRelation: "gamiyas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -436,8 +566,13 @@ export type Database = {
         Args: { p_expires_at?: string; p_gamiya_id: string }
         Returns: string
       }
+      enqueue_due_reminders: { Args: { p_now?: string }; Returns: number }
       join_gamiya: { Args: { p_code: string }; Returns: string }
       leave_gamiya: { Args: { p_gamiya_id: string }; Returns: undefined }
+      mark_notification_read: {
+        Args: { p_notification_id: string }
+        Returns: undefined
+      }
       my_dues: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -458,6 +593,10 @@ export type Database = {
         Args: { p_contribution_id: string; p_reason: string }
         Returns: undefined
       }
+      register_device_token: {
+        Args: { p_locale: string | null; p_platform: string; p_token: string }
+        Returns: undefined
+      }
       remove_member: {
         Args: { p_gamiya_id: string; p_user_id: string }
         Returns: undefined
@@ -467,7 +606,15 @@ export type Database = {
         Returns: undefined
       }
       revoke_invite: { Args: { p_invite_id: string }; Returns: undefined }
+      set_notification_preferences: {
+        Args: { p_muted_until: string | null; p_reminders_enabled: boolean }
+        Returns: undefined
+      }
       start_gamiya: { Args: { p_gamiya_id: string }; Returns: undefined }
+      unregister_device_token: {
+        Args: { p_token: string }
+        Returns: undefined
+      }
       update_gamiya_draft: {
         Args: {
           p_contribution_amount: number

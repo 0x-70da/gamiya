@@ -14,6 +14,13 @@ import 'package:gamiya/features/contributions/presentation/contribution_provider
 import 'package:gamiya/features/gamiyas/domain/gamiya.dart';
 import 'package:gamiya/features/gamiyas/domain/gamiya_repository.dart';
 import 'package:gamiya/features/gamiyas/presentation/gamiya_providers.dart';
+import 'package:gamiya/features/notifications/data/firebase_messaging_gateway.dart';
+import 'package:gamiya/features/notifications/domain/local_notification_presenter.dart';
+import 'package:gamiya/features/notifications/domain/notification_item.dart';
+import 'package:gamiya/features/notifications/domain/notification_preferences.dart';
+import 'package:gamiya/features/notifications/domain/notification_repository.dart';
+import 'package:gamiya/features/notifications/presentation/messaging_coordinator.dart';
+import 'package:gamiya/features/notifications/presentation/notification_providers.dart';
 import 'package:gamiya/features/profile/domain/profile_repository.dart';
 import 'package:gamiya/features/profile/domain/user_profile.dart';
 import 'package:gamiya/features/profile/presentation/profile_controller.dart';
@@ -45,7 +52,7 @@ final class _FakeGamiyaRepository implements GamiyaRepository {
 
   @override
   Stream<List<GamiyaRound>> watchSchedule(String gamiyaId) =>
-      const Stream.empty();
+      Stream.value(const []);
 
   @override
   Future<String> createGamiya(GamiyaDraftInput input) async => 'group-id';
@@ -84,6 +91,70 @@ final _testGamiya = Gamiya(
   status: 'draft',
 );
 
+final _signOutEvents = <String>[];
+
+final class _FakeNotificationRepository implements NotificationRepository {
+  new({this.items = const []});
+  final List<NotificationItem> items;
+
+  @override
+  Stream<List<NotificationItem>> watchMine() => Stream.value(items);
+
+  @override
+  Future<void> registerToken({
+    required String token,
+    required String platform,
+    String? locale,
+  }) async {}
+
+  @override
+  Future<void> unregisterToken(String token) async {}
+
+  @override
+  Future<void> markRead(String notificationId) async {}
+
+  @override
+  Future<NotificationPreferences> fetchPreferences() async =>
+      const NotificationPreferences();
+
+  @override
+  Future<void> setPreferences({
+    required bool remindersEnabled,
+    DateTime? mutedUntil,
+  }) async {}
+}
+
+final class _NoopPresenter implements LocalNotificationPresenter {
+  @override
+  Future<void> initialize(void Function(String? payload) onTap) async {}
+
+  @override
+  Future<void> present({
+    required int id,
+    required String title,
+    required String body,
+    String? payload,
+  }) async {}
+}
+
+final class _RecordingCoordinator extends MessagingCoordinator {
+  new()
+    : super(
+        gateway: UnavailableMessagingGateway(),
+        repository: _FakeNotificationRepository(),
+        presenter: _NoopPresenter(),
+      );
+
+  bool _unregistered = false;
+
+  @override
+  Future<void> handleSignOut() async {
+    if (_unregistered) return;
+    _unregistered = true;
+    _signOutEvents.add('unregister');
+  }
+}
+
 final class _FakeContributionRepository implements ContributionRepository {
   new({this.dues = const []});
   final List<Contribution> dues;
@@ -119,7 +190,9 @@ final class _FakeAuthRepository implements AuthRepository {
   }) async {}
 
   @override
-  Future<void> signOut() async {}
+  Future<void> signOut() async {
+    _signOutEvents.add('auth');
+  }
 
   @override
   Future<void> signUp({
@@ -162,11 +235,18 @@ Future<void> _pumpHome(
   required Locale locale,
   required _FakeGamiyaRepository repository,
   List<Contribution> dues = const [],
+  List<NotificationItem> notifications = const [],
+  MessagingCoordinator? coordinator,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         gamiyaRepositoryProvider.overrideWithValue(repository),
+        if (coordinator != null)
+          messagingCoordinatorProvider.overrideWithValue(coordinator),
+        notificationRepositoryProvider.overrideWithValue(
+          _FakeNotificationRepository(items: notifications),
+        ),
         contributionRepositoryProvider.overrideWithValue(
           _FakeContributionRepository(dues: dues),
         ),
@@ -286,5 +366,69 @@ void main() {
     expect(find.text('مستحقاتي'), findsOneWidget);
     expect(find.byKey(const Key('my-due-due-1')), findsOneWidget);
     expect(find.text('متأخرة'), findsOneWidget);
+  });
+
+  testWidgets('shows the unread notifications badge', (tester) async {
+    NotificationItem item(String id) => NotificationItem(
+      id: id,
+      type: 'payment_confirmed',
+      gamiyaId: _testGamiya.id,
+      createdAt: DateTime(2026, 12, 11),
+    );
+    await _pumpHome(
+      tester,
+      locale: const Locale('ar'),
+      repository: _FakeGamiyaRepository(gamiyas: [_testGamiya]),
+      notifications: [item('n1'), item('n2')],
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('home-notifications')), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+  });
+
+  testWidgets('unregisters the device token before signing out', (
+    tester,
+  ) async {
+    _signOutEvents.clear();
+    await _pumpHome(
+      tester,
+      locale: const Locale('ar'),
+      repository: _FakeGamiyaRepository(gamiyas: [_testGamiya]),
+      coordinator: _RecordingCoordinator(),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('home-sign-out')));
+    await tester.pumpAndSettle();
+
+    expect(_signOutEvents, ['unregister', 'auth']);
+  });
+
+  testWidgets('opens the round ledger from a notification tile', (
+    tester,
+  ) async {
+    await _pumpHome(
+      tester,
+      locale: const Locale('ar'),
+      repository: _FakeGamiyaRepository(gamiyas: [_testGamiya]),
+      notifications: [
+        NotificationItem(
+          id: 'n-nav',
+          type: 'payment_claimed',
+          gamiyaId: _testGamiya.id,
+          roundId: 'round-1',
+          createdAt: DateTime(2026, 12, 11),
+        ),
+      ],
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('home-notifications')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('notification-n-nav')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مساهمات الجولة'), findsOneWidget);
   });
 }

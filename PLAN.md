@@ -12,7 +12,7 @@
 - [x] MVP 2 — Create gamiya & membership
 - [x] MVP 3 — Start, payout order & schedule
 - [x] MVP 4 — Contribution tracking (with Realtime)
-- [ ] MVP 5 — Notifications & reminders
+- [x] MVP 5 — Notifications & reminders
 - [ ] MVP 6 — Transparency & sharing
 - [ ] MVP 7 — Hardening & production release
 

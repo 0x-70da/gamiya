@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gamiya/core/router/app_router.dart';
 import 'package:gamiya/core/theme/app_theme.dart';
 import 'package:gamiya/core/theme/theme_preference_provider.dart';
 import 'package:gamiya/features/auth/presentation/auth_controller.dart';
+import 'package:gamiya/features/notifications/domain/notification_intent.dart';
+import 'package:gamiya/features/notifications/presentation/notification_providers.dart';
 import 'package:gamiya/features/profile/presentation/profile_controller.dart';
 import 'package:gamiya/l10n/generated/app_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -25,18 +29,61 @@ class GamiyaApp extends ConsumerStatefulWidget {
 
 class _GamiyaAppState extends ConsumerState<GamiyaApp> {
   final _routerRefresh = _RouterRefresh();
+  final _navigatorKey = GlobalKey<NavigatorState>();
   late final GoRouter _router = createAppRouter(
     isAuthenticated: () =>
         ref.read(authControllerProvider).value != null ||
         ref.read(authRepositoryProvider).currentUser != null,
     refreshListenable: _routerRefresh,
+    navigatorKey: _navigatorKey,
   );
+
+  String get _currentLocale =>
+      widget.locale?.languageCode ??
+      ref.read(profileControllerProvider).value?.locale ??
+      'ar';
+
+  void _navigate(NotificationIntent intent) {
+    final context = _navigatorKey.currentContext;
+    if (context == null) return;
+    final router = GoRouter.of(context);
+    switch (intent) {
+      case RoundIntent(:final gamiyaId, :final roundId, :final roundNumber):
+        unawaited(
+          router.push(
+            AppRoutes.gamiyaRoundPath(gamiyaId, roundId, roundNumber),
+          ),
+        );
+      case GamiyaIntent(:final gamiyaId):
+        unawaited(router.push(AppRoutes.gamiyaDetailPath(gamiyaId)));
+    }
+  }
 
   @override
   void initState() {
     super.initState();
-    ref.listenManual(authControllerProvider, (_, _) {
+    ref.read(messagingCoordinatorProvider).onNavigate = _navigate;
+    ref.read(messagingCoordinatorProvider).flushPendingIntent();
+    ref.listenManual(authControllerProvider, (previous, next) {
       _routerRefresh.refresh();
+      final coordinator = ref.read(messagingCoordinatorProvider);
+      if (next.value != null) {
+        unawaited(coordinator.ensureRegistered(locale: _currentLocale));
+        coordinator.flushPendingIntent();
+      } else if (previous?.value != null) {
+        unawaited(coordinator.handleSignOut());
+      }
+    });
+    ref.listenManual(profileControllerProvider, (previous, next) {
+      final previousLocale = previous?.value?.locale;
+      final nextLocale = next.value?.locale;
+      if (nextLocale != null && nextLocale != previousLocale) {
+        unawaited(
+          ref
+              .read(messagingCoordinatorProvider)
+              .ensureRegistered(locale: nextLocale),
+        );
+      }
     });
   }
 

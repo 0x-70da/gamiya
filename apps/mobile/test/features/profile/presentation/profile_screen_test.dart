@@ -4,6 +4,10 @@ import 'package:gamiya/core/theme/theme_preference_provider.dart';
 import 'package:gamiya/features/auth/domain/auth_repository.dart';
 import 'package:gamiya/features/auth/domain/auth_user.dart';
 import 'package:gamiya/features/auth/presentation/auth_controller.dart';
+import 'package:gamiya/features/notifications/domain/notification_item.dart';
+import 'package:gamiya/features/notifications/domain/notification_preferences.dart';
+import 'package:gamiya/features/notifications/domain/notification_repository.dart';
+import 'package:gamiya/features/notifications/presentation/notification_providers.dart';
 import 'package:gamiya/features/profile/domain/profile_repository.dart';
 import 'package:gamiya/features/profile/domain/user_profile.dart';
 import 'package:gamiya/features/profile/presentation/profile_controller.dart';
@@ -184,4 +188,81 @@ void main() {
     expect(profileRepository.savedLocale, 'en');
     expect(themeRepository.savedMode, ThemeMode.dark);
   });
+
+  testWidgets('toggles notification reminders from the profile', (
+    tester,
+  ) async {
+    final notifications = _FakeNotificationRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          authRepositoryProvider.overrideWithValue(_FakeAuthRepository()),
+          profileRepositoryProvider.overrideWithValue(_FakeProfileRepository()),
+          themePreferenceRepositoryProvider.overrideWithValue(
+            _FakeThemeRepository(),
+          ),
+          notificationRepositoryProvider.overrideWithValue(notifications),
+        ],
+        child: const MaterialApp(
+          locale: Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ProfileScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(
+      find.byKey(const Key('notifications-reminders-toggle')),
+    );
+    await tester.tap(find.byKey(const Key('notifications-reminders-toggle')));
+    await tester.pumpAndSettle();
+
+    expect(notifications.savedRemindersEnabled, isFalse);
+
+    await tester.ensureVisible(
+      find.byKey(const Key('notifications-mute-toggle')),
+    );
+    await tester.tap(find.byKey(const Key('notifications-mute-toggle')));
+    await tester.pumpAndSettle();
+
+    expect(notifications.savedMutedUntil, isNotNull);
+    expect(notifications.savedMutedUntil!.isAfter(DateTime.now()), isTrue);
+  });
+}
+
+final class _FakeNotificationRepository implements NotificationRepository {
+  bool? savedRemindersEnabled;
+  DateTime? savedMutedUntil;
+
+  @override
+  Stream<List<NotificationItem>> watchMine() => const Stream.empty();
+
+  @override
+  Future<void> registerToken({
+    required String token,
+    required String platform,
+    String? locale,
+  }) async {}
+
+  @override
+  Future<void> unregisterToken(String token) async {}
+
+  @override
+  Future<void> markRead(String notificationId) async {}
+
+  @override
+  Future<NotificationPreferences> fetchPreferences() async =>
+      const NotificationPreferences();
+
+  @override
+  Future<void> setPreferences({
+    required bool remindersEnabled,
+    DateTime? mutedUntil,
+  }) async {
+    savedRemindersEnabled = remindersEnabled;
+    savedMutedUntil = mutedUntil;
+  }
 }

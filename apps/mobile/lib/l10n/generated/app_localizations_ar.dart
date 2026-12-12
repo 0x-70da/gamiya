@@ -476,4 +476,102 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get myDuesEmpty => 'لا توجد مستحقات معلّقة.';
+
+  @override
+  String get notificationsTitle => 'الإشعارات';
+
+  @override
+  String get notificationsEmpty => 'لا توجد إشعارات بعد.';
+
+  @override
+  String get notificationsLoadError => 'تعذّر تحميل الإشعارات.';
+
+  @override
+  String get notificationEnableAction => 'تفعيل الإشعارات';
+
+  @override
+  String get notificationsSettingsTitle => 'الإشعارات والتذكيرات';
+
+  @override
+  String get remindersLabel => 'تذكيرات الاستحقاق';
+
+  @override
+  String get muteNotificationsLabel => 'كتم كل الإشعارات';
+
+  @override
+  String get contributionRoundTitleGeneric => 'مساهمات الجولة';
+
+  @override
+  String get notifMemberJoinedTitle => 'عضو جديد في جمعيتك';
+
+  @override
+  String notifMemberJoinedBody(String gamiya) {
+    return 'انضم عضو جديد إلى «$gamiya».';
+  }
+
+  @override
+  String get notifPaymentClaimedTitle => 'تم الإعلان عن دفع';
+
+  @override
+  String notifPaymentClaimedBody(String gamiya) {
+    return 'أعلن عضو عن دفع مساهمته في «$gamiya».';
+  }
+
+  @override
+  String get notifPaymentConfirmedTitle => 'تم تأكيد الدفع';
+
+  @override
+  String notifPaymentConfirmedBody(String gamiya) {
+    return 'تم تأكيد مساهمتك في «$gamiya».';
+  }
+
+  @override
+  String get notifPaymentRejectedTitle => 'تم رفض الدفع';
+
+  @override
+  String notifPaymentRejectedBody(String gamiya) {
+    return 'رُفض إعلان الدفع في «$gamiya». راجع التطبيق للتفاصيل.';
+  }
+
+  @override
+  String get notifRoundStartedTitle => 'بدأت جولة جديدة';
+
+  @override
+  String notifRoundStartedBody(String gamiya) {
+    return 'بدأت جولة استلام جديدة في «$gamiya».';
+  }
+
+  @override
+  String get notifRecipientYouTitle => 'دورك للاستلام الآن';
+
+  @override
+  String notifRecipientYouBody(String gamiya) {
+    return 'أنت المستلم في الجولة الحالية في «$gamiya».';
+  }
+
+  @override
+  String get notifDueReminderTitle => 'تذكير بالمساهمة';
+
+  @override
+  String notifDueReminderD2Body(String gamiya) {
+    return 'مساهمتك في «$gamiya» تستحق بعد يومين.';
+  }
+
+  @override
+  String notifDueReminderD1Body(String gamiya) {
+    return 'مساهمتك في «$gamiya» تستحق غداً.';
+  }
+
+  @override
+  String notifDueReminderD0Body(String gamiya) {
+    return 'مساهمتك في «$gamiya» تستحق اليوم.';
+  }
+
+  @override
+  String get notifOverdueOrganizerTitle => 'مساهمة متأخرة';
+
+  @override
+  String notifOverdueOrganizerBody(String gamiya) {
+    return 'توجد مساهمة مستحقة لم تُؤكَّد بعد في «$gamiya».';
+  }
 }

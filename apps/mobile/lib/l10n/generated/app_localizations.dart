@@ -994,6 +994,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No outstanding dues.'**
   String get myDuesEmpty;
+
+  /// Title of the notification center screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// Empty state of the notification center.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet.'**
+  String get notificationsEmpty;
+
+  /// Error when notifications fail to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load notifications.'**
+  String get notificationsLoadError;
+
+  /// Button to enable push notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications'**
+  String get notificationEnableAction;
+
+  /// Section title for notification settings in profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications & reminders'**
+  String get notificationsSettingsTitle;
+
+  /// Toggle label for due-date reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Due-date reminders'**
+  String get remindersLabel;
+
+  /// Toggle label to mute all notifications for 30 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute all notifications'**
+  String get muteNotificationsLabel;
+
+  /// Round contributions title when the round number is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Round contributions'**
+  String get contributionRoundTitleGeneric;
+
+  /// Notification title: member joined.
+  ///
+  /// In en, this message translates to:
+  /// **'New member joined'**
+  String get notifMemberJoinedTitle;
+
+  /// Notification body: member joined.
+  ///
+  /// In en, this message translates to:
+  /// **'A new member joined “{gamiya}”.'**
+  String notifMemberJoinedBody(String gamiya);
+
+  /// Notification title: payment claimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment claimed'**
+  String get notifPaymentClaimedTitle;
+
+  /// Notification body: payment claimed.
+  ///
+  /// In en, this message translates to:
+  /// **'A member marked their contribution as paid in “{gamiya}”.'**
+  String notifPaymentClaimedBody(String gamiya);
+
+  /// Notification title: payment confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment confirmed'**
+  String get notifPaymentConfirmedTitle;
+
+  /// Notification body: payment confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your contribution in “{gamiya}” was confirmed.'**
+  String notifPaymentConfirmedBody(String gamiya);
+
+  /// Notification title: payment rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment rejected'**
+  String get notifPaymentRejectedTitle;
+
+  /// Notification body: payment rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment claim in “{gamiya}” was rejected. Open the app for details.'**
+  String notifPaymentRejectedBody(String gamiya);
+
+  /// Notification title: round started.
+  ///
+  /// In en, this message translates to:
+  /// **'A new round started'**
+  String get notifRoundStartedTitle;
+
+  /// Notification body: round started.
+  ///
+  /// In en, this message translates to:
+  /// **'A new payout round started in “{gamiya}”.'**
+  String notifRoundStartedBody(String gamiya);
+
+  /// Notification title: you are the recipient.
+  ///
+  /// In en, this message translates to:
+  /// **'It is your turn to receive'**
+  String get notifRecipientYouTitle;
+
+  /// Notification body: you are the recipient.
+  ///
+  /// In en, this message translates to:
+  /// **'You are the recipient of the current round in “{gamiya}”.'**
+  String notifRecipientYouBody(String gamiya);
+
+  /// Notification title: due reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribution reminder'**
+  String get notifDueReminderTitle;
+
+  /// Due reminder body: due in 2 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Your contribution in “{gamiya}” is due in 2 days.'**
+  String notifDueReminderD2Body(String gamiya);
+
+  /// Due reminder body: due tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your contribution in “{gamiya}” is due tomorrow.'**
+  String notifDueReminderD1Body(String gamiya);
+
+  /// Due reminder body: due today.
+  ///
+  /// In en, this message translates to:
+  /// **'Your contribution in “{gamiya}” is due today.'**
+  String notifDueReminderD0Body(String gamiya);
+
+  /// Notification title: overdue contribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue contribution'**
+  String get notifOverdueOrganizerTitle;
+
+  /// Notification body: overdue contribution.
+  ///
+  /// In en, this message translates to:
+  /// **'An overdue contribution is still unconfirmed in “{gamiya}”.'**
+  String notifOverdueOrganizerBody(String gamiya);
 }
 
 class _AppLocalizationsDelegate

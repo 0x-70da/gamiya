@@ -45,7 +45,11 @@ class _RoundDetailScreenState extends ConsumerState<RoundDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.contributionRoundTitle(widget.roundNumber)),
+        title: Text(
+          widget.roundNumber > 0
+              ? l10n.contributionRoundTitle(widget.roundNumber)
+              : l10n.contributionRoundTitleGeneric,
+        ),
       ),
       body: RefreshIndicator(
         onRefresh: () async {

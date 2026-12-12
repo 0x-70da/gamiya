@@ -4,6 +4,7 @@ import 'package:gamiya/core/errors/app_error_localizer.dart';
 import 'package:gamiya/core/router/app_router.dart';
 import 'package:gamiya/core/theme/theme_preference_provider.dart';
 import 'package:gamiya/features/auth/presentation/auth_controller.dart';
+import 'package:gamiya/features/notifications/presentation/notification_providers.dart';
 import 'package:gamiya/features/profile/domain/user_profile.dart';
 import 'package:gamiya/features/profile/presentation/profile_controller.dart';
 import 'package:gamiya/l10n/generated/app_localizations.dart';
@@ -206,6 +207,8 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                         .read(themePreferenceProvider.notifier)
                         .setMode(selection.first),
                   ),
+                  const SizedBox(height: 24),
+                  _NotificationSettings(locale: _locale),
                   if (error != null) ...[
                     const SizedBox(height: 16),
                     Text(
@@ -233,9 +236,15 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                     key: const Key('profile-sign-out'),
                     onPressed: mutationState.isSaving
                         ? null
-                        : () => ref
-                              .read(authControllerProvider.notifier)
-                              .signOut(),
+                        : () async {
+                            await ref
+                                .read(messagingCoordinatorProvider)
+                                .handleSignOut();
+                            if (!context.mounted) return;
+                            await ref
+                                .read(authControllerProvider.notifier)
+                                .signOut();
+                          },
                     child: Text(l10n.signOutAction),
                   ),
                 ],
@@ -260,5 +269,84 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
               : _phoneController.text.trim(),
           locale: _locale,
         );
+  }
+}
+
+/// Notification permission and preference controls.
+class _NotificationSettings extends ConsumerWidget {
+  const new({required this.locale});
+
+  final String locale;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final prefs = ref.watch(notificationPreferencesProvider);
+    final coordinator = ref.watch(messagingCoordinatorProvider);
+    final repository = ref.watch(notificationRepositoryProvider);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.notificationsSettingsTitle,
+          style: theme.textTheme.titleMedium,
+        ),
+        const SizedBox(height: 8),
+        if (coordinator.isAvailable)
+          OutlinedButton.icon(
+            key: const Key('notifications-enable'),
+            onPressed: () =>
+                coordinator.requestPermissionAndRegister(locale: locale),
+            icon: const Icon(Icons.notifications_active_outlined),
+            label: Text(l10n.notificationEnableAction),
+          ),
+        prefs.when(
+          loading: () => const LinearProgressIndicator(),
+          error: (_, _) => TextButton.icon(
+            onPressed: () => ref.invalidate(notificationPreferencesProvider),
+            icon: const Icon(Icons.refresh),
+            label: Text(l10n.retry),
+          ),
+          data: (value) => Column(
+            children: [
+              SwitchListTile(
+                key: const Key('notifications-reminders-toggle'),
+                title: Text(l10n.remindersLabel),
+                value: value.remindersEnabled,
+                onChanged: (next) async {
+                  await repository.setPreferences(
+                    remindersEnabled: next,
+                    // Normalize an expired mute to null; the RPC rejects
+                    // past timestamps.
+                    mutedUntil:
+                        value.mutedUntil != null &&
+                            value.mutedUntil!.isAfter(DateTime.now())
+                        ? value.mutedUntil
+                        : null,
+                  );
+                  ref.invalidate(notificationPreferencesProvider);
+                },
+              ),
+              SwitchListTile(
+                key: const Key('notifications-mute-toggle'),
+                title: Text(l10n.muteNotificationsLabel),
+                value: value.isMuted,
+                onChanged: (next) async {
+                  await repository.setPreferences(
+                    remindersEnabled: value.remindersEnabled,
+                    mutedUntil: next
+                        ? DateTime.now().toUtc().add(const Duration(days: 30))
+                        : null,
+                  );
+                  ref.invalidate(notificationPreferencesProvider);
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }

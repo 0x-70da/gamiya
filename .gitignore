@@ -31,6 +31,7 @@ supabase/functions/.env
 **/android/app/profile/
 **/android/app/release/
 **/android/key.properties
+**/android/app/google-services.json
 **/android/**/*.jks
 **/android/**/*.keystore
 **/.widget_preview/
@@ -45,3 +46,7 @@ supabase/functions/.env
 # Test / tooling output
 coverage/
 .tmp/
+
+*.jks
+*.keystore
+key.properties
