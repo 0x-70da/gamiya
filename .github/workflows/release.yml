@@ -104,7 +104,9 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          # firebase_core 4.x release lint crashes on JDK 17
+          # (NoSuchMethodError: List.removeLast in lint's JavaDoc parser).
+          java-version: '21'
 
       - name: Read Flutter version
         id: flutter-version
