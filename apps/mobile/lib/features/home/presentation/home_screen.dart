@@ -8,6 +8,7 @@ import 'package:gamiya/features/contributions/presentation/contribution_provider
 import 'package:gamiya/features/gamiyas/domain/gamiya.dart';
 import 'package:gamiya/features/gamiyas/domain/money.dart';
 import 'package:gamiya/features/gamiyas/presentation/gamiya_providers.dart';
+import 'package:gamiya/features/notifications/presentation/notification_providers.dart';
 import 'package:gamiya/l10n/generated/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,12 +22,30 @@ class HomeScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final gamiyas = ref.watch(myGamiyasProvider);
     final dues = ref.watch(myDuesProvider);
+    final unreadCount =
+        ref
+            .watch(myNotificationsProvider)
+            .asData
+            ?.value
+            .where((item) => item.isUnread)
+            .length ??
+        0;
     final authState = ref.watch(authControllerProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.myGamiyasTitle),
         actions: [
+          IconButton(
+            key: const Key('home-notifications'),
+            tooltip: l10n.notificationsTitle,
+            onPressed: () => context.push(AppRoutes.notifications),
+            icon: Badge(
+              isLabelVisible: unreadCount > 0,
+              label: Text('$unreadCount'),
+              child: const Icon(Icons.notifications_outlined),
+            ),
+          ),
           IconButton(
             tooltip: l10n.profileAction,
             onPressed: () => context.go(AppRoutes.profile),

@@ -483,4 +483,102 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myDuesEmpty => 'No outstanding dues.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsEmpty => 'No notifications yet.';
+
+  @override
+  String get notificationsLoadError => 'Could not load notifications.';
+
+  @override
+  String get notificationEnableAction => 'Enable notifications';
+
+  @override
+  String get notificationsSettingsTitle => 'Notifications & reminders';
+
+  @override
+  String get remindersLabel => 'Due-date reminders';
+
+  @override
+  String get muteNotificationsLabel => 'Mute all notifications';
+
+  @override
+  String get contributionRoundTitleGeneric => 'Round contributions';
+
+  @override
+  String get notifMemberJoinedTitle => 'New member joined';
+
+  @override
+  String notifMemberJoinedBody(String gamiya) {
+    return 'A new member joined “$gamiya”.';
+  }
+
+  @override
+  String get notifPaymentClaimedTitle => 'Payment claimed';
+
+  @override
+  String notifPaymentClaimedBody(String gamiya) {
+    return 'A member marked their contribution as paid in “$gamiya”.';
+  }
+
+  @override
+  String get notifPaymentConfirmedTitle => 'Payment confirmed';
+
+  @override
+  String notifPaymentConfirmedBody(String gamiya) {
+    return 'Your contribution in “$gamiya” was confirmed.';
+  }
+
+  @override
+  String get notifPaymentRejectedTitle => 'Payment rejected';
+
+  @override
+  String notifPaymentRejectedBody(String gamiya) {
+    return 'A payment claim in “$gamiya” was rejected. Open the app for details.';
+  }
+
+  @override
+  String get notifRoundStartedTitle => 'A new round started';
+
+  @override
+  String notifRoundStartedBody(String gamiya) {
+    return 'A new payout round started in “$gamiya”.';
+  }
+
+  @override
+  String get notifRecipientYouTitle => 'It is your turn to receive';
+
+  @override
+  String notifRecipientYouBody(String gamiya) {
+    return 'You are the recipient of the current round in “$gamiya”.';
+  }
+
+  @override
+  String get notifDueReminderTitle => 'Contribution reminder';
+
+  @override
+  String notifDueReminderD2Body(String gamiya) {
+    return 'Your contribution in “$gamiya” is due in 2 days.';
+  }
+
+  @override
+  String notifDueReminderD1Body(String gamiya) {
+    return 'Your contribution in “$gamiya” is due tomorrow.';
+  }
+
+  @override
+  String notifDueReminderD0Body(String gamiya) {
+    return 'Your contribution in “$gamiya” is due today.';
+  }
+
+  @override
+  String get notifOverdueOrganizerTitle => 'Overdue contribution';
+
+  @override
+  String notifOverdueOrganizerBody(String gamiya) {
+    return 'An overdue contribution is still unconfirmed in “$gamiya”.';
+  }
 }

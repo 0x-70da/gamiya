@@ -6,6 +6,14 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firebase configuration (google-services.json) is provided by the human via
+// the GOOGLE_SERVICES_JSON_BASE64 secret in CI; apply its plugin only when
+// the file exists so builds without Firebase config still succeed (push is
+// then disabled at runtime).
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 val signingPropertiesFile = rootProject.file("key.properties")
 val signingProperties = Properties()
 if (signingPropertiesFile.exists()) {

@@ -196,6 +196,19 @@ void main() {
       'upcoming',
     ]);
 
+    // MVP 5: the organizer's notification center shows the payment events
+    // created by the triggers (claimed by members, own confirmation).
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('home-notifications')));
+    await tester.pumpAndSettle();
+    expect(find.text('تم الإعلان عن دفع'), findsWidgets);
+    expect(find.text('تم تأكيد الدفع'), findsWidgets);
+
     // This group is deliberately started and cannot be cancelled. The device
     // integration uses normal sign-up flows, so it cannot carry the service
     // key needed for test-fixture deletion.
