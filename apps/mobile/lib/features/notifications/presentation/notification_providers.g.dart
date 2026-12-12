@@ -59,7 +59,7 @@ final class NotificationRepositoryProvider
 }
 
 String _$notificationRepositoryHash() =>
-    r'2e1d2a995c90768ff30c1832cdd095a54db35656';
+    r'2195459d416cc5ee8e8bf302349845a637209a06';
 
 /// Provides the FCM gateway, or a no-op when Firebase is not initialized.
 
@@ -217,7 +217,7 @@ final class MessagingCoordinatorProvider
 }
 
 String _$messagingCoordinatorHash() =>
-    r'd73c707484993e845fb87c9be477511f1f9eddad';
+    r'4ac5f9cab31e72e2d298a3e1523fe2ac9138182b';
 
 /// Streams the signed-in user's notifications, newest first.
 
