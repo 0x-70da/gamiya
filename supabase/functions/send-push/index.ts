@@ -201,6 +201,18 @@ export async function fetchGoogleAccessToken(
   }
   if (!parsed.client_email || !parsed.private_key) return null;
 
+  try {
+    return await buildAccessToken(parsed, fetchFn);
+  } catch {
+    return null;
+  }
+}
+
+async function buildAccessToken(
+  parsed: { client_email?: string; private_key?: string; token_uri?: string },
+  fetchFn: typeof fetch,
+): Promise<string | null> {
+  if (!parsed.client_email || !parsed.private_key) return null;
   const now = Math.floor(Date.now() / 1000);
   const header = base64UrlEncode(
     new TextEncoder().encode(JSON.stringify({ alg: 'RS256', typ: 'JWT' })),
@@ -297,6 +309,25 @@ export async function handleRequest(req: Request, deps: HandlerDeps): Promise<Re
 
   if (dryRun) {
     return jsonResponse({ dry_run: true, notification_id: row.id, payloads });
+  }
+
+  // Real sends are service-to-service only (webhook / pg_net dispatch).
+  if (!isServiceCaller) {
+    return jsonResponse({ error: 'forbidden' }, 403);
+  }
+  if (row.status === 'sent') {
+    return jsonResponse({ status: 'sent', delivered: 0, duplicate: true });
+  }
+  // Atomic claim: exactly one caller moves attempts forward; concurrent or
+  // duplicate invocations lose the race and must not re-send.
+  const { data: claimed, error: claimError } = await deps.serviceClient
+    .from('notifications')
+    .update({ attempts: row.attempts + 1 })
+    .eq('id', row.id)
+    .eq('attempts', row.attempts)
+    .select('id');
+  if (claimError || !claimed || claimed.length === 0) {
+    return jsonResponse({ error: 'concurrent_delivery' }, 409);
   }
 
   const markSkipped = async () => {
@@ -411,9 +442,16 @@ if (import.meta.main) {
       let message: string | undefined;
       try {
         const parsed = (await response.json()) as {
-          error?: { status?: string; message?: string };
+          error?: {
+            status?: string;
+            message?: string;
+            details?: { errorCode?: string }[];
+          };
         };
-        errorCode = parsed.error?.status;
+        // FCM reports e.g. UNREGISTERED in details[].errorCode while the
+        // top-level status is NOT_FOUND; prefer the specific code.
+        errorCode = parsed.error?.details?.find((d) => d.errorCode)?.errorCode ??
+          parsed.error?.status;
         message = parsed.error?.message;
       } catch {
         // Non-JSON error body: fall through with the HTTP status only.

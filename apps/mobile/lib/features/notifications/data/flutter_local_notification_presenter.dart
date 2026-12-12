@@ -12,12 +12,21 @@ class FlutterLocalNotificationPresenter implements LocalNotificationPresenter {
 
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;
+  void Function(String? payload)? _onTap;
+
+  @override
+  Future<void> initialize(void Function(String? payload) onTap) async {
+    _onTap = onTap;
+    await _ensureInitialized();
+  }
 
   Future<void> _ensureInitialized() async {
     if (_initialized) return;
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
     await _plugin.initialize(
       settings: const InitializationSettings(android: android),
+      onDidReceiveNotificationResponse: (response) =>
+          _onTap?.call(response.payload),
     );
     final androidPlugin = _plugin
         .resolvePlatformSpecificImplementation<
@@ -27,7 +36,7 @@ class FlutterLocalNotificationPresenter implements LocalNotificationPresenter {
       const AndroidNotificationChannel(
         gamiyaChannelId,
         gamiyaChannelName,
-        description: 'Gamiya payment and round notifications',
+        description: 'إشعارات الدفع والجولات في جمعية',
         importance: Importance.high,
       ),
     );

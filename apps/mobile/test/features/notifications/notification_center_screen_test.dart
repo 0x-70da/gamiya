@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamiya/features/notifications/domain/notification_item.dart';
@@ -9,13 +11,15 @@ import 'package:gamiya/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 final class _FakeNotificationRepository implements NotificationRepository {
-  new({this.items = const [], this.error = false});
+  new({this.items = const [], this.error = false, this.pending = false});
   final List<NotificationItem> items;
   final bool error;
+  final bool pending;
   String? markedReadId;
 
   @override
   Stream<List<NotificationItem>> watchMine() async* {
+    if (pending) await Completer<void>().future;
     if (error) throw StateError('boom');
     yield items;
   }
@@ -133,5 +137,36 @@ void main() {
 
     expect(find.text('Could not load notifications.'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
+  });
+
+  testWidgets('shows populated English notifications in LTR', (tester) async {
+    await _pump(
+      tester,
+      locale: const Locale('en'),
+      repository: _FakeNotificationRepository(
+        items: [_item(type: 'recipient_you')],
+      ),
+    );
+
+    expect(find.text('It is your turn to receive'), findsOneWidget);
+    expect(
+      Directionality.of(
+        tester.element(find.text('It is your turn to receive')),
+      ),
+      TextDirection.ltr,
+    );
+  });
+
+  testWidgets('shows the loading state while notifications load', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      locale: const Locale('en'),
+      repository: _FakeNotificationRepository(pending: true),
+    );
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsWidgets);
   });
 }

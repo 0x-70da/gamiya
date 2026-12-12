@@ -56,7 +56,13 @@ class HomeScreen extends ConsumerWidget {
             tooltip: l10n.signOutAction,
             onPressed: authState.isLoading
                 ? null
-                : () => ref.read(authControllerProvider.notifier).signOut(),
+                : () async {
+                    await ref
+                        .read(messagingCoordinatorProvider)
+                        .handleSignOut();
+                    if (!context.mounted) return;
+                    await ref.read(authControllerProvider.notifier).signOut();
+                  },
             icon: const Icon(Icons.logout),
           ),
         ],

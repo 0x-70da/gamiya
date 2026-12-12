@@ -304,7 +304,11 @@ class _NotificationSettings extends ConsumerWidget {
           ),
         prefs.when(
           loading: () => const LinearProgressIndicator(),
-          error: (_, _) => const SizedBox.shrink(),
+          error: (_, _) => TextButton.icon(
+            onPressed: () => ref.invalidate(notificationPreferencesProvider),
+            icon: const Icon(Icons.refresh),
+            label: Text(l10n.retry),
+          ),
           data: (value) => Column(
             children: [
               SwitchListTile(
@@ -314,7 +318,13 @@ class _NotificationSettings extends ConsumerWidget {
                 onChanged: (next) async {
                   await repository.setPreferences(
                     remindersEnabled: next,
-                    mutedUntil: value.mutedUntil,
+                    // Normalize an expired mute to null; the RPC rejects
+                    // past timestamps.
+                    mutedUntil:
+                        value.mutedUntil != null &&
+                            value.mutedUntil!.isAfter(DateTime.now())
+                        ? value.mutedUntil
+                        : null,
                   );
                   ref.invalidate(notificationPreferencesProvider);
                 },

@@ -11,7 +11,10 @@ import 'package:gamiya/features/notifications/domain/notification_repository.dar
 import 'package:gamiya/features/notifications/presentation/messaging_coordinator.dart';
 
 final class _FakeGateway implements MessagingGateway {
-  new({this.granted = true});
+  new({this.granted = true, this.initialData, this.throwsOnPermission = false});
+
+  final Map<String, dynamic>? initialData;
+  final bool throwsOnPermission;
 
   bool granted;
   String? token = 'token-1';
@@ -23,10 +26,16 @@ final class _FakeGateway implements MessagingGateway {
   bool get isAvailable => true;
 
   @override
-  Future<bool> requestPermission() async => granted;
+  Future<bool> requestPermission() async {
+    if (throwsOnPermission) throw StateError('boom');
+    return granted;
+  }
 
   @override
-  Future<bool> isPermissionGranted() async => granted;
+  Future<bool> isPermissionGranted() async {
+    if (throwsOnPermission) throw StateError('boom');
+    return granted;
+  }
 
   @override
   Future<String?> getToken() async => token;
@@ -41,7 +50,7 @@ final class _FakeGateway implements MessagingGateway {
   Stream<Map<String, dynamic>> get onMessageOpenedApp => opened.stream;
 
   @override
-  Future<Map<String, dynamic>?> getInitialMessage() async => null;
+  Future<Map<String, dynamic>?> getInitialMessage() async => initialData;
 }
 
 final class _FakeRepository implements NotificationRepository {
@@ -81,6 +90,14 @@ final class _FakeRepository implements NotificationRepository {
 
 final class _FakePresenter implements LocalNotificationPresenter {
   final presented = <({String title, String body})>[];
+  void Function(String? payload)? onTap;
+  bool initialized = false;
+
+  @override
+  Future<void> initialize(void Function(String? payload) onTap) async {
+    this.onTap = onTap;
+    initialized = true;
+  }
 
   @override
   Future<void> present({
@@ -208,6 +225,46 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(intents, hasLength(1));
       expect(intents.single, isA<RoundIntent>());
+    });
+
+    test('buffers a cold-start intent until navigation is ready', () async {
+      final gateway = _FakeGateway(
+        initialData: const {
+          'gamiya_id': '11111111-2222-3333-4444-555555555555',
+        },
+      );
+      final coordinator = _coordinator(
+        gateway,
+        _FakeRepository(),
+        _FakePresenter(),
+      );
+      addTearDown(coordinator.dispose);
+
+      coordinator.start();
+      await Future<void>.delayed(Duration.zero);
+
+      final intents = <NotificationIntent>[];
+      coordinator
+        ..onNavigate = intents.add
+        ..flushPendingIntent();
+      expect(intents, hasLength(1));
+      expect(intents.single, isA<GamiyaIntent>());
+    });
+
+    test('swallows gateway failures instead of crashing', () async {
+      final gateway = _FakeGateway(throwsOnPermission: true);
+      final coordinator = _coordinator(
+        gateway,
+        _FakeRepository(),
+        _FakePresenter(),
+      );
+      addTearDown(coordinator.dispose);
+
+      await coordinator.ensureRegistered(locale: 'ar');
+      expect(
+        await coordinator.requestPermissionAndRegister(locale: 'ar'),
+        isFalse,
+      );
     });
   });
 }

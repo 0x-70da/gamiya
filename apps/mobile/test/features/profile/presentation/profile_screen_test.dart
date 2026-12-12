@@ -221,11 +221,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(notifications.savedRemindersEnabled, isFalse);
+
+    await tester.ensureVisible(
+      find.byKey(const Key('notifications-mute-toggle')),
+    );
+    await tester.tap(find.byKey(const Key('notifications-mute-toggle')));
+    await tester.pumpAndSettle();
+
+    expect(notifications.savedMutedUntil, isNotNull);
+    expect(notifications.savedMutedUntil!.isAfter(DateTime.now()), isTrue);
   });
 }
 
 final class _FakeNotificationRepository implements NotificationRepository {
   bool? savedRemindersEnabled;
+  DateTime? savedMutedUntil;
 
   @override
   Stream<List<NotificationItem>> watchMine() => const Stream.empty();
@@ -251,5 +261,8 @@ final class _FakeNotificationRepository implements NotificationRepository {
   Future<void> setPreferences({
     required bool remindersEnabled,
     DateTime? mutedUntil,
-  }) async => savedRemindersEnabled = remindersEnabled;
+  }) async {
+    savedRemindersEnabled = remindersEnabled;
+    savedMutedUntil = mutedUntil;
+  }
 }

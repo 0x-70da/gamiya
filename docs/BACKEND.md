@@ -1,6 +1,6 @@
 # Gamiya backend contract
 
-Status: **MVP 5 in progress — notification contract below; implementation pending** (MVP 4 shipped in release `mvp-4`).
+Status: **MVP 5 — notifications implemented and verified on the hosted dev project (pgTAP 16 assertions, hosted Vitest incl. deployed dry-run, Deno tests); PR CI, merge and release pending**.
 Source of truth for schema changes: `supabase/migrations/`. This file documents the
 contract that the mobile app and tests rely on.
 
@@ -438,7 +438,7 @@ All are `security definer`, `set search_path = ''`, authorize via
 `auth.uid()`, revoke execute from `public`/`anon`/`service_role`, and grant
 execute to `authenticated`. Stable errors: `NOT_AUTHENTICATED`,
 `INVALID_DEVICE_TOKEN`, `INVALID_PLATFORM`, `INVALID_LOCALE`,
-`INVALID_MUTE_UNTIL`, `NOTIFICATION_NOT_FOUND`.
+`INVALID_MUTE_UNTIL`, `INVALID_PREFERENCES`, `NOTIFICATION_NOT_FOUND`.
 
 | RPC                                                                 | Contract                                                                                    |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |

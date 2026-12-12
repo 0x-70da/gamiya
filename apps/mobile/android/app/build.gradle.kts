@@ -34,7 +34,9 @@ if (signingPropertiesFile.exists()) {
 
 android {
     namespace = "com.gamiya.app"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 requires compileSdk >= 37; targetSdk
+    // stays at the Flutter default.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

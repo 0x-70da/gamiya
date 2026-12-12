@@ -49,14 +49,57 @@ async function notificationsFor(
   client: Client,
   userId: string,
   type: string,
+  gamiyaId?: string,
 ): Promise<{ id: string; status: string }[]> {
-  const { data, error } = await client
+  let query = client
     .from('notifications')
     .select('id, status')
     .eq('user_id', userId)
     .eq('type', type);
+  if (gamiyaId) query = query.eq('gamiya_id', gamiyaId);
+  const { data, error } = await query;
   expect(error).toBeNull();
   return data ?? [];
+}
+
+async function createStartedGamiya(
+  organizer: Actor,
+  members: Actor[],
+  order: string[],
+  startDate: string,
+  label: string,
+): Promise<string> {
+  const { data, error } = await organizer.client.rpc('create_gamiya', {
+    p_name: `MVP 5 ${label} test`,
+    p_contribution_amount: 125_500,
+    p_frequency: 'monthly',
+    p_start_date: startDate,
+    p_payout_order_mode: 'manual',
+    p_max_members: 3,
+  });
+  expect(error).toBeNull();
+  const gamiyaId = requireValue(data, 'created gamiya id');
+  gamiyaIds.push(gamiyaId);
+  const { data: inviteCode, error: inviteError } = await organizer.client.rpc('create_invite', {
+    p_gamiya_id: gamiyaId,
+  });
+  expect(inviteError).toBeNull();
+  for (const member of members) {
+    const { error: joinError } = await member.client.rpc('join_gamiya', {
+      p_code: requireValue(inviteCode, 'invite code'),
+    });
+    expect(joinError).toBeNull();
+  }
+  expect(
+    (
+      await organizer.client.rpc('reorder_payout', {
+        p_gamiya_id: gamiyaId,
+        p_user_ids: order,
+      })
+    ).error,
+  ).toBeNull();
+  expect((await organizer.client.rpc('start_gamiya', { p_gamiya_id: gamiyaId })).error).toBeNull();
+  return gamiyaId;
 }
 
 afterEach(async () => {
@@ -203,16 +246,31 @@ describe('MVP 5 notifications and reminders', () => {
     // Re-running the same instant enqueues nothing (dedupe).
     expect(await enqueue('2026-12-11T10:00:00Z')).toBe(0);
 
-    // Muted member receives no d1 reminder; others do.
+    // Reminders disabled: memberTwo gets no d1 reminder; others do.
     expect(
       (
         await memberTwo.client.rpc('set_notification_preferences', {
-          p_reminders_enabled: true,
-          p_muted_until: '2026-12-20T00:00:00Z',
+          p_reminders_enabled: false,
+          p_muted_until: null,
         })
       ).error,
     ).toBeNull();
     expect(await enqueue('2026-12-12T10:00:00Z')).toBe(2);
+    expect(await notificationsFor(memberTwo.client, memberTwo.id, 'due_reminder')).toHaveLength(1);
+
+    // Muted: re-enabling reminders alone still suppresses delivery.
+    const muteUntil = new Date(Date.now() + 30 * 86_400_000).toISOString();
+    expect(
+      (
+        await memberTwo.client.rpc('set_notification_preferences', {
+          p_reminders_enabled: true,
+          p_muted_until: muteUntil,
+        })
+      ).error,
+    ).toBeNull();
+    expect(await enqueue('2026-12-12T10:00:00Z')).toBe(0);
+
+    // Unmuted again: the same instant now delivers memberTwo's d1 reminder.
     expect(
       (
         await memberTwo.client.rpc('set_notification_preferences', {
@@ -221,6 +279,8 @@ describe('MVP 5 notifications and reminders', () => {
         })
       ).error,
     ).toBeNull();
+    expect(await enqueue('2026-12-12T10:00:00Z')).toBe(1);
+    expect(await notificationsFor(memberTwo.client, memberTwo.id, 'due_reminder')).toHaveLength(2);
 
     // Due day before 09:00 Cairo: no d0 yet. At 09:00 Cairo: d0 for all 3.
     expect(await enqueue('2026-12-13T06:00:00Z')).toBe(0);
@@ -335,6 +395,39 @@ describe('MVP 5 notifications and reminders', () => {
     ).toHaveLength(2);
     // Same instant re-run: no duplicates.
     expect(await enqueue('2026-12-14T07:00:00Z')).toBe(0);
+
+    // DST summer case (Egypt UTC+3): due 2027-07-13, two days before at
+    // 2027-07-11T09:00Z is 12:00 Cairo, so d2 reminders fire for round 1.
+    // (The still-active main gamiya also re-alerts its overdue rows that day.)
+    const summerGamiyaId = await createStartedGamiya(
+      organizer,
+      [memberOne, memberTwo],
+      [memberOne.id, organizer.id, memberTwo.id],
+      '2027-07-13',
+      'summer DST',
+    );
+    await enqueue('2027-07-11T09:00:00Z');
+    expect(
+      await notificationsFor(memberOne.client, memberOne.id, 'due_reminder', summerGamiyaId),
+    ).toHaveLength(1);
+
+    // DST transition case: due 2027-04-29 (before Egypt springs forward).
+    // At 06:00Z Cairo is 08:00 (UTC+2): no d0 yet. At 07:00Z it is 09:00.
+    const transitionGamiyaId = await createStartedGamiya(
+      organizer,
+      [memberOne, memberTwo],
+      [memberOne.id, organizer.id, memberTwo.id],
+      '2027-04-29',
+      'DST transition',
+    );
+    await enqueue('2027-04-29T06:00:00Z');
+    expect(
+      await notificationsFor(memberOne.client, memberOne.id, 'due_reminder', transitionGamiyaId),
+    ).toHaveLength(0);
+    await enqueue('2027-04-29T07:00:00Z');
+    expect(
+      await notificationsFor(organizer.client, organizer.id, 'due_reminder', transitionGamiyaId),
+    ).toHaveLength(1);
 
     // Unregister removes only the caller's token.
     expect(

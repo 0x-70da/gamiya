@@ -63,11 +63,13 @@ class _GamiyaAppState extends ConsumerState<GamiyaApp> {
   void initState() {
     super.initState();
     ref.read(messagingCoordinatorProvider).onNavigate = _navigate;
+    ref.read(messagingCoordinatorProvider).flushPendingIntent();
     ref.listenManual(authControllerProvider, (previous, next) {
       _routerRefresh.refresh();
       final coordinator = ref.read(messagingCoordinatorProvider);
       if (next.value != null) {
         unawaited(coordinator.ensureRegistered(locale: _currentLocale));
+        coordinator.flushPendingIntent();
       } else if (previous?.value != null) {
         unawaited(coordinator.handleSignOut());
       }

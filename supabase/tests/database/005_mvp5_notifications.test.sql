@@ -3,7 +3,7 @@
 
 begin;
 
-select plan(15);
+select plan(16);
 
 select has_table('public', 'device_tokens', 'device_tokens table exists');
 select has_table('public', 'notifications', 'notifications table exists');
@@ -116,6 +116,11 @@ select ok(
 select ok(
   exists (select 1 from pg_catalog.pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'notifications'),
   'notifications are published for Realtime'
+);
+
+select ok(
+  exists (select 1 from cron.job where jobname = 'gamiya-due-reminders' and schedule = '0 * * * *'),
+  'hourly pg_cron due-reminder job is scheduled'
 );
 
 select * from finish();

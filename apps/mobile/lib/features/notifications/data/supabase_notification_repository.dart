@@ -52,13 +52,14 @@ class SupabaseNotificationRepository implements NotificationRepository {
         names[gamiya['id'] as String] = gamiya['name'] as String;
       }
     }
-    return [
+    final items = [
       for (final row in rows)
         NotificationItem.fromJson({
           ...row,
           'gamiya_name': names[row['gamiya_id']],
         }),
-    ];
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return items;
   }
 
   @override
