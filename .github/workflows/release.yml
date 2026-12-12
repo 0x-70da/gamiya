@@ -137,6 +137,19 @@ jobs:
           EOF
           chmod 600 apps/mobile/android/key.properties
 
+      - name: Write Firebase config (when secret is set)
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${GOOGLE_SERVICES_JSON_BASE64:-}" ]]; then
+            echo "::warning::GOOGLE_SERVICES_JSON_BASE64 is not set; building without Firebase config (push disabled)."
+          else
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > apps/mobile/android/app/google-services.json
+            chmod 600 apps/mobile/android/app/google-services.json
+          fi
+
       - name: Get Flutter dependencies
         working-directory: apps/mobile
         run: flutter pub get

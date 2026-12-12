@@ -72,6 +72,19 @@ jobs:
       - name: Run mobile checks
         run: pnpm check:mobile
 
+      - name: Write Firebase config (when secret is set)
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${GOOGLE_SERVICES_JSON_BASE64:-}" ]]; then
+            echo "::warning::GOOGLE_SERVICES_JSON_BASE64 is not set; building without Firebase config (push disabled)."
+          else
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > apps/mobile/android/app/google-services.json
+            chmod 600 apps/mobile/android/app/google-services.json
+          fi
+
       - name: Build debug APK
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
