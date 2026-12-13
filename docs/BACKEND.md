@@ -412,11 +412,12 @@ as the database owner. Tests call it with an injected `p_now`.
 ### Delivery
 
 An `AFTER INSERT` trigger on `notifications` performs a `pg_net` `http_post`
-to the `send-push` Edge Function **only when** the database settings
-`app.supabase_url` and `app.service_role_key` are configured; otherwise it is
-a no-op and delivery waits for a dashboard Database Webhook on
-`notifications` INSERT (the supported alternative — configure exactly one of
-the two). The Edge Function (`supabase/functions/send-push`, Deno):
+to the `send-push` Edge Function **only when** the Vault secrets
+`supabase_url` and `service_role_key` are configured (both set on the dev
+project); otherwise it is a no-op and delivery waits for a dashboard
+Database Webhook on `notifications` INSERT (the supported alternative —
+configure exactly one of the two). The Edge Function
+(`supabase/functions/send-push`, Deno):
 
 - authenticates the caller: the service-role key, or a user JWT whose owner
   matches the notification recipient;
