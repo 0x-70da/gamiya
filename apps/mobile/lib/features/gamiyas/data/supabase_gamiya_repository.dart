@@ -1,21 +1,36 @@
+import 'package:gamiya/core/cache/last_known_cache.dart';
 import 'package:gamiya/core/errors/app_error_mapper.dart';
 import 'package:gamiya/features/gamiyas/data/supabase_gamiya_data_source.dart';
 import 'package:gamiya/features/gamiyas/domain/gamiya.dart';
 import 'package:gamiya/features/gamiyas/domain/gamiya_repository.dart';
 
 /// Maps Supabase records to the gamiya domain contract.
+///
+/// Read paths keep a last-known JSON snapshot: when a refresh fails (for
+/// example offline), the cached rows are returned instead of an error.
 class SupabaseGamiyaRepository implements GamiyaRepository {
-  const new(this._dataSource);
+  const new(this._dataSource, {this._cache = const LastKnownCache()});
 
   final SupabaseGamiyaDataSource _dataSource;
+  final LastKnownCache _cache;
+
+  static const _gamiyasCacheKey = 'gamiyas-list-v1';
 
   @override
   Future<List<Gamiya>> listMyGamiyas() async {
     try {
       final ids = await _dataSource.listMyGamiyaIds();
       final rows = await _dataSource.getGamiyas(ids);
+      await _cache.put(_gamiyasCacheKey, rows);
       return rows.map(Gamiya.fromJson).toList();
     } on Object catch (error) {
+      final cached = await _cache.get(_gamiyasCacheKey);
+      if (cached is List) {
+        return [
+          for (final row in cached)
+            Gamiya.fromJson(Map<String, dynamic>.from(row as Map)),
+        ];
+      }
       throw mapException(error);
     }
   }
@@ -51,10 +66,19 @@ class SupabaseGamiyaRepository implements GamiyaRepository {
 
   @override
   Future<List<GamiyaRound>> getSchedule(String gamiyaId) async {
+    final cacheKey = 'schedule-$gamiyaId-v1';
     try {
       final rows = await _dataSource.getSchedule(gamiyaId);
+      await _cache.put(cacheKey, rows);
       return [for (final row in rows) _roundFromRow(row)];
     } on Object catch (error) {
+      final cached = await _cache.get(cacheKey);
+      if (cached is List) {
+        return [
+          for (final row in cached)
+            _roundFromRow(Map<String, dynamic>.from(row as Map)),
+        ];
+      }
       throw mapException(error);
     }
   }

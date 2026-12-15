@@ -33,6 +33,19 @@ class SupabaseProfileDataSource {
         .single();
   }
 
+  /// Exports the signed-in user's personal data via `my_data_export()`.
+  Future<Map<String, dynamic>> exportMyData() async {
+    _requireUserId();
+    final result = await _client.rpc<Map<String, dynamic>>('my_data_export');
+    return result;
+  }
+
+  /// Deletes the account via the `delete-account` Edge Function.
+  Future<void> deleteAccount() async {
+    _requireUserId();
+    await _client.functions.invoke('delete-account');
+  }
+
   String _requireUserId() {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {

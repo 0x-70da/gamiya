@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gamiya/core/analytics/analytics_providers.dart';
 import 'package:gamiya/core/errors/app_error.dart';
 import 'package:gamiya/core/errors/app_error_localizer.dart';
 import 'package:gamiya/core/router/app_router.dart';
@@ -169,6 +170,13 @@ class _RoundDetailScreenState extends ConsumerState<RoundDetailScreen> {
       }
       succeeded = true;
       ref
+          .read(analyticsTrackerProvider)
+          .recordEvent(
+            nextStatus == 'claimed'
+                ? 'contribution_claimed'
+                : 'contribution_confirmed',
+          );
+      ref
         ..invalidate(roundContributionsProvider(widget.roundId))
         ..invalidate(gamiyaScheduleProvider(widget.gamiyaId))
         ..invalidate(gamiyaByIdProvider(widget.gamiyaId))
@@ -223,6 +231,13 @@ class _RoundDetailScreenState extends ConsumerState<RoundDetailScreen> {
           .read(contributionRepositoryProvider)
           .reject(contribution.id, reason);
       succeeded = true;
+      ref
+          .read(analyticsTrackerProvider)
+          .recordEvent(
+            nextStatus == 'claimed'
+                ? 'contribution_claimed'
+                : 'contribution_confirmed',
+          );
       ref
         ..invalidate(roundContributionsProvider(widget.roundId))
         ..invalidate(myDuesProvider);

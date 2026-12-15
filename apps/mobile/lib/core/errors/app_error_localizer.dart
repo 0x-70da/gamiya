@@ -33,6 +33,8 @@ extension AppErrorLocalization on AppError {
           'INVALID_CURSOR',
     ) =>
       l10n.contributionActionError,
+    ValidationError(code: 'ACCOUNT_HAS_ACTIVE_GAMIYA') =>
+      l10n.deleteAccountBlocked,
     ValidationError(code: 'GAMIYA_FULL') => l10n.gamiyaFullMessage,
     ValidationError(code: 'MINIMUM_MEMBERS_REQUIRED') =>
       l10n.minimumMembersRequiredError,

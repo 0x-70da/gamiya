@@ -5,7 +5,12 @@
 /// Only public Supabase values are allowed here; the secret/service-role key
 /// must never be passed to the mobile app.
 class AppConfig {
-  const new _({required this.supabaseUrl, required this.publishableKey});
+  const new _({
+    required this.supabaseUrl,
+    required this.publishableKey,
+    this.sentryDsn = '',
+    this.privacyPolicyUrl = '',
+  });
 
   /// Reads the configuration from the compile-time environment.
   ///
@@ -18,7 +23,12 @@ class AppConfig {
   /// Validates and normalizes explicit values.
   ///
   /// Throws [AppConfigException] when a required value is missing or invalid.
-  factory parse({required String supabaseUrl, required String publishableKey}) {
+  factory parse({
+    required String supabaseUrl,
+    required String publishableKey,
+    String? sentryDsn,
+    String? privacyPolicyUrl,
+  }) {
     final url = supabaseUrl.trim();
     if (url.isEmpty) {
       throw const AppConfigException(
@@ -51,7 +61,16 @@ class AppConfig {
       );
     }
 
-    return AppConfig._(supabaseUrl: url, publishableKey: key);
+    return AppConfig._(
+      supabaseUrl: url,
+      publishableKey: key,
+      sentryDsn: (sentryDsn ?? const String.fromEnvironment('SENTRY_DSN'))
+          .trim(),
+      privacyPolicyUrl:
+          (privacyPolicyUrl ??
+                  const String.fromEnvironment('PRIVACY_POLICY_URL'))
+              .trim(),
+    );
   }
 
   /// Base URL of the Supabase API.
@@ -59,6 +78,12 @@ class AppConfig {
 
   /// Public publishable (or anon) key used by the Supabase client.
   final String publishableKey;
+
+  /// Optional Sentry DSN. Empty disables crash reporting.
+  final String sentryDsn;
+
+  /// Optional public privacy-policy URL shown in Profile. Empty hides the link.
+  final String privacyPolicyUrl;
 
   @override
   String toString() =>

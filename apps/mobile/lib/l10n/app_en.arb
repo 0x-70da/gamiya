@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appName": "Gamiya",
+  "appName": "My Gamiya",
   "@appName": {
     "description": "The app name shown in the title bar and home screen."
   },
@@ -654,5 +654,29 @@
   "activityRoundActivated": "A new round started",
   "@activityRoundActivated": {"description": "Localized Gamiya app text: activityRoundActivated."},
   "activityGamiyaCompleted": "Gamiya completed",
-  "@activityGamiyaCompleted": {"description": "Localized Gamiya app text: activityGamiyaCompleted."}
+  "@activityGamiyaCompleted": {"description": "Localized Gamiya app text: activityGamiyaCompleted."},
+  "updateAvailableTitle": "Update available",
+  "@updateAvailableTitle": {"description": "Localized Gamiya app text: updateAvailableTitle."},
+  "updateAvailableBody": "Version {version} is ready to download.",
+  "@updateAvailableBody": {"description": "Localized Gamiya app text: updateAvailableBody.", "placeholders": {"version": {"type": "String"}}},
+  "updateNowAction": "Update now",
+  "@updateNowAction": {"description": "Localized Gamiya app text: updateNowAction."},
+  "updateLaterAction": "Later",
+  "@updateLaterAction": {"description": "Localized Gamiya app text: updateLaterAction."},
+  "deleteAccountTitle": "Delete account",
+  "@deleteAccountTitle": {"description": "Localized Gamiya app text: deleteAccountTitle."},
+  "deleteAccountBody": "Your personal data will be anonymized and sign-in disabled. This cannot be undone.",
+  "@deleteAccountBody": {"description": "Localized Gamiya app text: deleteAccountBody."},
+  "deleteAccountAction": "Delete my account",
+  "@deleteAccountAction": {"description": "Localized Gamiya app text: deleteAccountAction."},
+  "deleteAccountBlocked": "You cannot delete your account while organizing an active gamiya. Complete or cancel it first.",
+  "@deleteAccountBlocked": {"description": "Localized Gamiya app text: deleteAccountBlocked."},
+  "exportMyDataAction": "Export my data",
+  "@exportMyDataAction": {"description": "Localized Gamiya app text: exportMyDataAction."},
+  "privacyTitle": "Privacy",
+  "@privacyTitle": {"description": "Localized Gamiya app text: privacyTitle."},
+  "privacySummaryTitle": "How we use your data",
+  "@privacySummaryTitle": {"description": "Localized Gamiya app text: privacySummaryTitle."},
+  "privacySummaryBody": "We store your name, email, optional phone number, and contribution history to run your gamiyas and show statements to members. We never sell your data or use it for advertising. You can export or delete your data from your profile at any time.",
+  "@privacySummaryBody": {"description": "Localized Gamiya app text: privacySummaryBody."}
 }

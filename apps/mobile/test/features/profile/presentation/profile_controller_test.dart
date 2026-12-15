@@ -67,6 +67,12 @@ final class _FakeProfileRepository({final Exception? failure})
       locale: locale,
     );
   }
+
+  @override
+  Future<Map<String, dynamic>> exportMyData() async => const {};
+
+  @override
+  Future<void> deleteAccount() async {}
 }
 
 void main() {

@@ -1,6 +1,6 @@
 {
   "@@locale": "ar",
-  "appName": "جمعية",
+  "appName": "جمعيتي",
   "@appName": {
     "description": "The app name shown in the title bar and home screen."
   },
@@ -8,7 +8,7 @@
   "@appTagline": {
     "description": "Short product description shown on the home screen."
   },
-  "homeWelcomeTitle": "أهلاً بك في جمعية",
+  "homeWelcomeTitle": "أهلاً بك في جمعيتي",
   "@homeWelcomeTitle": {
     "description": "Heading of the placeholder home screen."
   },
@@ -204,7 +204,7 @@
       }
     }
   },
-  "inviteShareMessage": "أهلاً! انضم إلى جمعية «{name}» في تطبيق جمعية. استخدم رمز الدعوة: {code}",
+  "inviteShareMessage": "أهلاً! انضم إلى جمعية «{name}» في تطبيق جمعيتي. استخدم رمز الدعوة: {code}",
   "@inviteShareMessage": {
     "placeholders": {
       "name": {
@@ -654,5 +654,29 @@
   "activityRoundActivated": "بدأت جولة جديدة",
   "@activityRoundActivated": {"description": "Localized Gamiya app text: activityRoundActivated."},
   "activityGamiyaCompleted": "اكتملت الجمعية",
-  "@activityGamiyaCompleted": {"description": "Localized Gamiya app text: activityGamiyaCompleted."}
+  "@activityGamiyaCompleted": {"description": "Localized Gamiya app text: activityGamiyaCompleted."},
+  "updateAvailableTitle": "يتوفر تحديث جديد",
+  "@updateAvailableTitle": {"description": "Localized Gamiya app text: updateAvailableTitle."},
+  "updateAvailableBody": "الإصدار {version} جاهز للتنزيل.",
+  "@updateAvailableBody": {"description": "Localized Gamiya app text: updateAvailableBody.", "placeholders": {"version": {"type": "String"}}},
+  "updateNowAction": "حدّث الآن",
+  "@updateNowAction": {"description": "Localized Gamiya app text: updateNowAction."},
+  "updateLaterAction": "لاحقاً",
+  "@updateLaterAction": {"description": "Localized Gamiya app text: updateLaterAction."},
+  "deleteAccountTitle": "حذف الحساب",
+  "@deleteAccountTitle": {"description": "Localized Gamiya app text: deleteAccountTitle."},
+  "deleteAccountBody": "سيتم إخفاء بياناتك الشخصية وتعطيل تسجيل الدخول. لا يمكن التراجع عن هذا الإجراء.",
+  "@deleteAccountBody": {"description": "Localized Gamiya app text: deleteAccountBody."},
+  "deleteAccountAction": "حذف حسابي",
+  "@deleteAccountAction": {"description": "Localized Gamiya app text: deleteAccountAction."},
+  "deleteAccountBlocked": "لا يمكنك حذف الحساب أثناء تنظيم جمعية نشطة. أكمل الجمعية أو ألغها أولاً.",
+  "@deleteAccountBlocked": {"description": "Localized Gamiya app text: deleteAccountBlocked."},
+  "exportMyDataAction": "تصدير بياناتي",
+  "@exportMyDataAction": {"description": "Localized Gamiya app text: exportMyDataAction."},
+  "privacyTitle": "الخصوصية",
+  "@privacyTitle": {"description": "Localized Gamiya app text: privacyTitle."},
+  "privacySummaryTitle": "كيف نستخدم بياناتك",
+  "@privacySummaryTitle": {"description": "Localized Gamiya app text: privacySummaryTitle."},
+  "privacySummaryBody": "نخزّن اسمك وبريدك ورقم هاتفك الاختياري وتاريخ مساهماتك لتشغيل الجمعيات وعرض كشف الحساب لأعضائها. لا نبيع بياناتك ولا نستخدمها في الإعلانات. يمكنك تصدير بياناتك أو طلب حذفها من ملفك الشخصي في أي وقت.",
+  "@privacySummaryBody": {"description": "Localized Gamiya app text: privacySummaryBody."}
 }

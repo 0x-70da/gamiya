@@ -10,14 +10,19 @@ import 'package:material_ui/material_ui.dart';
 
 /// Lets a signed-in user join with a manually entered invite code.
 class JoinGamiyaScreen extends ConsumerStatefulWidget {
-  const new({super.key});
+  const new({super.key, this.initialCode});
+
+  /// Prefilled invite code (from an invite deep link), if any.
+  final String? initialCode;
 
   @override
   ConsumerState<JoinGamiyaScreen> createState() => _JoinGamiyaScreenState();
 }
 
 class _JoinGamiyaScreenState extends ConsumerState<JoinGamiyaScreen> {
-  final _codeController = TextEditingController();
+  late final _codeController = TextEditingController(
+    text: widget.initialCode ?? '',
+  );
   String? _errorMessage;
 
   @override

@@ -64,7 +64,10 @@ AppError _fromFunction(FunctionException error) {
     return NotFoundError(cause: error);
   }
   if (status == 400 || status == 409 || status == 422) {
-    return ValidationError(cause: error);
+    // Edge Functions return {error: 'SNAKE_CASE'}; preserve it as the code.
+    final details = error.details;
+    final code = details is Map ? details['error'] as String? : null;
+    return ValidationError(code: code, cause: error);
   }
   return ServerError(cause: error);
 }

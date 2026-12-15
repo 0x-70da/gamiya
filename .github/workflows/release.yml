@@ -158,15 +158,24 @@ jobs:
         working-directory: apps/mobile
         run: flutter pub get
 
-      - name: Build signed arm64 release APK
+      - name: Build signed arm64 release APK and appbundle
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+          PRIVACY_POLICY_URL: ${{ vars.PRIVACY_POLICY_URL }}
         working-directory: apps/mobile
-        run: >-
-          flutter build apk --release --target-platform android-arm64
-          --dart-define=SUPABASE_URL="$SUPABASE_URL"
-          --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
+        run: |
+          flutter build apk --release --target-platform android-arm64 \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            --dart-define=SENTRY_DSN="$SENTRY_DSN" \
+            --dart-define=PRIVACY_POLICY_URL="$PRIVACY_POLICY_URL"
+          flutter build appbundle --release --target-platform android-arm64 \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            --dart-define=SENTRY_DSN="$SENTRY_DSN" \
+            --dart-define=PRIVACY_POLICY_URL="$PRIVACY_POLICY_URL"
 
       - name: Prepare release APK, checksum, and notes
         id: package
@@ -178,11 +187,51 @@ jobs:
           cp "$source_apk" "$apk"
           checksum="$(sha256sum "$apk" | awk '{print $1}')"
           printf '%s  %s\n' "$checksum" "${{ steps.release.outputs.apk_name }}" > "${apk}.sha256"
+          source_aab=apps/mobile/build/app/outputs/bundle/release/app-release.aab
+          aab_name="gamiya-${RELEASE_TAG}-arm64.aab"
+          aab="${RUNNER_TEMP}/${aab_name}"
+          cp "$source_aab" "$aab"
           {
             cat "${{ steps.release.outputs.notes }}"
             printf '\n\n---\n\n**APK SHA-256:** `%s`\n' "$checksum"
           } > "$RUNNER_TEMP/release-body.md"
           echo "apk=$apk" >> "$GITHUB_OUTPUT"
+          echo "aab=$aab" >> "$GITHUB_OUTPUT"
+          echo "aab_name=$aab_name" >> "$GITHUB_OUTPUT"
+
+      - name: Publish update manifest to Storage
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${SUPABASE_SERVICE_ROLE_KEY:-}" ]]; then
+            echo "::warning::SUPABASE_SERVICE_ROLE_KEY secret not set; skipping update-manifest upload (in-app update checks will find nothing)."
+            exit 0
+          fi
+          apk_name="${{ steps.release.outputs.apk_name }}"
+          version="$(sed -n 's/^version:[[:space:]]*//p' apps/mobile/pubspec.yaml | head -n 1)"
+          version_name="${version%%+*}"
+          build_number="${version##*+}"
+          apk_url="${SUPABASE_URL}/storage/v1/object/public/app-releases/${apk_name}"
+          printf '{"version_name":"%s","latest_build":%s,"apk_url":"%s"}\n' \
+            "$version_name" "$build_number" "$apk_url" > "$RUNNER_TEMP/version.json"
+          curl -fsSL -X PUT \
+            "${SUPABASE_URL}/storage/v1/object/app-releases/${apk_name}" \
+            -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            -H "x-upsert: true" \
+            --data-binary @"${{ steps.package.outputs.apk }}"
+          curl -fsSL -X PUT \
+            "${SUPABASE_URL}/storage/v1/object/app-releases/version.json" \
+            -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Content-Type: application/json" \
+            -H "x-upsert: true" \
+            --data-binary @"$RUNNER_TEMP/version.json"
+          echo "Update manifest published: ${apk_url}"
 
       - name: Publish GitHub pre-release
         uses: softprops/action-gh-release@v2
@@ -196,3 +245,4 @@ jobs:
           files: |
             ${{ steps.package.outputs.apk }}
             ${{ steps.package.outputs.apk }}.sha256
+            ${{ steps.package.outputs.aab }}

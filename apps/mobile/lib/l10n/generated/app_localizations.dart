@@ -98,7 +98,7 @@ abstract class AppLocalizations {
   /// The app name shown in the title bar and home screen.
   ///
   /// In en, this message translates to:
-  /// **'Gamiya'**
+  /// **'My Gamiya'**
   String get appName;
 
   /// Short product description shown on the home screen.
@@ -1354,6 +1354,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gamiya completed'**
   String get activityGamiyaCompleted;
+
+  /// Localized Gamiya app text: updateAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get updateAvailableTitle;
+
+  /// Localized Gamiya app text: updateAvailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is ready to download.'**
+  String updateAvailableBody(String version);
+
+  /// Localized Gamiya app text: updateNowAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get updateNowAction;
+
+  /// Localized Gamiya app text: updateLaterAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLaterAction;
+
+  /// Localized Gamiya app text: deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountTitle;
+
+  /// Localized Gamiya app text: deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal data will be anonymized and sign-in disabled. This cannot be undone.'**
+  String get deleteAccountBody;
+
+  /// Localized Gamiya app text: deleteAccountAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get deleteAccountAction;
+
+  /// Localized Gamiya app text: deleteAccountBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot delete your account while organizing an active gamiya. Complete or cancel it first.'**
+  String get deleteAccountBlocked;
+
+  /// Localized Gamiya app text: exportMyDataAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Export my data'**
+  String get exportMyDataAction;
+
+  /// Localized Gamiya app text: privacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacyTitle;
+
+  /// Localized Gamiya app text: privacySummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How we use your data'**
+  String get privacySummaryTitle;
+
+  /// Localized Gamiya app text: privacySummaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We store your name, email, optional phone number, and contribution history to run your gamiyas and show statements to members. We never sell your data or use it for advertising. You can export or delete your data from your profile at any time.'**
+  String get privacySummaryBody;
 }
 
 class _AppLocalizationsDelegate

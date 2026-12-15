@@ -1,0 +1,54 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gamiya/features/updates/domain/app_update_info.dart';
+import 'package:gamiya/features/updates/presentation/app_update_dialog.dart';
+import 'package:gamiya/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  testWidgets('shows the update dialog and dismisses on Later', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => Center(
+            child: ElevatedButton(
+              onPressed: () => showAppUpdateDialog(
+                context,
+                const AppUpdateInfo(
+                  latestBuild: 99,
+                  apkUrl: 'https://example.com/app.apk',
+                  versionName: '0.7.0',
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('update-now')), findsOneWidget);
+    expect(find.textContaining('0.7.0'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('update-later')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('update-now')), findsNothing);
+  });
+
+  test('isNewer compares build numbers', () {
+    const info = AppUpdateInfo(latestBuild: 10, apkUrl: 'https://x/y.apk');
+    expect(AppUpdateInfo.isNewer(info, 9), isTrue);
+    expect(AppUpdateInfo.isNewer(info, 10), isFalse);
+    expect(AppUpdateInfo.isNewer(info, 11), isFalse);
+  });
+}

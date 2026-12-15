@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gamiya/core/analytics/analytics_providers.dart';
 import 'package:gamiya/core/errors/app_error_mapper.dart';
 import 'package:gamiya/core/supabase/supabase_client_provider.dart';
 import 'package:gamiya/features/auth/data/supabase_auth_data_source.dart';
@@ -39,6 +40,8 @@ class AuthController extends Notifier<AsyncValue<AuthUser?>> {
         () => ref
             .read(authRepositoryProvider)
             .signIn(email: email, password: password),
+        onSuccess: () =>
+            ref.read(analyticsTrackerProvider).recordEvent('sign_in'),
       );
 
   Future<void> signUp({
@@ -49,6 +52,7 @@ class AuthController extends Notifier<AsyncValue<AuthUser?>> {
     () => ref
         .read(authRepositoryProvider)
         .signUp(email: email, password: password, displayName: displayName),
+    onSuccess: () => ref.read(analyticsTrackerProvider).recordEvent('sign_up'),
   );
 
   /// Handles an email-confirmation deep link. Returns true when a session
@@ -70,10 +74,12 @@ class AuthController extends Notifier<AsyncValue<AuthUser?>> {
   Future<void> _run(
     Future<void> Function() action, {
     bool signedOutOnSuccess = false,
+    void Function()? onSuccess,
   }) async {
     state = const AsyncLoading();
     try {
       await action();
+      onSuccess?.call();
       if (signedOutOnSuccess) {
         state = const AsyncData(null);
       } else {

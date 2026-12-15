@@ -1,0 +1,48 @@
+name: Backup production database
+
+# Weekly logical backup (pg_dump) of the production Supabase database.
+# Requires the PRODUCTION_SUPABASE_DB_URL repo secret (direct connection
+# string from Dashboard -> Project Settings -> Database, port 5432).
+# Restore: download the artifact, then
+#   gunzip -c backup.sql.gz | psql "$PRODUCTION_SUPABASE_DB_URL"
+# (create a fresh project first; never overwrite a live project blindly).
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    name: Dump and upload database backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PRODUCTION_SUPABASE_DB_URL: ${{ secrets.PRODUCTION_SUPABASE_DB_URL }}
+    steps:
+      - name: Fail fast without the database URL secret
+        run: |
+          if [[ -z "${PRODUCTION_SUPABASE_DB_URL:-}" ]]; then
+            echo "::error::PRODUCTION_SUPABASE_DB_URL secret is not set. Add the production direct connection string (Dashboard -> Project Settings -> Database)."
+            exit 1
+          fi
+
+      - name: Dump database
+        shell: bash
+        run: |
+          set -euo pipefail
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          pg_dump "$PRODUCTION_SUPABASE_DB_URL" --no-owner --no-privileges \
+            | gzip > "gamiya-backup-${stamp}.sql.gz"
+          ls -lh gamiya-backup-*.sql.gz
+
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gamiya-db-backup
+          path: gamiya-backup-*.sql.gz
+          if-no-files-found: error
+          retention-days: 35

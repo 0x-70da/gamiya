@@ -57,6 +57,12 @@ class _PendingProfileRepository implements ProfileRepository {
     phone: phone,
     locale: locale,
   );
+
+  @override
+  Future<Map<String, dynamic>> exportMyData() async => const {};
+
+  @override
+  Future<void> deleteAccount() async {}
 }
 
 final class _FakeThemeRepository implements ThemePreferenceRepository {

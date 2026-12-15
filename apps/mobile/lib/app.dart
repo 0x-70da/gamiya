@@ -10,6 +10,8 @@ import 'package:gamiya/features/auth/presentation/auth_controller.dart';
 import 'package:gamiya/features/notifications/domain/notification_intent.dart';
 import 'package:gamiya/features/notifications/presentation/notification_providers.dart';
 import 'package:gamiya/features/profile/presentation/profile_controller.dart';
+import 'package:gamiya/features/updates/presentation/app_update_dialog.dart';
+import 'package:gamiya/features/updates/presentation/update_providers.dart';
 import 'package:gamiya/l10n/generated/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -67,6 +69,11 @@ class _GamiyaAppState extends ConsumerState<GamiyaApp> {
   final _handledLinks = <String>{};
 
   Future<void> _handleAuthLink(Uri uri) async {
+    final inviteCode = parseInviteCode(uri);
+    if (inviteCode != null) {
+      unawaited(_router.push('${AppRoutes.joinGamiya}?code=$inviteCode'));
+      return;
+    }
     if (!isAuthRedirectUri(uri)) return;
     // Initial-link and stream can both deliver the same URI: exchange once.
     if (!_handledLinks.add(uri.toString())) return;
@@ -131,6 +138,12 @@ class _GamiyaAppState extends ConsumerState<GamiyaApp> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(appUpdateProvider, (_, next) {
+      final info = next.asData?.value;
+      if (info != null && mounted) {
+        unawaited(showAppUpdateDialog(context, info));
+      }
+    });
     final themeMode = ref.watch(themePreferenceProvider).value;
     final profileLocale = ref.watch(
       profileControllerProvider.select((profile) => profile.value?.locale),

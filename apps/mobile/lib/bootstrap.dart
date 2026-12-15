@@ -1,9 +1,12 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show Widget, runApp;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:gamiya/app.dart';
 import 'package:gamiya/core/config/app_config.dart';
 import 'package:gamiya/core/supabase/supabase_bootstrap.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 /// Background FCM handler. Must be a top-level function; the OS already
 /// displays notification payloads, so there is no UI work to do here.
@@ -29,4 +32,21 @@ Future<GamiyaApp> createGamiyaApp({AppConfig? config}) async {
     debugPrint('Firebase init skipped: $error');
   }
   return const GamiyaApp();
+}
+
+/// Runs [app], enabling Sentry crash reporting when a DSN is configured
+/// (empty DSN = disabled, the default for dev/local builds).
+Future<void> runGamiyaApp(Widget app, AppConfig config) async {
+  final scoped = ProviderScope(child: app);
+  void runner() => runApp(scoped);
+  if (config.sentryDsn.isEmpty) {
+    runner();
+    return;
+  }
+  await SentryFlutter.init(
+    (options) => options
+      ..dsn = config.sentryDsn
+      ..sendDefaultPii = false,
+    appRunner: runner,
+  );
 }

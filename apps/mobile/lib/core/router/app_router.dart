@@ -7,6 +7,7 @@ import 'package:gamiya/features/gamiyas/presentation/gamiya_schedule_screen.dart
 import 'package:gamiya/features/gamiyas/presentation/join_gamiya_screen.dart';
 import 'package:gamiya/features/home/presentation/home_screen.dart';
 import 'package:gamiya/features/notifications/presentation/notification_center_screen.dart';
+import 'package:gamiya/features/profile/presentation/privacy_screen.dart';
 import 'package:gamiya/features/profile/presentation/profile_screen.dart';
 import 'package:gamiya/features/transparency/presentation/activity_feed_screen.dart';
 import 'package:gamiya/features/transparency/presentation/statement_screen.dart';
@@ -25,6 +26,8 @@ abstract final class AppRoutes {
   static const registerName = 'register';
   static const profile = '/profile';
   static const profileName = 'profile';
+  static const privacy = '/privacy';
+  static const privacyName = 'privacy';
   static const createGamiya = '/gamiyas/new';
   static const createGamiyaName = 'create-gamiya';
   static const joinGamiya = '/join';
@@ -111,6 +114,11 @@ GoRouter createAppRouter({
       builder: (context, state) => const ProfileScreen(),
     ),
     GoRoute(
+      path: AppRoutes.privacy,
+      name: AppRoutes.privacyName,
+      builder: (context, state) => const PrivacyScreen(),
+    ),
+    GoRoute(
       path: AppRoutes.createGamiya,
       name: AppRoutes.createGamiyaName,
       builder: (context, state) => const CreateGamiyaScreen(),
@@ -118,7 +126,9 @@ GoRouter createAppRouter({
     GoRoute(
       path: AppRoutes.joinGamiya,
       name: AppRoutes.joinGamiyaName,
-      builder: (context, state) => const JoinGamiyaScreen(),
+      builder: (context, state) => JoinGamiyaScreen(
+        initialCode: state.uri.queryParameters['code'],
+      ),
     ),
     GoRoute(
       path: AppRoutes.gamiyaSchedule,

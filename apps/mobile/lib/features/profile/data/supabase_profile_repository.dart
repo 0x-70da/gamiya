@@ -36,4 +36,22 @@ class SupabaseProfileRepository implements ProfileRepository {
       throw mapException(error);
     }
   }
+
+  @override
+  Future<Map<String, dynamic>> exportMyData() async {
+    try {
+      return await _dataSource.exportMyData();
+    } on Object catch (error) {
+      throw mapException(error);
+    }
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    try {
+      await _dataSource.deleteAccount();
+    } on Object catch (error) {
+      throw mapException(error);
+    }
+  }
 }
