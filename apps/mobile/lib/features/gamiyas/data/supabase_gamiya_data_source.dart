@@ -1,4 +1,20 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Retries a read up to three times with short backoff (network blips).
+Future<T> _readWithRetry<T>(Future<T> Function() operation) async {
+  const delays = [Duration(milliseconds: 200), Duration(milliseconds: 600)];
+  for (var attempt = 0; attempt < 3; attempt++) {
+    try {
+      return await operation();
+    } on Exception {
+      if (attempt == 2) rethrow;
+      await Future<void>.delayed(delays[attempt]);
+    }
+  }
+  throw StateError('read failed');
+}
 
 /// Supabase table, RPC, and Realtime operations for gamiyas.
 class SupabaseGamiyaDataSource {
@@ -9,24 +25,27 @@ class SupabaseGamiyaDataSource {
   /// Selects gamiya IDs from the current user's memberships.
   Future<List<String>> listMyGamiyaIds() async {
     final userId = _requireUserId();
-    final rows = await _client
-        .from('memberships')
-        .select('gamiya_id')
-        .eq('user_id', userId);
+    final rows = await _readWithRetry(
+      () =>
+          _client.from('memberships').select('gamiya_id').eq('user_id', userId),
+    );
     return rows.map((row) => row['gamiya_id'] as String).toSet().toList();
   }
 
   /// Loads group rows by ID.
   Future<List<Map<String, dynamic>>> getGamiyas(List<String> ids) async {
     if (ids.isEmpty) return [];
-    final rows = await _client
-        .from('gamiyas')
-        .select(
-          'id, name, organizer_id, contribution_amount, frequency, start_date, '
-          'payout_order_mode, max_members, status, created_at',
-        )
-        .inFilter('id', ids)
-        .order('created_at', ascending: false);
+    final rows = await _readWithRetry(
+      () => _client
+          .from('gamiyas')
+          .select(
+            'id, name, organizer_id, contribution_amount, '
+            'frequency, start_date, payout_order_mode, '
+            'max_members, status, created_at',
+          )
+          .inFilter('id', ids)
+          .order('created_at', ascending: false),
+    );
     return rows;
   }
 
@@ -172,6 +191,8 @@ class SupabaseGamiyaDataSource {
   Future<void> startGamiya(String gamiyaId) async {
     await _client.rpc<void>('start_gamiya', params: {'p_gamiya_id': gamiyaId});
   }
+
+  String? get currentUserId => _client.auth.currentUser?.id;
 
   String _requireUserId() {
     final userId = _client.auth.currentUser?.id;

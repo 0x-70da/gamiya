@@ -42,4 +42,40 @@ void main() {
       );
     });
   });
+
+  group('parseInviteCode', () {
+    test('extracts and normalizes a valid invite code', () {
+      expect(
+        parseInviteCode(
+          Uri.parse('com.gamiya.app://auth/invite?code=abcd1234'),
+        ),
+        'ABCD1234',
+      );
+    });
+
+    test('rejects wrong scheme, host, path, and malformed codes', () {
+      expect(
+        parseInviteCode(Uri.parse('https://auth/invite?code=ABCD1234')),
+        isNull,
+      );
+      expect(
+        parseInviteCode(
+          Uri.parse('com.gamiya.app://evil/invite?code=ABCD1234'),
+        ),
+        isNull,
+      );
+      expect(
+        parseInviteCode(Uri.parse('com.gamiya.app://auth/other?code=ABCD1234')),
+        isNull,
+      );
+      expect(
+        parseInviteCode(Uri.parse('com.gamiya.app://auth/invite?code=SHORT')),
+        isNull,
+      );
+      expect(
+        parseInviteCode(Uri.parse('com.gamiya.app://auth/invite')),
+        isNull,
+      );
+    });
+  });
 }

@@ -105,6 +105,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         onPressed: () => context.go(AppRoutes.register),
                         child: Text(l10n.createAccountAction),
                       ),
+                      TextButton(
+                        key: const Key('login-forgot-password'),
+                        onPressed: authState.isLoading ? null : _resetPassword,
+                        child: Text(l10n.resetPasswordAction),
+                      ),
                     ],
                   ),
                 ),
@@ -126,6 +131,80 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
+  }
+
+  Future<void> _resetPassword() async {
+    final l10n = AppLocalizations.of(context);
+    final email = await showDialog<String>(
+      context: context,
+      builder: (_) =>
+          _ResetEmailDialog(initialEmail: _emailController.text.trim()),
+    );
+    if (email == null || email.isEmpty || !mounted) return;
+    try {
+      await ref.read(authRepositoryProvider).resetPassword(email);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.resetPasswordSentBody)));
+    } on Object catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error is AppError
+                ? error.localizedMessage(l10n)
+                : l10n.errorUnknown,
+          ),
+        ),
+      );
+    }
+  }
+}
+
+/// Email prompt for password reset. Owns its controller so disposal waits
+/// until the dialog route (and its exit animation) is gone.
+class _ResetEmailDialog extends StatefulWidget {
+  const new({required this.initialEmail});
+
+  final String initialEmail;
+
+  @override
+  State<_ResetEmailDialog> createState() => _ResetEmailDialogState();
+}
+
+class _ResetEmailDialogState extends State<_ResetEmailDialog> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialEmail,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.resetPasswordAction),
+      content: TextField(
+        controller: _controller,
+        keyboardType: TextInputType.emailAddress,
+        decoration: InputDecoration(labelText: l10n.emailLabel),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancelAction),
+        ),
+        FilledButton(
+          key: const Key('reset-password-confirm'),
+          onPressed: () => Navigator.pop(context, _controller.text.trim()),
+          child: Text(l10n.resetPasswordAction),
+        ),
+      ],
+    );
   }
 }
 

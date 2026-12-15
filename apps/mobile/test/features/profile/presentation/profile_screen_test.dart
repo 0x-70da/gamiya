@@ -10,6 +10,7 @@ import 'package:gamiya/features/notifications/domain/notification_repository.dar
 import 'package:gamiya/features/notifications/presentation/notification_providers.dart';
 import 'package:gamiya/features/profile/domain/profile_repository.dart';
 import 'package:gamiya/features/profile/domain/user_profile.dart';
+import 'package:gamiya/features/profile/presentation/privacy_screen.dart';
 import 'package:gamiya/features/profile/presentation/profile_controller.dart';
 import 'package:gamiya/features/profile/presentation/profile_screen.dart';
 import 'package:gamiya/l10n/generated/app_localizations.dart';
@@ -40,12 +41,25 @@ final class _FakeAuthRepository implements AuthRepository {
     required String password,
     required String displayName,
   }) async {}
+
+  @override
+  Future<void> resetPassword(String email) async {}
+
+  @override
+  Stream<bool> get passwordRecoveryChanges async* {
+    yield false;
+  }
+
+  @override
+  Future<void> updatePassword(String password) async {}
 }
 
 final class _FakeProfileRepository implements ProfileRepository {
   String? savedName;
   String? savedPhone;
   String? savedLocale;
+  bool exported = false;
+  bool deleted = false;
 
   @override
   Future<UserProfile> getCurrentProfile() async => const UserProfile(
@@ -69,6 +83,17 @@ final class _FakeProfileRepository implements ProfileRepository {
       phone: phone,
       locale: locale,
     );
+  }
+
+  @override
+  Future<Map<String, dynamic>> exportMyData() async {
+    exported = true;
+    return const {};
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    deleted = true;
   }
 }
 
@@ -196,12 +221,13 @@ void main() {
     tester,
   ) async {
     final notifications = _FakeNotificationRepository();
+    final profileRepository = _FakeProfileRepository();
     await tester.pumpWidget(
       ProviderScope(
         retry: (_, _) => null,
         overrides: [
           authRepositoryProvider.overrideWithValue(_FakeAuthRepository()),
-          profileRepositoryProvider.overrideWithValue(_FakeProfileRepository()),
+          profileRepositoryProvider.overrideWithValue(profileRepository),
           themePreferenceRepositoryProvider.overrideWithValue(
             _FakeThemeRepository(),
           ),
@@ -233,6 +259,34 @@ void main() {
 
     expect(notifications.savedMutedUntil, isNotNull);
     expect(notifications.savedMutedUntil!.isAfter(DateTime.now()), isTrue);
+
+    await tester.ensureVisible(find.byKey(const Key('profile-export-data')));
+    await tester.tap(find.byKey(const Key('profile-export-data')));
+    await tester.pumpAndSettle();
+    expect(profileRepository.exported, isTrue);
+
+    await tester.ensureVisible(find.byKey(const Key('profile-delete-account')));
+    await tester.tap(find.byKey(const Key('profile-delete-account')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('delete-account-confirm')));
+    await tester.pumpAndSettle();
+    expect(profileRepository.deleted, isTrue);
+  });
+
+  testWidgets('privacy screen links to the hosted policy when configured', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: PrivacyScreen(policyUrl: 'https://example.com/privacy'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('privacy-open-url')), findsOneWidget);
   });
 }
 

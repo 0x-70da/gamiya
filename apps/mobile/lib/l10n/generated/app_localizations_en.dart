@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Gamiya';
+  String get appName => 'My Gamiya';
 
   @override
   String get appTagline => 'Transparent rotating savings groups';
@@ -686,4 +686,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activityGamiyaCompleted => 'Gamiya completed';
+
+  @override
+  String get updateAvailableTitle => 'Update available';
+
+  @override
+  String updateAvailableBody(String version) {
+    return 'Version $version is ready to download.';
+  }
+
+  @override
+  String get updateNowAction => 'Update now';
+
+  @override
+  String get updateLaterAction => 'Later';
+
+  @override
+  String get deleteAccountTitle => 'Delete account';
+
+  @override
+  String get deleteAccountBody =>
+      'Your personal data will be anonymized and sign-in disabled. This cannot be undone.';
+
+  @override
+  String get deleteAccountAction => 'Delete my account';
+
+  @override
+  String get deleteAccountBlocked =>
+      'You cannot delete your account while you still organize an unfinished gamiya. Complete or cancel it first.';
+
+  @override
+  String get exportMyDataAction => 'Export my data';
+
+  @override
+  String get privacyTitle => 'Privacy';
+
+  @override
+  String get privacySummaryTitle => 'How we use your data';
+
+  @override
+  String get privacySummaryBody =>
+      'We store your name, email, optional phone number, and contribution history to run your gamiyas and show statements to members. We never sell your data or use it for advertising. You can export or delete your data from your profile at any time.';
+
+  @override
+  String get resetPasswordAction => 'Forgot password?';
+
+  @override
+  String get resetPasswordSentBody =>
+      'If the account exists, we sent a password reset link to your email.';
+
+  @override
+  String get setPasswordTitle => 'Set a new password';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get setPasswordAction => 'Update password';
+
+  @override
+  String get resetPasswordExpiredBody =>
+      'This reset link is invalid or expired. Request a new one from the sign-in screen.';
 }

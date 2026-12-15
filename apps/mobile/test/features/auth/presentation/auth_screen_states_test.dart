@@ -8,13 +8,18 @@ import 'package:gamiya/features/auth/domain/auth_user.dart';
 import 'package:gamiya/features/auth/presentation/auth_controller.dart';
 import 'package:gamiya/features/auth/presentation/login_screen.dart';
 import 'package:gamiya/features/auth/presentation/register_screen.dart';
+import 'package:gamiya/features/auth/presentation/reset_password_screen.dart';
 import 'package:gamiya/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _FakeAuthRepository implements AuthRepository {
   late Future<void> Function() action;
+  AuthUser? user;
+  String? resetEmail;
+  String? updatedPassword;
+
   @override
-  AuthUser? get currentUser => null;
+  AuthUser? get currentUser => user;
 
   @override
   Stream<AuthUser?> get authChanges => const Stream.empty();
@@ -35,20 +40,43 @@ class _FakeAuthRepository implements AuthRepository {
     required String password,
     required String displayName,
   }) => action();
+
+  @override
+  Future<void> resetPassword(String email) async {
+    resetEmail = email;
+  }
+
+  @override
+  Stream<bool> get passwordRecoveryChanges async* {
+    yield false;
+  }
+
+  @override
+  Future<void> updatePassword(String password) async {
+    updatedPassword = password;
+  }
 }
 
-const List<({Locale locale, String networkError})> _locales = [
-  (
-    locale: Locale('ar'),
-    networkError:
-        'لا يوجد اتصال بالإنترنت. تحقق من الشبكة ثم '
-        'أعد المحاولة.',
-  ),
-  (
-    locale: Locale('en'),
-    networkError: 'No internet connection. Check your network and try again.',
-  ),
-];
+const List<({Locale locale, String networkError, String resetSent})> _locales =
+    [
+      (
+        locale: Locale('ar'),
+        networkError:
+            'لا يوجد اتصال بالإنترنت. تحقق من الشبكة ثم '
+            'أعد المحاولة.',
+        resetSent:
+            'إذا كان الحساب موجوداً، أرسلنا رابط إعادة تعيين كلمة المرور '
+            'إلى بريدك.',
+      ),
+      (
+        locale: Locale('en'),
+        networkError:
+            'No internet connection. Check your network and try again.',
+        resetSent:
+            'If the account exists, we sent a password reset link to your '
+            'email.',
+      ),
+    ];
 
 void main() {
   for (final config in _locales) {
@@ -99,6 +127,64 @@ void main() {
         );
 
         expect(find.byKey(const Key('auth-link-expired')), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'forgot password sends a reset email (${config.locale.languageCode})',
+      (tester) async {
+        final repository = _FakeAuthRepository()..action = () async {};
+        await _pumpScreen(
+          tester,
+          locale: config.locale,
+          screen: const LoginScreen(),
+          repository: repository,
+        );
+
+        await tester.tap(find.byKey(const Key('login-forgot-password')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(TextField),
+          ),
+          'user@example.com',
+        );
+        await tester.tap(find.byKey(const Key('reset-password-confirm')));
+        await tester.pumpAndSettle();
+
+        expect(repository.resetEmail, 'user@example.com');
+        expect(find.text(config.resetSent), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'reset screen updates the password (${config.locale.languageCode})',
+      (tester) async {
+        final repository = _FakeAuthRepository()
+          ..action = () async {}
+          ..user = const AuthUser(id: 'user-1', email: 'user@example.com');
+        var updated = false;
+        await _pumpScreen(
+          tester,
+          locale: config.locale,
+          screen: ResetPasswordScreen(onPasswordUpdated: () => updated = true),
+          repository: repository,
+        );
+
+        await tester.enterText(
+          find.byKey(const Key('reset-new-password')),
+          'new-password-1',
+        );
+        await tester.enterText(
+          find.byKey(const Key('reset-confirm-password')),
+          'new-password-1',
+        );
+        await tester.tap(find.byKey(const Key('reset-password-submit')));
+        await tester.pumpAndSettle();
+
+        expect(updated, isTrue);
+        expect(repository.updatedPassword, 'new-password-1');
       },
     );
 

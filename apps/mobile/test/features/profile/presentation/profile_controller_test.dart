@@ -33,6 +33,17 @@ final class _FakeAuthRepository implements AuthRepository {
     required String password,
     required String displayName,
   }) async {}
+
+  @override
+  Future<void> resetPassword(String email) async {}
+
+  @override
+  Stream<bool> get passwordRecoveryChanges async* {
+    yield false;
+  }
+
+  @override
+  Future<void> updatePassword(String password) async {}
 }
 
 final class _FakeProfileRepository({final Exception? failure})
@@ -67,6 +78,12 @@ final class _FakeProfileRepository({final Exception? failure})
       locale: locale,
     );
   }
+
+  @override
+  Future<Map<String, dynamic>> exportMyData() async => const {};
+
+  @override
+  Future<void> deleteAccount() async {}
 }
 
 void main() {

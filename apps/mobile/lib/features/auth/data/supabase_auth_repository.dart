@@ -34,6 +34,28 @@ class SupabaseAuthRepository implements AuthRepository {
   Future<void> signOut() => _dataSource.signOut();
 
   @override
+  Future<void> resetPassword(String email) async {
+    try {
+      await _dataSource.resetPassword(email);
+    } on Object catch (error) {
+      throw mapException(error);
+    }
+  }
+
+  @override
+  Stream<bool> get passwordRecoveryChanges =>
+      _dataSource.passwordRecoveryChanges;
+
+  @override
+  Future<void> updatePassword(String password) async {
+    try {
+      await _dataSource.updatePassword(password);
+    } on Object catch (error) {
+      throw mapException(error);
+    }
+  }
+
+  @override
   Future<void> handleDeepLink(Uri uri) async {
     try {
       await _dataSource.handleDeepLink(uri);

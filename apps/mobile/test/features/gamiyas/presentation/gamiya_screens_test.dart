@@ -180,6 +180,17 @@ final class _FakeAuthRepository implements AuthRepository {
     required String password,
     required String displayName,
   }) async {}
+
+  @override
+  Future<void> resetPassword(String email) async {}
+
+  @override
+  Stream<bool> get passwordRecoveryChanges async* {
+    yield false;
+  }
+
+  @override
+  Future<void> updatePassword(String password) async {}
 }
 
 final class _FakeProfileRepository implements ProfileRepository {
@@ -203,6 +214,12 @@ final class _FakeProfileRepository implements ProfileRepository {
     phone: phone,
     locale: locale,
   );
+
+  @override
+  Future<Map<String, dynamic>> exportMyData() async => const {};
+
+  @override
+  Future<void> deleteAccount() async {}
 }
 
 final class _FakeThemeRepository implements ThemePreferenceRepository {

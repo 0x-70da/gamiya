@@ -15,6 +15,14 @@ final class _FailingProfileDataSource implements SupabaseProfileDataSource {
     required String? phone,
     required String locale,
   }) async => throw const AuthException('Not authenticated');
+
+  @override
+  Future<Map<String, dynamic>> exportMyData() async =>
+      throw const AuthException('Not authenticated');
+
+  @override
+  Future<void> deleteAccount() async =>
+      throw const AuthException('Not authenticated');
 }
 
 void main() {

@@ -358,7 +358,7 @@ export type Database = {
           {
             foreignKeyName: "notification_preferences_user_id_fkey"
             columns: ["user_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -368,11 +368,13 @@ export type Database = {
         Row: {
           attempts: number
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           dedupe_key: string
           gamiya_id: string | null
           id: string
+          last_attempt_at: string | null
           last_error: string | null
+          next_attempt_at: string | null
           read_at: string | null
           sent_at: string | null
           status: string
@@ -383,11 +385,13 @@ export type Database = {
         Insert: {
           attempts?: number
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           dedupe_key: string
           gamiya_id?: string | null
           id?: string
+          last_attempt_at?: string | null
           last_error?: string | null
+          next_attempt_at?: string | null
           read_at?: string | null
           sent_at?: string | null
           status?: string
@@ -397,11 +401,13 @@ export type Database = {
         Update: {
           attempts?: number
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           dedupe_key?: string
           gamiya_id?: string | null
           id?: string
+          last_attempt_at?: string | null
           last_error?: string | null
+          next_attempt_at?: string | null
           read_at?: string | null
           sent_at?: string | null
           status?: string
@@ -550,8 +556,8 @@ export type Database = {
           p_limit?: number
         }
         Returns: {
-          actor_id: string | null
-          actor_name: string | null
+          actor_id: string
+          actor_name: string
           created_at: string
           event_type: string
           gamiya_id: string
@@ -590,8 +596,8 @@ export type Database = {
         Args: { p_gamiya_id: string }
         Returns: {
           amount: number
-          claimed_at: string | null
-          confirmed_at: string | null
+          claimed_at: string
+          confirmed_at: string
           due_date: string
           payer_id: string
           payer_name: string
@@ -609,7 +615,7 @@ export type Database = {
         Args: { p_gamiya_id: string }
         Returns: {
           display_name: string
-          next_receive_due: string | null
+          next_receive_due: string
           paid_amount: number
           paid_count: number
           pending_amount: number
@@ -620,6 +626,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      my_data_export: { Args: Record<PropertyKey, never>; Returns: Json }
       my_dues: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -629,19 +636,20 @@ export type Database = {
           gamiya_id: string
           gamiya_name: string
           overdue: boolean
-          reject_reason: string | null
+          reject_reason: string
           round_id: string
           round_number: number
           status: string
         }[]
       }
       ping: { Args: Record<PropertyKey, never>; Returns: string }
-      reject_contribution: {
-        Args: { p_contribution_id: string; p_reason: string }
+      redispatch_notifications: { Args: { p_now?: string }; Returns: number }
+      register_device_token: {
+        Args: { p_locale: string; p_platform: string; p_token: string }
         Returns: undefined
       }
-      register_device_token: {
-        Args: { p_locale: string | null; p_platform: string; p_token: string }
+      reject_contribution: {
+        Args: { p_contribution_id: string; p_reason: string }
         Returns: undefined
       }
       remove_member: {
@@ -654,14 +662,11 @@ export type Database = {
       }
       revoke_invite: { Args: { p_invite_id: string }; Returns: undefined }
       set_notification_preferences: {
-        Args: { p_muted_until: string | null; p_reminders_enabled: boolean }
+        Args: { p_muted_until: string; p_reminders_enabled: boolean }
         Returns: undefined
       }
       start_gamiya: { Args: { p_gamiya_id: string }; Returns: undefined }
-      unregister_device_token: {
-        Args: { p_token: string }
-        Returns: undefined
-      }
+      unregister_device_token: { Args: { p_token: string }; Returns: undefined }
       update_gamiya_draft: {
         Args: {
           p_contribution_amount: number

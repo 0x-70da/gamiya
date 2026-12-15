@@ -16,6 +16,17 @@ abstract interface class AuthRepository {
 
   Future<void> signOut();
 
+  /// Sends a password-reset email that deep-links back into the app.
+  Future<void> resetPassword(String email);
+
+  /// Sets a new password for the signed-in (recovery) session.
+  Future<void> updatePassword(String password) async {}
+
+  /// Emits true when a password-recovery deep link established a session.
+  Stream<bool> get passwordRecoveryChanges async* {
+    yield false;
+  }
+
   /// Exchanges an email-confirmation deep link for a session.
   ///
   /// Default no-op for test fakes; the Supabase implementation overrides it.

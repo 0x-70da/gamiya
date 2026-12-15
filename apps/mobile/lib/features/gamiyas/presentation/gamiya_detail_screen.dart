@@ -214,7 +214,11 @@ class _GamiyaDetailContent extends ConsumerWidget {
               key: const Key('share-invite'),
               onPressed: () async {
                 await SharePlus.instance.share(
-                  ShareParams(text: l10n.inviteShareMessage(gamiya.name, code)),
+                  ShareParams(
+                    text:
+                        '${l10n.inviteShareMessage(gamiya.name, code)}\n'
+                        'com.gamiya.app://auth/invite?code=$code',
+                  ),
                 );
               },
               icon: const Icon(Icons.share_outlined),

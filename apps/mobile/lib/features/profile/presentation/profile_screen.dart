@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gamiya/core/errors/app_error.dart';
 import 'package:gamiya/core/errors/app_error_localizer.dart';
@@ -10,6 +12,7 @@ import 'package:gamiya/features/profile/presentation/profile_controller.dart';
 import 'package:gamiya/l10n/generated/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const new({super.key});
@@ -48,8 +51,9 @@ class _ProfileLoadError extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final message = error is AppError
-        ? (error as AppError).localizedMessage(l10n)
+    final errorValue = error;
+    final message = errorValue is AppError
+        ? errorValue.localizedMessage(l10n)
         : l10n.errorUnknown;
     return Center(
       child: Padding(
@@ -209,6 +213,8 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                   ),
                   const SizedBox(height: 24),
                   _NotificationSettings(locale: _locale),
+                  const SizedBox(height: 24),
+                  const _PrivacyAndDataSection(),
                   if (error != null) ...[
                     const SizedBox(height: 16),
                     Text(
@@ -347,6 +353,114 @@ class _NotificationSettings extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Privacy link, personal-data export, and account deletion controls.
+class _PrivacyAndDataSection extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.privacyTitle, style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          key: const Key('profile-privacy'),
+          onPressed: () => context.push(AppRoutes.privacy),
+          icon: const Icon(Icons.shield_outlined),
+          label: Text(l10n.privacySummaryTitle),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          key: const Key('profile-export-data'),
+          onPressed: () => _exportData(context, ref),
+          icon: const Icon(Icons.file_download_outlined),
+          label: Text(l10n.exportMyDataAction),
+        ),
+        const SizedBox(height: 16),
+        TextButton.icon(
+          key: const Key('profile-delete-account'),
+          style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
+          onPressed: () => _deleteAccount(context, ref),
+          icon: const Icon(Icons.delete_forever_outlined),
+          label: Text(l10n.deleteAccountTitle),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _exportData(BuildContext context, WidgetRef ref) async {
+    try {
+      final data = await ref.read(profileRepositoryProvider).exportMyData();
+      final bytes = utf8.encode(
+        const JsonEncoder.withIndent('  ').convert(data),
+      );
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile.fromData(
+              bytes,
+              name: 'gamiya-my-data.json',
+              mimeType: 'application/json',
+            ),
+          ],
+        ),
+      );
+    } on Object catch (error) {
+      if (context.mounted) {
+        _showError(context, error);
+      }
+    }
+  }
+
+  Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.deleteAccountTitle),
+        content: Text(l10n.deleteAccountBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancelAction),
+          ),
+          FilledButton(
+            key: const Key('delete-account-confirm'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.deleteAccountAction),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    try {
+      // Delete first: if the server blocks it (e.g. active gamiya), the
+      // account stays signed in with push still registered.
+      await ref.read(profileRepositoryProvider).deleteAccount();
+      await ref.read(messagingCoordinatorProvider).handleSignOut();
+      await ref.read(authControllerProvider.notifier).signOut();
+    } on Object catch (error) {
+      if (context.mounted) {
+        _showError(context, error);
+      }
+    }
+  }
+
+  void _showError(BuildContext context, Object error) {
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          error is AppError ? error.localizedMessage(l10n) : l10n.errorUnknown,
+        ),
+      ),
     );
   }
 }

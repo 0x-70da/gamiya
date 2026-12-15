@@ -69,7 +69,7 @@ class HomeScreen extends ConsumerWidget {
       ),
       body: SafeArea(
         child: gamiyas.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const _GamiyaSkeletonList(),
           error: (error, _) => _LoadError(
             message: error is AppError
                 ? error.localizedMessage(l10n)
@@ -338,6 +338,59 @@ class _DueTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Skeleton placeholders shown while the gamiya list loads.
+class _GamiyaSkeletonList extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final skeletonColor = theme.colorScheme.surfaceContainerHighest;
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        for (var i = 0; i < 3; i++)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    height: 20,
+                    width: 160,
+                    decoration: BoxDecoration(
+                      color: skeletonColor,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    height: 14,
+                    width: 220,
+                    decoration: BoxDecoration(
+                      color: skeletonColor,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    height: 14,
+                    width: 140,
+                    decoration: BoxDecoration(
+                      color: skeletonColor,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

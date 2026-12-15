@@ -10,13 +10,13 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appName => 'جمعية';
+  String get appName => 'جمعيتي';
 
   @override
   String get appTagline => 'جمعيات ادخار دورية بشفافية';
 
   @override
-  String get homeWelcomeTitle => 'أهلاً بك في جمعية';
+  String get homeWelcomeTitle => 'أهلاً بك في جمعيتي';
 
   @override
   String get homeWelcomeBody =>
@@ -166,7 +166,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String inviteShareMessage(String name, String code) {
-    return 'أهلاً! انضم إلى جمعية «$name» في تطبيق جمعية. استخدم رمز الدعوة: $code';
+    return 'أهلاً! انضم إلى جمعية «$name» في تطبيق جمعيتي. استخدم رمز الدعوة: $code';
   }
 
   @override
@@ -679,4 +679,65 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get activityGamiyaCompleted => 'اكتملت الجمعية';
+
+  @override
+  String get updateAvailableTitle => 'يتوفر تحديث جديد';
+
+  @override
+  String updateAvailableBody(String version) {
+    return 'الإصدار $version جاهز للتنزيل.';
+  }
+
+  @override
+  String get updateNowAction => 'حدّث الآن';
+
+  @override
+  String get updateLaterAction => 'لاحقاً';
+
+  @override
+  String get deleteAccountTitle => 'حذف الحساب';
+
+  @override
+  String get deleteAccountBody =>
+      'سيتم إخفاء بياناتك الشخصية وتعطيل تسجيل الدخول. لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get deleteAccountAction => 'حذف حسابي';
+
+  @override
+  String get deleteAccountBlocked =>
+      'لا يمكنك حذف الحساب أثناء تنظيم جمعية لم تكتمل بعد. أكملها أو ألغها أولاً.';
+
+  @override
+  String get exportMyDataAction => 'تصدير بياناتي';
+
+  @override
+  String get privacyTitle => 'الخصوصية';
+
+  @override
+  String get privacySummaryTitle => 'كيف نستخدم بياناتك';
+
+  @override
+  String get privacySummaryBody =>
+      'نخزّن اسمك وبريدك ورقم هاتفك الاختياري وتاريخ مساهماتك لتشغيل الجمعيات وعرض كشف الحساب لأعضائها. لا نبيع بياناتك ولا نستخدمها في الإعلانات. يمكنك تصدير بياناتك أو طلب حذفها من ملفك الشخصي في أي وقت.';
+
+  @override
+  String get resetPasswordAction => 'نسيت كلمة المرور؟';
+
+  @override
+  String get resetPasswordSentBody =>
+      'إذا كان الحساب موجوداً، أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.';
+
+  @override
+  String get setPasswordTitle => 'تعيين كلمة مرور جديدة';
+
+  @override
+  String get newPasswordLabel => 'كلمة المرور الجديدة';
+
+  @override
+  String get setPasswordAction => 'تحديث كلمة المرور';
+
+  @override
+  String get resetPasswordExpiredBody =>
+      'رابط إعادة التعيين غير صالح أو منتهٍ. اطلب رابطاً جديداً من شاشة تسجيل الدخول.';
 }
