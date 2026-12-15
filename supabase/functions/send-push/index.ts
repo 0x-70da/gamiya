@@ -150,6 +150,23 @@ export function buildFcmPayload(
   };
 }
 
+/// Backoff before the next delivery retry, by attempt number (1-based
+/// after increment). Null means terminal (stop retrying).
+export function nextAttemptDelayMs(attempts: number): number | null {
+  switch (attempts) {
+    case 1:
+      return 15 * 60_000;
+    case 2:
+      return 60 * 60_000;
+    case 3:
+      return 6 * 60 * 60_000;
+    case 4:
+      return 24 * 60 * 60_000;
+    default:
+      return null;
+  }
+}
+
 export type SendFn = (
   accessToken: string,
   payload: FcmPayload,
@@ -330,10 +347,18 @@ export async function handleRequest(req: Request, deps: HandlerDeps): Promise<Re
     return jsonResponse({ error: 'concurrent_delivery' }, 409);
   }
 
+  const nowIso = () => new Date().toISOString();
+  const nextAttemptAt = (attempts: number): string | null => {
+    const delay = nextAttemptDelayMs(attempts);
+    return delay == null ? null : new Date(Date.now() + delay).toISOString();
+  };
+
   const markSkipped = async () => {
     await deps.serviceClient.from('notifications').update({
       status: 'skipped',
       attempts: row.attempts + 1,
+      last_attempt_at: nowIso(),
+      next_attempt_at: null,
       last_error: 'no_device_tokens',
     }).eq('id', row.id);
     return jsonResponse({ status: 'skipped', delivered: 0 });
@@ -345,6 +370,8 @@ export async function handleRequest(req: Request, deps: HandlerDeps): Promise<Re
     await deps.serviceClient.from('notifications').update({
       status: 'failed',
       attempts: row.attempts + 1,
+      last_attempt_at: nowIso(),
+      next_attempt_at: nextAttemptAt(row.attempts + 1),
       last_error: 'fcm_not_configured',
     }).eq('id', row.id);
     return jsonResponse({ error: 'fcm_not_configured' }, 503);
@@ -372,7 +399,9 @@ export async function handleRequest(req: Request, deps: HandlerDeps): Promise<Re
   await deps.serviceClient.from('notifications').update({
     status: sent ? 'sent' : 'failed',
     attempts: row.attempts + 1,
-    sent_at: sent ? new Date().toISOString() : null,
+    last_attempt_at: nowIso(),
+    next_attempt_at: sent ? null : nextAttemptAt(row.attempts + 1),
+    sent_at: sent ? nowIso() : null,
     last_error: sent ? null : errors.join('; ').slice(0, 500),
   }).eq('id', row.id);
 

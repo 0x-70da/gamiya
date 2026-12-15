@@ -3,6 +3,7 @@ import { assertEquals } from '@std/assert';
 import {
   buildFcmPayload,
   handleRequest,
+  nextAttemptDelayMs,
   renderCopy,
   resolveLocale,
   type HandlerDeps,
@@ -66,6 +67,14 @@ Deno.test('due reminder stages render localized due wording', () => {
 Deno.test('unknown notification types fall back to generic copy', () => {
   const copy = renderCopy(row({ type: 'something_else' }), 'en', 'X');
   assertEquals(copy.title, 'Gamiya');
+});
+
+Deno.test('retry backoff grows then terminates', () => {
+  assertEquals(nextAttemptDelayMs(1), 15 * 60_000);
+  assertEquals(nextAttemptDelayMs(2), 60 * 60_000);
+  assertEquals(nextAttemptDelayMs(3), 6 * 60 * 60_000);
+  assertEquals(nextAttemptDelayMs(4), 24 * 60 * 60_000);
+  assertEquals(nextAttemptDelayMs(5), null);
 });
 
 Deno.test('missing gamiya name renders empty quotes instead of placeholder', () => {
