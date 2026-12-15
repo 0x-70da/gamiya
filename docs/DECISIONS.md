@@ -38,6 +38,32 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
   guard, feed page-error retention with generation guard, cursor
   both-or-neither validation, ledger ordering tie-breaker.
 
+## MVP 7 — Production hardening decisions
+
+- **Production project:** `Gamiya` (`bgiyzcwxoyphyjiwxeul`, eu-central-1)
+  created via MCP on the user's organization; all migrations applied from
+  files via CLI `db push --linked`; `send-push` and `delete-account`
+  deployed; Vault holds dispatch URL/secret; Firebase service-account JSON
+  set as the Edge secret on both projects. Dev remains the test project.
+- **Crash reporting:** Sentry project `gamiya` in org `fci-i6` (EU region),
+  created via the Sentry MCP. The app wires `sentry_flutter` only when the
+  `SENTRY_DSN` dart-define is non-empty (traces sampled at 0.2, logs on, no
+  PII). Release builds read the DSN from the `SENTRY_DSN` repo variable.
+- **Updates:** release workflow uploads the APK + `version.json` to the
+  public `app-releases` Storage bucket (when the
+  `SUPABASE_SERVICE_ROLE_KEY` repo secret is set); the app checks the
+  manifest on launch and offers a one-tap download. Play builds can switch
+  to Play in-app updates later.
+- **Backups:** weekly `pg_dump` GitHub workflow to a private artifact
+  (35-day retention) using `PRODUCTION_SUPABASE_DB_URL`; PITR is paid-only.
+- **Failure handling:** notification delivery retries with backoff
+  (15m/1h/6h/24h, max 5 attempts) via hourly redispatch, so FCM outages or
+  quota exhaustion never lose notifications — rows stay queued and the
+  in-app center keeps working. Leaked-password protection is Pro-only
+  (accepted advisor finding on free plans).
+- **Rename:** user-visible name is now جمعيتي / “My Gamiya”; the Android
+  package id (`com.gamiya.app`) is unchanged so updates install in place.
+
 ## MVP 5 — Notifications & reminders plan
 
 - **Skills/tools:** `find-skills` located Flutter FCM candidates; installed

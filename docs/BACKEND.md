@@ -1,6 +1,6 @@
 # Gamiya backend contract
 
-Status: **MVP 6 in progress — transparency contract below; MVP 5 shipped in release `mvp-5-fix2`**.
+Status: **MVP 7 in progress — production project provisioned (see Environments); MVP 6 shipped in release `mvp-6-fix1`**.
 Source of truth for schema changes: `supabase/migrations/`. This file documents the
 contract that the mobile app and tests rely on.
 
@@ -10,6 +10,19 @@ The app and tests target the hosted **dev** Supabase project. Its URL and
 publishable key come from `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`; the
 private release workflow receives these as GitHub repository variables. Do not
 put a service-role key in the app or its build arguments.
+
+**Production project (MVP 7):** `Gamiya` (`bgiyzcwxoyphyjiwxeul`, eu-central-1),
+provisioned 2026-12-15 from the same migration files (`supabase db push
+--linked` after `supabase link`), with `send-push` + `delete-account`
+deployed, Vault dispatch secrets seeded, the Firebase service-account Edge
+secret set, and the Auth redirect allowlist configured
+(`com.gamiya.app://auth/confirm`). Release builds target whichever project
+the `SUPABASE_URL`/`SUPABASE_PUBLISHABLE_KEY` repository variables point at;
+switching variables cuts a production build. Backups: weekly
+`.github/workflows/backup.yml` `pg_dump` artifact (requires the
+`PRODUCTION_SUPABASE_DB_URL` secret); point-in-time recovery needs a paid
+plan. Leaked-password protection (HIBP) is Pro-only — the one accepted
+advisor finding on the free plan.
 
 `supabase/config.jsonc`, `scripts/ensure-supabase.sh`, and
 `scripts/check-backend.sh` are legacy local-stack tooling. The latter starts

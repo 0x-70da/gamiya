@@ -46,7 +46,9 @@ Future<void> runGamiyaApp(Widget app, AppConfig config) async {
   await SentryFlutter.init(
     (options) => options
       ..dsn = config.sentryDsn
-      ..sendDefaultPii = false,
+      ..sendDefaultPii = false
+      ..tracesSampleRate = 0.2
+      ..enableLogs = true,
     appRunner: runner,
   );
 }
