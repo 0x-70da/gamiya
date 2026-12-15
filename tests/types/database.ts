@@ -620,6 +620,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      my_data_export: { Args: Record<PropertyKey, never>; Returns: Json }
       my_dues: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -636,6 +637,10 @@ export type Database = {
         }[]
       }
       ping: { Args: Record<PropertyKey, never>; Returns: string }
+      redispatch_notifications: {
+        Args: { p_now?: string }
+        Returns: number
+      }
       reject_contribution: {
         Args: { p_contribution_id: string; p_reason: string }
         Returns: undefined
