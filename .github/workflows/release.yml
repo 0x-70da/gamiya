@@ -65,9 +65,11 @@ jobs:
           version="$(sed -n 's/^version:[[:space:]]*//p' apps/mobile/pubspec.yaml | head -n 1)"
           if [[ "$RELEASE_TAG" =~ ^mvp-([0-9]+)$ ]]; then
             mvp_number="${BASH_REMATCH[1]}"
-            expected="0.${mvp_number}.0+${mvp_number}"
-            if [[ "$version" != "$expected" ]]; then
-              echo "::error::Tag $RELEASE_TAG requires pubspec version $expected, found $version."
+            # Build numbers never decrease (hotfixes consume numbers), so a
+            # base tag accepts 0.N.0+BUILD for any BUILD >= N.
+            if [[ ! "$version" =~ ^0\.${mvp_number}\.0\+([0-9]+)$ ]] \
+              || (( BASH_REMATCH[1] < mvp_number )); then
+              echo "::error::Tag $RELEASE_TAG requires pubspec version 0.${mvp_number}.0+BUILD (BUILD >= ${mvp_number}), found $version."
               exit 1
             fi
           else
