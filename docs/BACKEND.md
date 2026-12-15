@@ -1,6 +1,6 @@
 # Gamiya backend contract
 
-Status: **MVP 5 — notifications implemented and verified on the hosted dev project (pgTAP 16 assertions, hosted Vitest incl. deployed dry-run, Deno tests); PR CI, merge and release pending**.
+Status: **MVP 6 in progress — transparency contract below; MVP 5 shipped in release `mvp-5-fix2`**.
 Source of truth for schema changes: `supabase/migrations/`. This file documents the
 contract that the mobile app and tests rely on.
 
@@ -469,3 +469,23 @@ execute to `authenticated`. Stable errors: `NOT_AUTHENTICATED`,
   Firebase project + Android app `com.gamiya.app`, `google-services.json` as
   the GitHub secret, and the service-account JSON as the `send-push` Edge
   Function secret `FIREBASE_SERVICE_ACCOUNT_JSON` on the dev project.
+
+## MVP 6 — Transparency & sharing
+
+All three RPCs are `security invoker` with `set search_path = ''` (RLS does
+the authorization work; the functions add membership/organizer checks),
+revoke execute from `public`/`anon`/`service_role`, and grant execute to
+`authenticated`. Stable errors: `NOT_AUTHENTICATED`, `GAMIYA_NOT_FOUND`,
+`NOT_MEMBER`, `NOT_ORGANIZER`, `INVALID_LIMIT`.
+
+| RPC                                                                                     | Contract                                                                                                                                                                                                                                                                                                                                 |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `activity_feed(p_gamiya_id, p_before_created_at, p_before_id, p_limit)`                 | Members only. Returns one keyset page of `activity_events` for the gamiya, newest first: `id, gamiya_id, actor_id, actor_name, event_type, payload, created_at`. Pass the last row's `(created_at, id)` as the cursor for the next page; `p_limit` defaults to 30 and is clamped to 1–100. |
+| `member_statement(p_gamiya_id)`                                                         | Members only. One row per current member: `user_id, display_name, role, paid_count, paid_amount, pending_count, pending_amount, to_receive_count, to_receive_amount, next_receive_due`. Paid = confirmed contributions; pending = pending + claimed; to-receive = rounds naming the member that are not completed. Amounts are bigint piasters. |
+| `ledger_export(p_gamiya_id)`                                                            | Organizer only (`NOT_ORGANIZER`). Every contribution joined with its round: `round_number, due_date, payer_id, payer_name, recipient_id, recipient_name, amount, status, claimed_at, confirmed_at`, ordered by round then payer. The client renders CSV/PDF from these rows. |
+
+The activity feed is the existing append-only `activity_events` table — no
+new tables in MVP 6. The mobile statement/export screens build CSV and PDF
+client-side from `ledger_export` rows; sharing uses `share_plus` (text
+summary always available; PDF uses English labels because the pure-Dart
+`pdf` package cannot shape Arabic text — CSV keeps full fidelity).

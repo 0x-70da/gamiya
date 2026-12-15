@@ -19,6 +19,19 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
   is shipped as the first slice of the MVP 6 branch; everything after it is
   MVP 6 scope only.
 
+## MVP 6 — Transparency & sharing plan
+
+- **Slices:** contract (below + BACKEND.md) → migration (three invoker RPCs)
+  + pgTAP → hosted Vitest (pagination stability, ledger totals, permissions)
+  → mobile transparency feature (feed with keyset pagination, statement,
+  share text/PDF, organizer CSV/PDF export) + widget/unit tests → release.
+- **Decisions:** feed/statement/export are `security invoker` RPCs (RLS +
+  explicit membership/organizer checks) rather than security-definer views;
+  keyset cursor is the `(created_at, id)` pair. PDF export uses English
+  labels (the `pdf` package cannot shape Arabic); the shared text summary
+  and CSV are fully localized. Skills: supabase + Postgres best-practices
+  for the RPCs, Flutter/Dart skills for the feed screens and export builders.
+
 ## MVP 5 — Notifications & reminders plan
 
 - **Skills/tools:** `find-skills` located Flutter FCM candidates; installed
