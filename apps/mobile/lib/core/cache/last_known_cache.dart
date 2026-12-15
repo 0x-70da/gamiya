@@ -24,11 +24,16 @@ class LastKnownCache {
   }
 
   /// Removes every entry written through this cache (used on sign-out so a
-  /// different account on the same device never sees cached rows).
+  /// different account on the same device never sees cached rows). Also
+  /// sweeps the pre-namespacing legacy keys (`gamiyas-list-v1`,
+  /// `schedule-<id>-v1`) left by earlier builds.
   Future<void> clear() async {
     final prefs = await SharedPreferences.getInstance();
     for (final key in prefs.getKeys()) {
-      if (key.startsWith('gamiya-cache:')) {
+      final legacy =
+          key == 'gamiyas-list-v1' ||
+          (key.startsWith('schedule-') && key.endsWith('-v1'));
+      if (key.startsWith('gamiya-cache:') || legacy) {
         await prefs.remove(key);
       }
     }

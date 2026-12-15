@@ -39,7 +39,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     final l10n = AppLocalizations.of(context);
     // Watch auth state so arriving recovery sessions rebuild this screen;
     // read the repository for the live user (error states keep the user).
-    ref.watch(authControllerProvider);
+    final authState = ref.watch(authControllerProvider);
     final signedIn = ref.read(authRepositoryProvider).currentUser != null;
 
     return Scaffold(
@@ -50,7 +50,11 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
-              child: signedIn ? _buildForm(l10n) : _buildExpired(l10n),
+              child: signedIn
+                  ? _buildForm(l10n)
+                  : authState.isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _buildExpired(l10n),
             ),
           ),
         ),

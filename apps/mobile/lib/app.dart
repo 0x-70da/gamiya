@@ -124,18 +124,7 @@ class _GamiyaAppState extends ConsumerState<GamiyaApp> {
       if (next.value != null) {
         unawaited(coordinator.ensureRegistered(locale: _currentLocale));
         coordinator.flushPendingIntent();
-        unawaited(
-          SharedPreferences.getInstance().then((prefs) async {
-            final pendingCode = prefs.getString('pending-invite-code');
-            if (pendingCode != null) {
-              await prefs.remove('pending-invite-code');
-              unawaited(
-                _router.push('${AppRoutes.joinGamiya}?code=$pendingCode'),
-              );
-            }
-          }),
-        );
-        unawaited(_maybeShowUpdate());
+        unawaited(_handlePostSignIn());
       } else if (previous?.value != null) {
         unawaited(coordinator.handleSignOut());
       }
@@ -156,6 +145,28 @@ class _GamiyaAppState extends ConsumerState<GamiyaApp> {
         _router.go(AppRoutes.resetPassword);
       }
     });
+  }
+
+  /// Post-sign-in side effects that must not run for a password-recovery
+  /// sign-in: consuming a stashed invite code or popping the update dialog
+  /// would fight the set-new-password screen the recovery listener opens.
+  Future<void> _handlePostSignIn() async {
+    // Let the recovery event land first (same broadcast, later subscriber).
+    await Future<void>.microtask(() {});
+    if (!mounted || ref.read(passwordRecoveryProvider).value == true) {
+      return;
+    }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final pendingCode = prefs.getString('pending-invite-code');
+      if (pendingCode != null) {
+        await prefs.remove('pending-invite-code');
+        unawaited(_router.push('${AppRoutes.joinGamiya}?code=$pendingCode'));
+      }
+    } on Object {
+      // Best effort: the invite code remains shareable via the join screen.
+    }
+    await _maybeShowUpdate();
   }
 
   /// Shows the update dialog at most once per build, only while signed in
@@ -183,8 +194,12 @@ class _GamiyaAppState extends ConsumerState<GamiyaApp> {
       dialogContext,
       updateInfo,
       onDeclined: () async {
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setInt('update-declined-build', updateInfo.latestBuild);
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setInt('update-declined-build', updateInfo.latestBuild);
+        } on Object {
+          // Snooze persistence is best effort.
+        }
       },
     );
   }

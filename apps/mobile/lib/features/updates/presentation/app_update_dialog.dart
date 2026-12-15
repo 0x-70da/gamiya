@@ -13,6 +13,9 @@ Future<void> showAppUpdateDialog(
   final versionLabel = info.versionName ?? '${info.latestBuild}';
   await showDialog<void>(
     context: context,
+    // Force an explicit choice so "Later" (which snoozes this build)
+    // is the only dismissal path besides updating.
+    barrierDismissible: false,
     builder: (context) => AlertDialog(
       title: Text(l10n.updateAvailableTitle),
       content: Text(l10n.updateAvailableBody(versionLabel)),

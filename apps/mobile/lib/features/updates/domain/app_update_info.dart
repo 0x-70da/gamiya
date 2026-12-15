@@ -27,7 +27,7 @@ class AppUpdateInfo {
     final apk = Uri.tryParse(apkUrl);
     final manifest = Uri.tryParse(manifestUrl);
     if (apk == null || manifest == null) return false;
-    if (apk.host != manifest.host) return false;
+    if (apk.host != manifest.host || apk.port != manifest.port) return false;
     if (!apk.path.startsWith('/storage/v1/object/public/app-releases/')) {
       return false;
     }

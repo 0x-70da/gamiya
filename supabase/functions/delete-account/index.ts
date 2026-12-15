@@ -74,7 +74,13 @@ export async function handleRequest(
   // Best effort: revoking sessions after the ban (banning first keeps the
   // flow retryable if revocation hiccups). The client also signs out.
   try {
-    await client.auth.admin.signOut(bearer, 'global');
+    const { error: revokeError } = await client.auth.admin.signOut(
+      bearer,
+      'global',
+    );
+    if (revokeError) {
+      console.warn('delete-account: session revoke failed', revokeError.message);
+    }
   } catch {
     // Access tokens expire on their own; the ban blocks re-authentication.
   }

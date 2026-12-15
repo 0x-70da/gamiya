@@ -76,6 +76,14 @@ void main() {
       ),
       isFalse,
     );
+    // Same host but a non-standard port.
+    expect(
+      AppUpdateInfo.isAllowedApkUrl(
+        'https://proj.supabase.co:8443/storage/v1/object/public/app-releases/gamiya.apk',
+        manifest,
+      ),
+      isFalse,
+    );
     // Plain HTTP to a remote host.
     expect(
       AppUpdateInfo.isAllowedApkUrl(

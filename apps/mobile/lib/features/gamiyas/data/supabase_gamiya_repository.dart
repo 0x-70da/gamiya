@@ -25,20 +25,21 @@ class SupabaseGamiyaRepository implements GamiyaRepository {
 
   @override
   Future<List<Gamiya>> listMyGamiyas() async {
+    // Captured once: an account switch mid-fetch must not retarget the
+    // write/read to the new user's namespace.
+    final cacheKey = _gamiyasCacheKey();
     try {
       final ids = await _dataSource.listMyGamiyaIds();
       final rows = await _dataSource.getGamiyas(ids);
       try {
-        await _cache.put(_gamiyasCacheKey(), rows);
+        await _cache.put(cacheKey, rows);
       } on Object {
         // A cache write failure must not discard a successful read.
       }
       return rows.map(Gamiya.fromJson).toList();
     } on Object catch (error) {
       final mapped = mapException(error);
-      final cached = mapped is NetworkError
-          ? await _cache.get(_gamiyasCacheKey())
-          : null;
+      final cached = mapped is NetworkError ? await _cache.get(cacheKey) : null;
       if (cached is List) {
         return [
           for (final row in cached)

@@ -13,6 +13,7 @@ class FakeQuery implements PromiseLike<{ data: null; error: null; count: number 
       anonymized: boolean;
       banned: boolean;
       revoked: boolean;
+      statusFilter: string[];
       deletedFrom: string[];
     },
     private readonly table: string,
@@ -26,7 +27,10 @@ class FakeQuery implements PromiseLike<{ data: null; error: null; count: number 
     return this;
   }
 
-  in(): FakeQuery {
+  in(column: string, values: unknown[]): FakeQuery {
+    if (column === 'status') {
+      this.store.statusFilter = values.map(String);
+    }
     return this;
   }
 
@@ -60,6 +64,7 @@ function fakeDeps(
     anonymized: boolean;
     banned: boolean;
     revoked: boolean;
+    statusFilter: string[];
     deletedFrom: string[];
   },
 ): DeleteAccountDeps {
@@ -98,7 +103,7 @@ Deno.test('canDeleteAccount blocks unfinished organizer gamiyas', () => {
 });
 
 Deno.test('handler requires a valid user JWT', async () => {
-  const store = { activeGamiyas: 0, anonymized: false, banned: false, revoked: false, deletedFrom: [] as string[] };
+  const store = { activeGamiyas: 0, anonymized: false, banned: false, revoked: false, statusFilter: [] as string[], deletedFrom: [] as string[] };
   const deps = fakeDeps(store);
   assertEquals((await handleRequest(request(), deps)).status, 401);
   assertEquals((await handleRequest(request('Bearer bad'), deps)).status, 401);
@@ -106,16 +111,18 @@ Deno.test('handler requires a valid user JWT', async () => {
 });
 
 Deno.test('handler blocks deletion with an active gamiya', async () => {
-  const store = { activeGamiyas: 1, anonymized: false, banned: false, revoked: false, deletedFrom: [] as string[] };
+  const store = { activeGamiyas: 1, anonymized: false, banned: false, revoked: false, statusFilter: [] as string[], deletedFrom: [] as string[] };
   const deps = fakeDeps(store);
   const res = await handleRequest(request('Bearer good-jwt'), deps);
   assertEquals(res.status, 409);
+  // Drafts block too (no orphaned draft gamiyas), not only actives.
+  assertEquals(store.statusFilter, ['draft', 'active']);
   assertEquals(store.anonymized, false);
   assertEquals(store.banned, false);
 });
 
 Deno.test('handler anonymizes, cleans tokens, and bans otherwise', async () => {
-  const store = { activeGamiyas: 0, anonymized: false, banned: false, revoked: false, deletedFrom: [] as string[] };
+  const store = { activeGamiyas: 0, anonymized: false, banned: false, revoked: false, statusFilter: [] as string[], deletedFrom: [] as string[] };
   const deps = fakeDeps(store);
   const res = await handleRequest(request('Bearer good-jwt'), deps);
   assertEquals(res.status, 200);
@@ -126,7 +133,7 @@ Deno.test('handler anonymizes, cleans tokens, and bans otherwise', async () => {
 });
 
 Deno.test('handler rejects non-POST requests', async () => {
-  const store = { activeGamiyas: 0, anonymized: false, banned: false, revoked: false, deletedFrom: [] as string[] };
+  const store = { activeGamiyas: 0, anonymized: false, banned: false, revoked: false, statusFilter: [] as string[], deletedFrom: [] as string[] };
   const deps = fakeDeps(store);
   const res = await handleRequest(
     new Request('https://example/functions/v1/delete-account', {
