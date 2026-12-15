@@ -14,6 +14,10 @@ const gamiyaIds: string[] = [];
 type Client = SupabaseClient<Database>;
 type Actor = { client: Client; id: string };
 
+// The DB arg is nullable server-side (null = no mute); current generated
+// types mark it non-nullable, so assert the runtime contract explicitly.
+const NO_MUTE = null as unknown as string;
+
 async function removeTestGamiyaChildren(gamiyaId: string) {
   for (const table of ['contributions', 'rounds', 'draw_records'] as const) {
     const { error } = await admin.from(table).delete().eq('gamiya_id', gamiyaId);
@@ -251,7 +255,7 @@ describe('MVP 5 notifications and reminders', () => {
       (
         await memberTwo.client.rpc('set_notification_preferences', {
           p_reminders_enabled: false,
-          p_muted_until: null,
+          p_muted_until: NO_MUTE,
         })
       ).error,
     ).toBeNull();
@@ -275,7 +279,7 @@ describe('MVP 5 notifications and reminders', () => {
       (
         await memberTwo.client.rpc('set_notification_preferences', {
           p_reminders_enabled: true,
-          p_muted_until: null,
+          p_muted_until: NO_MUTE,
         })
       ).error,
     ).toBeNull();
