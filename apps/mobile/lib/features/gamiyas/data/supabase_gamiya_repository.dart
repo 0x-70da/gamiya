@@ -1,4 +1,5 @@
 import 'package:gamiya/core/cache/last_known_cache.dart';
+import 'package:gamiya/core/errors/app_error.dart';
 import 'package:gamiya/core/errors/app_error_mapper.dart';
 import 'package:gamiya/features/gamiyas/data/supabase_gamiya_data_source.dart';
 import 'package:gamiya/features/gamiyas/domain/gamiya.dart';
@@ -14,24 +15,37 @@ class SupabaseGamiyaRepository implements GamiyaRepository {
   final SupabaseGamiyaDataSource _dataSource;
   final LastKnownCache _cache;
 
-  static const _gamiyasCacheKey = 'gamiyas-list-v1';
+  /// Cache keys are namespaced by user id so one account's last-known rows
+  /// are never served to a different account on the same device.
+  String _gamiyasCacheKey() =>
+      'gamiya-cache:gamiyas-list:${_dataSource.currentUserId ?? 'anon'}';
+
+  String _scheduleCacheKey(String gamiyaId) =>
+      'gamiya-cache:schedule-$gamiyaId:${_dataSource.currentUserId ?? 'anon'}';
 
   @override
   Future<List<Gamiya>> listMyGamiyas() async {
     try {
       final ids = await _dataSource.listMyGamiyaIds();
       final rows = await _dataSource.getGamiyas(ids);
-      await _cache.put(_gamiyasCacheKey, rows);
+      try {
+        await _cache.put(_gamiyasCacheKey(), rows);
+      } on Object {
+        // A cache write failure must not discard a successful read.
+      }
       return rows.map(Gamiya.fromJson).toList();
     } on Object catch (error) {
-      final cached = await _cache.get(_gamiyasCacheKey);
+      final mapped = mapException(error);
+      final cached = mapped is NetworkError
+          ? await _cache.get(_gamiyasCacheKey())
+          : null;
       if (cached is List) {
         return [
           for (final row in cached)
             Gamiya.fromJson(Map<String, dynamic>.from(row as Map)),
         ];
       }
-      throw mapException(error);
+      throw mapped;
     }
   }
 
@@ -66,20 +80,25 @@ class SupabaseGamiyaRepository implements GamiyaRepository {
 
   @override
   Future<List<GamiyaRound>> getSchedule(String gamiyaId) async {
-    final cacheKey = 'schedule-$gamiyaId-v1';
+    final cacheKey = _scheduleCacheKey(gamiyaId);
     try {
       final rows = await _dataSource.getSchedule(gamiyaId);
-      await _cache.put(cacheKey, rows);
+      try {
+        await _cache.put(cacheKey, rows);
+      } on Object {
+        // A cache write failure must not discard a successful read.
+      }
       return [for (final row in rows) _roundFromRow(row)];
     } on Object catch (error) {
-      final cached = await _cache.get(cacheKey);
+      final mapped = mapException(error);
+      final cached = mapped is NetworkError ? await _cache.get(cacheKey) : null;
       if (cached is List) {
         return [
           for (final row in cached)
             _roundFromRow(Map<String, dynamic>.from(row as Map)),
         ];
       }
-      throw mapException(error);
+      throw mapped;
     }
   }
 

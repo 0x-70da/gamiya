@@ -25,6 +25,7 @@ import 'package:gamiya/features/profile/domain/profile_repository.dart';
 import 'package:gamiya/features/profile/domain/user_profile.dart';
 import 'package:gamiya/features/profile/presentation/profile_controller.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final class _FakeGamiyaRepository implements GamiyaRepository {
   new({this.gamiyas = const [], this.error, this.pending = false});
@@ -203,6 +204,17 @@ final class _FakeAuthRepository implements AuthRepository {
     required String password,
     required String displayName,
   }) async {}
+
+  @override
+  Future<void> resetPassword(String email) async {}
+
+  @override
+  Stream<bool> get passwordRecoveryChanges async* {
+    yield false;
+  }
+
+  @override
+  Future<void> updatePassword(String password) async {}
 }
 
 final class _FakeProfileRepository implements ProfileRepository {
@@ -274,6 +286,9 @@ Future<void> _pumpHome(
 }
 
 void main() {
+  // Sign-out clears the last-known cache via SharedPreferences.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets('renders the Arabic empty state in RTL', (tester) async {
     await _pumpHome(
       tester,

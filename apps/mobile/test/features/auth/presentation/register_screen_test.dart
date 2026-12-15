@@ -36,6 +36,17 @@ final class _FakeAuthRepository implements AuthRepository {
   }) async {
     signUpCalls++;
   }
+
+  @override
+  Future<void> resetPassword(String email) async {}
+
+  @override
+  Stream<bool> get passwordRecoveryChanges async* {
+    yield false;
+  }
+
+  @override
+  Future<void> updatePassword(String password) async {}
 }
 
 void main() {

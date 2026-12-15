@@ -47,22 +47,38 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
   set as the Edge secret on both projects. Dev remains the test project.
 - **Crash reporting:** Sentry project `gamiya` in org `fci-i6` (EU region),
   created via the Sentry MCP. The app wires `sentry_flutter` only when the
-  `SENTRY_DSN` dart-define is non-empty (traces sampled at 0.2, logs on, no
-  PII). Release builds read the DSN from the `SENTRY_DSN` repo variable.
+  `SENTRY_DSN` dart-define is non-empty (traces sampled at 0.2, no PII); a
+  Sentry init failure falls back to launching without reporting. Release
+  builds read the DSN from the `SENTRY_DSN` repo variable.
 - **Updates:** release workflow uploads the APK + `version.json` to the
   public `app-releases` Storage bucket (when the
   `SUPABASE_SERVICE_ROLE_KEY` repo secret is set); the app checks the
   manifest on launch and offers a one-tap download. Play builds can switch
   to Play in-app updates later.
-- **Backups:** weekly `pg_dump` GitHub workflow to a private artifact
-  (35-day retention) using `PRODUCTION_SUPABASE_DB_URL`; PITR is paid-only.
+- **Backups:** weekly `pg_dump` GitHub workflow to an AES-256 encrypted
+  private artifact (35-day retention) using `PRODUCTION_SUPABASE_DB_URL`
+  and `BACKUP_ENCRYPTION_PASSPHRASE`; PITR is paid-only. Restore targets a
+  fresh project only (see BACKEND.md).
 - **Failure handling:** notification delivery retries with backoff
-  (15m/1h/6h/24h, max 5 attempts) via hourly redispatch, so FCM outages or
-  quota exhaustion never lose notifications — rows stay queued and the
-  in-app center keeps working. Leaked-password protection is Pro-only
+  (15m/1h/6h/24h, max 5 attempts) via hourly redispatch. After the budget
+  is exhausted the row stays `failed` — push is best-effort, but the row
+  remains in the in-app center. Missing FCM configuration retries hourly
+  without consuming attempts. Leaked-password protection is Pro-only
   (accepted advisor finding on free plans).
 - **Rename:** user-visible name is now جمعيتي / “My Gamiya”; the Android
   package id (`com.gamiya.app`) is unchanged so updates install in place.
+- **Review fixes (post-review hardening):** last-known cache keys are
+  namespaced per user and cleared on sign-out (no cross-account leak);
+  the update dialog only trusts manifest-host HTTPS URLs under the public
+  releases path, shows once per build after sign-in, and snoozes on
+  decline; invite codes survive the login redirect and links are deduped;
+  password reset gained its completion screen (`/reset-password` on the
+  recovery session); `delete-account` is POST-only, checks every cleanup
+  write, revokes sessions after banning, and blocks organizers of draft
+  gamiyas too (no orphans); `redispatch_notifications` also drains
+  pre-retry-column `failed` rows (follow-up migration
+  `20261215193857_mvp7_redispatch_stranded`, applied to dev + prod);
+  generated TS types regenerated from dev.
 
 ## MVP 5 — Notifications & reminders plan
 

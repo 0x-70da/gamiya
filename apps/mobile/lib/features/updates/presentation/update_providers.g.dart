@@ -53,4 +53,4 @@ final class AppUpdateProvider
   }
 }
 
-String _$appUpdateHash() => r'ac529e691208c5f58c52ecd958d963d5803fdbaf';
+String _$appUpdateHash() => r'270e8887ead803c0fa0c7ade2f59060f5a12c0ad';

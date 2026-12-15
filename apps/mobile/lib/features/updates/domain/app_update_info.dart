@@ -19,4 +19,20 @@ class AppUpdateInfo {
   /// Whether this update is newer than the installed build.
   static bool isNewer(AppUpdateInfo info, int currentBuild) =>
       info.latestBuild > currentBuild;
+
+  /// Whether [apkUrl] is a trustworthy download URL for [manifestUrl]:
+  /// same host as the manifest, under the public releases path, over HTTPS
+  /// (plain HTTP only for loopback dev manifests).
+  static bool isAllowedApkUrl(String apkUrl, String manifestUrl) {
+    final apk = Uri.tryParse(apkUrl);
+    final manifest = Uri.tryParse(manifestUrl);
+    if (apk == null || manifest == null) return false;
+    if (apk.host != manifest.host) return false;
+    if (!apk.path.startsWith('/storage/v1/object/public/app-releases/')) {
+      return false;
+    }
+    if (apk.scheme == 'https') return true;
+    const loopback = {'localhost', '127.0.0.1'};
+    return apk.scheme == 'http' && loopback.contains(apk.host);
+  }
 }

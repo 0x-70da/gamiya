@@ -199,6 +199,8 @@ jobs:
           echo "aab=$aab" >> "$GITHUB_OUTPUT"
           echo "aab_name=$aab_name" >> "$GITHUB_OUTPUT"
 
+      # The secret must belong to the same project as SUPABASE_URL above;
+      # a mismatch publishes the manifest to the wrong project's bucket.
       - name: Publish update manifest to Storage
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
@@ -207,7 +209,8 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "${SUPABASE_SERVICE_ROLE_KEY:-}" ]]; then
-            echo "::warning::SUPABASE_SERVICE_ROLE_KEY secret not set; skipping update-manifest upload (in-app update checks will find nothing)."
+            echo "::error::SUPABASE_SERVICE_ROLE_KEY secret not set; skipping update-manifest upload (in-app update checks will find nothing)."
+            echo "Update-manifest upload SKIPPED: SUPABASE_SERVICE_ROLE_KEY repo secret is not set. Set it to the service-role key of the project SUPABASE_URL points at." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           apk_name="${{ steps.release.outputs.apk_name }}"

@@ -1,7 +1,7 @@
 import 'package:gamiya/core/config/auth_redirect.dart';
 import 'package:gamiya/features/auth/domain/auth_user.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
-    show SupabaseClient, User;
+    show AuthChangeEvent, SupabaseClient, User, UserAttributes;
 
 /// Supabase Auth boundary. SDK types are kept inside the data layer.
 class SupabaseAuthDataSource {
@@ -38,6 +38,16 @@ class SupabaseAuthDataSource {
   }
 
   Future<void> signOut() => _client.auth.signOut();
+
+  Future<void> resetPassword(String email) => _client.auth
+      .resetPasswordForEmail(email.trim(), redirectTo: authRedirectUrl);
+
+  Stream<bool> get passwordRecoveryChanges => _client.auth.onAuthStateChange
+      .map((change) => change.event == AuthChangeEvent.passwordRecovery)
+      .distinct();
+
+  Future<void> updatePassword(String password) =>
+      _client.auth.updateUser(UserAttributes(password: password));
 
   static AuthUser? _mapUser(User? user) =>
       user == null ? null : AuthUser(id: user.id, email: user.email);

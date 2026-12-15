@@ -669,7 +669,7 @@
   "@deleteAccountBody": {"description": "Localized Gamiya app text: deleteAccountBody."},
   "deleteAccountAction": "Delete my account",
   "@deleteAccountAction": {"description": "Localized Gamiya app text: deleteAccountAction."},
-  "deleteAccountBlocked": "You cannot delete your account while organizing an active gamiya. Complete or cancel it first.",
+  "deleteAccountBlocked": "You cannot delete your account while you still organize an unfinished gamiya. Complete or cancel it first.",
   "@deleteAccountBlocked": {"description": "Localized Gamiya app text: deleteAccountBlocked."},
   "exportMyDataAction": "Export my data",
   "@exportMyDataAction": {"description": "Localized Gamiya app text: exportMyDataAction."},
@@ -678,5 +678,17 @@
   "privacySummaryTitle": "How we use your data",
   "@privacySummaryTitle": {"description": "Localized Gamiya app text: privacySummaryTitle."},
   "privacySummaryBody": "We store your name, email, optional phone number, and contribution history to run your gamiyas and show statements to members. We never sell your data or use it for advertising. You can export or delete your data from your profile at any time.",
-  "@privacySummaryBody": {"description": "Localized Gamiya app text: privacySummaryBody."}
+  "@privacySummaryBody": {"description": "Localized Gamiya app text: privacySummaryBody."},
+  "resetPasswordAction": "Forgot password?",
+  "@resetPasswordAction": {"description": "Localized Gamiya app text: resetPasswordAction."},
+  "resetPasswordSentBody": "If the account exists, we sent a password reset link to your email.",
+  "@resetPasswordSentBody": {"description": "Localized Gamiya app text: resetPasswordSentBody."},
+  "setPasswordTitle": "Set a new password",
+  "@setPasswordTitle": {"description": "Localized Gamiya app text: setPasswordTitle."},
+  "newPasswordLabel": "New password",
+  "@newPasswordLabel": {"description": "Localized Gamiya app text: newPasswordLabel."},
+  "setPasswordAction": "Update password",
+  "@setPasswordAction": {"description": "Localized Gamiya app text: setPasswordAction."},
+  "resetPasswordExpiredBody": "This reset link is invalid or expired. Request a new one from the sign-in screen.",
+  "@resetPasswordExpiredBody": {"description": "Localized Gamiya app text: resetPasswordExpiredBody."}
 }

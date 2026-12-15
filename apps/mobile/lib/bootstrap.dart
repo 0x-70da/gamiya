@@ -43,11 +43,25 @@ Future<void> runGamiyaApp(Widget app, AppConfig config) async {
     runner();
     return;
   }
-  await SentryFlutter.init(
-    (options) => options
-      ..dsn = config.sentryDsn
-      ..sendDefaultPii = false
-      ..tracesSampleRate = 0.2,
-    appRunner: runner,
-  );
+  var launched = false;
+  void guardedRunner() {
+    if (launched) return;
+    launched = true;
+    runner();
+  }
+
+  try {
+    await SentryFlutter.init(
+      (options) => options
+        ..dsn = config.sentryDsn
+        ..sendDefaultPii = false
+        ..tracesSampleRate = 0.2,
+      appRunner: guardedRunner,
+    );
+  } on Object catch (error) {
+    // A malformed DSN (or a Sentry init failure) must never block launch:
+    // crash reporting is optional, the app is not.
+    debugPrint('Sentry init skipped: $error');
+    guardedRunner();
+  }
 }

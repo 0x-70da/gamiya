@@ -308,3 +308,19 @@ Deno.test('handler prunes unregistered tokens and reports failure', async () => 
   assertEquals(res.status, 502);
   assertEquals(notification.status, 'failed');
 });
+
+Deno.test('handler does not burn attempts when FCM is not configured', async () => {
+  const notification = row({ status: 'pending', attempts: 2 }) as StoredNotification;
+  const deps = fakeDeps({ notification, tokens: ['tok'] });
+  const res = await handleRequest(
+    request({ notification_id: 'notif-1' }, 'Bearer service-key'),
+    { ...deps, getAccessToken: () => Promise.resolve(null) },
+  );
+  assertEquals(res.status, 503);
+  assertEquals(notification.status, 'failed');
+  // The CAS claim bumped attempts; the config-error path must restore it.
+  assertEquals(notification.attempts, 2);
+  const patched = notification as unknown as Record<string, unknown>;
+  assertEquals(typeof patched.next_attempt_at, 'string');
+  assertEquals(patched.last_error, 'fcm_not_configured');
+});

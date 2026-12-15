@@ -5,9 +5,7 @@ import 'package:gamiya/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('shows the update dialog and dismisses on Later', (
-    tester,
-  ) async {
+  testWidgets('shows the update dialog and dismisses on Later', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('en'),
@@ -50,5 +48,49 @@ void main() {
     expect(AppUpdateInfo.isNewer(info, 9), isTrue);
     expect(AppUpdateInfo.isNewer(info, 10), isFalse);
     expect(AppUpdateInfo.isNewer(info, 11), isFalse);
+  });
+
+  test('isAllowedApkUrl trusts only the manifest-host releases path', () {
+    const manifest =
+        'https://proj.supabase.co/storage/v1/object/public/app-releases/version.json';
+    expect(
+      AppUpdateInfo.isAllowedApkUrl(
+        'https://proj.supabase.co/storage/v1/object/public/app-releases/gamiya.apk',
+        manifest,
+      ),
+      isTrue,
+    );
+    // Arbitrary external APK host.
+    expect(
+      AppUpdateInfo.isAllowedApkUrl(
+        'https://evil.example/gamiya.apk',
+        manifest,
+      ),
+      isFalse,
+    );
+    // Same host but outside the public releases path.
+    expect(
+      AppUpdateInfo.isAllowedApkUrl(
+        'https://proj.supabase.co/storage/v1/object/public/other/gamiya.apk',
+        manifest,
+      ),
+      isFalse,
+    );
+    // Plain HTTP to a remote host.
+    expect(
+      AppUpdateInfo.isAllowedApkUrl(
+        'http://proj.supabase.co/storage/v1/object/public/app-releases/gamiya.apk',
+        manifest,
+      ),
+      isFalse,
+    );
+    // Loopback HTTP stays allowed for dev manifests.
+    expect(
+      AppUpdateInfo.isAllowedApkUrl(
+        'http://127.0.0.1:54321/storage/v1/object/public/app-releases/gamiya.apk',
+        'http://127.0.0.1:54321/storage/v1/object/public/app-releases/version.json',
+      ),
+      isTrue,
+    );
   });
 }

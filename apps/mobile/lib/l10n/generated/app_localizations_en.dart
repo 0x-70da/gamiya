@@ -713,7 +713,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountBlocked =>
-      'You cannot delete your account while organizing an active gamiya. Complete or cancel it first.';
+      'You cannot delete your account while you still organize an unfinished gamiya. Complete or cancel it first.';
 
   @override
   String get exportMyDataAction => 'Export my data';
@@ -727,4 +727,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacySummaryBody =>
       'We store your name, email, optional phone number, and contribution history to run your gamiyas and show statements to members. We never sell your data or use it for advertising. You can export or delete your data from your profile at any time.';
+
+  @override
+  String get resetPasswordAction => 'Forgot password?';
+
+  @override
+  String get resetPasswordSentBody =>
+      'If the account exists, we sent a password reset link to your email.';
+
+  @override
+  String get setPasswordTitle => 'Set a new password';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get setPasswordAction => 'Update password';
+
+  @override
+  String get resetPasswordExpiredBody =>
+      'This reset link is invalid or expired. Request a new one from the sign-in screen.';
 }

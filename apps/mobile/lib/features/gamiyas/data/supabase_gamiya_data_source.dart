@@ -192,6 +192,8 @@ class SupabaseGamiyaDataSource {
     await _client.rpc<void>('start_gamiya', params: {'p_gamiya_id': gamiyaId});
   }
 
+  String? get currentUserId => _client.auth.currentUser?.id;
+
   String _requireUserId() {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {

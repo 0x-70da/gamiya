@@ -10,11 +10,13 @@ import 'package:gamiya/features/auth/presentation/auth_controller.dart';
 import 'package:gamiya/features/notifications/domain/notification_intent.dart';
 import 'package:gamiya/features/notifications/presentation/notification_providers.dart';
 import 'package:gamiya/features/profile/presentation/profile_controller.dart';
+import 'package:gamiya/features/updates/domain/app_update_info.dart';
 import 'package:gamiya/features/updates/presentation/app_update_dialog.dart';
 import 'package:gamiya/features/updates/presentation/update_providers.dart';
 import 'package:gamiya/l10n/generated/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Root widget of the Gamiya app.
 ///
@@ -67,16 +69,27 @@ class _GamiyaAppState extends ConsumerState<GamiyaApp> {
   StreamSubscription<Uri>? _linkSubscription;
 
   final _handledLinks = <String>{};
+  int? _shownUpdateBuild;
 
   Future<void> _handleAuthLink(Uri uri) async {
+    // Initial-link and stream can both deliver the same URI: handle once.
+    if (!_handledLinks.add(uri.toString())) return;
     final inviteCode = parseInviteCode(uri);
     if (inviteCode != null) {
+      if (ref.read(authRepositoryProvider).currentUser == null) {
+        // Signed out: stash the code and open join after sign-in completes.
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString('pending-invite-code', inviteCode);
+        } on Object {
+          // Best effort: the code remains shareable via the join screen.
+        }
+        return;
+      }
       unawaited(_router.push('${AppRoutes.joinGamiya}?code=$inviteCode'));
       return;
     }
     if (!isAuthRedirectUri(uri)) return;
-    // Initial-link and stream can both deliver the same URI: exchange once.
-    if (!_handledLinks.add(uri.toString())) return;
     final established = await ref
         .read(authControllerProvider.notifier)
         .handleDeepLink(uri);
@@ -111,6 +124,18 @@ class _GamiyaAppState extends ConsumerState<GamiyaApp> {
       if (next.value != null) {
         unawaited(coordinator.ensureRegistered(locale: _currentLocale));
         coordinator.flushPendingIntent();
+        unawaited(
+          SharedPreferences.getInstance().then((prefs) async {
+            final pendingCode = prefs.getString('pending-invite-code');
+            if (pendingCode != null) {
+              await prefs.remove('pending-invite-code');
+              unawaited(
+                _router.push('${AppRoutes.joinGamiya}?code=$pendingCode'),
+              );
+            }
+          }),
+        );
+        unawaited(_maybeShowUpdate());
       } else if (previous?.value != null) {
         unawaited(coordinator.handleSignOut());
       }
@@ -126,6 +151,42 @@ class _GamiyaAppState extends ConsumerState<GamiyaApp> {
         );
       }
     });
+    ref.listenManual(passwordRecoveryProvider, (_, next) {
+      if (next.value == true) {
+        _router.go(AppRoutes.resetPassword);
+      }
+    });
+  }
+
+  /// Shows the update dialog at most once per build, only while signed in
+  /// (the manifest check may finish before a session exists).
+  Future<void> _maybeShowUpdate([AppUpdateInfo? known]) async {
+    if (!mounted) return;
+    if (ref.read(authRepositoryProvider).currentUser == null) return;
+    var info = known;
+    if (info == null) {
+      try {
+        info = await ref.read(appUpdateProvider.future);
+      } on Object {
+        return;
+      }
+    }
+    if (info == null || !mounted || _shownUpdateBuild == info.latestBuild) {
+      return;
+    }
+    final updateInfo = info;
+    if (ref.read(authRepositoryProvider).currentUser == null) return;
+    final dialogContext = _navigatorKey.currentContext;
+    if (dialogContext == null || !dialogContext.mounted) return;
+    _shownUpdateBuild = updateInfo.latestBuild;
+    await showAppUpdateDialog(
+      dialogContext,
+      updateInfo,
+      onDeclined: () async {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setInt('update-declined-build', updateInfo.latestBuild);
+      },
+    );
   }
 
   @override
@@ -140,8 +201,8 @@ class _GamiyaAppState extends ConsumerState<GamiyaApp> {
   Widget build(BuildContext context) {
     ref.listen(appUpdateProvider, (_, next) {
       final info = next.asData?.value;
-      if (info != null && mounted) {
-        unawaited(showAppUpdateDialog(context, info));
+      if (info != null) {
+        unawaited(_maybeShowUpdate(info));
       }
     });
     final themeMode = ref.watch(themePreferenceProvider).value;

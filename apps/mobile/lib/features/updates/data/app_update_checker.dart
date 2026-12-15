@@ -16,22 +16,29 @@ class AppUpdateChecker {
   final int currentBuild;
 
   Future<AppUpdateInfo?> checkForUpdate() async {
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
     try {
-      final client = HttpClient()
-        ..connectionTimeout = const Duration(seconds: 5);
       final request = await client.getUrl(Uri.parse(manifestUrl));
       final response = await request.close();
       if (response.statusCode != 200) {
         unawaited(response.drain<void>());
         return null;
       }
-      final body = await response.transform(utf8.decoder).join();
+      final body = await response
+          .transform(utf8.decoder)
+          .timeout(const Duration(seconds: 10))
+          .join();
       final decoded = jsonDecode(body);
       if (decoded is! Map<String, dynamic>) return null;
       final info = AppUpdateInfo.fromJson(decoded);
+      if (!AppUpdateInfo.isAllowedApkUrl(info.apkUrl, manifestUrl)) {
+        return null;
+      }
       return AppUpdateInfo.isNewer(info, currentBuild) ? info : null;
     } on Object {
       return null;
+    } finally {
+      client.close(force: true);
     }
   }
 }

@@ -1400,7 +1400,7 @@ abstract class AppLocalizations {
   /// Localized Gamiya app text: deleteAccountBlocked.
   ///
   /// In en, this message translates to:
-  /// **'You cannot delete your account while organizing an active gamiya. Complete or cancel it first.'**
+  /// **'You cannot delete your account while you still organize an unfinished gamiya. Complete or cancel it first.'**
   String get deleteAccountBlocked;
 
   /// Localized Gamiya app text: exportMyDataAction.
@@ -1426,6 +1426,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We store your name, email, optional phone number, and contribution history to run your gamiyas and show statements to members. We never sell your data or use it for advertising. You can export or delete your data from your profile at any time.'**
   String get privacySummaryBody;
+
+  /// Localized Gamiya app text: resetPasswordAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get resetPasswordAction;
+
+  /// Localized Gamiya app text: resetPasswordSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If the account exists, we sent a password reset link to your email.'**
+  String get resetPasswordSentBody;
+
+  /// Localized Gamiya app text: setPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a new password'**
+  String get setPasswordTitle;
+
+  /// Localized Gamiya app text: newPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPasswordLabel;
+
+  /// Localized Gamiya app text: setPasswordAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Update password'**
+  String get setPasswordAction;
+
+  /// Localized Gamiya app text: resetPasswordExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This reset link is invalid or expired. Request a new one from the sign-in screen.'**
+  String get resetPasswordExpiredBody;
 }
 
 class _AppLocalizationsDelegate

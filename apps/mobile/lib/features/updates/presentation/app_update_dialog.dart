@@ -6,8 +6,9 @@ import 'package:url_launcher/url_launcher.dart';
 /// Shows the one-tap update prompt for [info] when a newer build exists.
 Future<void> showAppUpdateDialog(
   BuildContext context,
-  AppUpdateInfo info,
-) async {
+  AppUpdateInfo info, {
+  Future<void> Function()? onDeclined,
+}) async {
   final l10n = AppLocalizations.of(context);
   final versionLabel = info.versionName ?? '${info.latestBuild}';
   await showDialog<void>(
@@ -18,7 +19,10 @@ Future<void> showAppUpdateDialog(
       actions: [
         TextButton(
           key: const Key('update-later'),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () async {
+            Navigator.pop(context);
+            await onDeclined?.call();
+          },
           child: Text(l10n.updateLaterAction),
         ),
         FilledButton(

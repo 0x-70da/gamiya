@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gamiya/core/analytics/analytics_providers.dart';
+import 'package:gamiya/core/cache/last_known_cache.dart';
 import 'package:gamiya/core/errors/app_error_mapper.dart';
 import 'package:gamiya/core/supabase/supabase_client_provider.dart';
 import 'package:gamiya/features/auth/data/supabase_auth_data_source.dart';
@@ -17,6 +18,12 @@ final authRepositoryProvider = Provider<AuthRepository>(
 
 final authControllerProvider =
     NotifierProvider<AuthController, AsyncValue<AuthUser?>>(AuthController.new);
+
+/// True after a password-recovery deep link establishes a session (the
+/// set-new-password screen keys off this).
+final passwordRecoveryProvider = StreamProvider<bool>(
+  (ref) => ref.watch(authRepositoryProvider).passwordRecoveryChanges,
+);
 
 /// Owns the current persisted auth session and authentication actions.
 class AuthController extends Notifier<AsyncValue<AuthUser?>> {
@@ -66,10 +73,27 @@ class AuthController extends Notifier<AsyncValue<AuthUser?>> {
     return ref.read(authRepositoryProvider).currentUser != null;
   }
 
-  Future<void> signOut() => _run(
-    () => ref.read(authRepositoryProvider).signOut(),
-    signedOutOnSuccess: true,
-  );
+  /// Sets a new password on the recovery session. Errors are rethrown as
+  /// typed app errors so the reset screen can surface them without losing
+  /// the signed-in state.
+  Future<void> updatePassword(String password) async {
+    try {
+      await ref.read(authRepositoryProvider).updatePassword(password);
+    } on Object catch (error) {
+      throw mapException(error);
+    }
+    state = AsyncData(ref.read(authRepositoryProvider).currentUser);
+  }
+
+  Future<void> signOut() => _run(() async {
+    // Drop last-known cached rows so the next account never sees them.
+    try {
+      await const LastKnownCache().clear();
+    } on Object {
+      // Cache cleanup is best effort.
+    }
+    await ref.read(authRepositoryProvider).signOut();
+  }, signedOutOnSuccess: true);
 
   Future<void> _run(
     Future<void> Function() action, {

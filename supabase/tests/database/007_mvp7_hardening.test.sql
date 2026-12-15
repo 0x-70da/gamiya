@@ -2,7 +2,7 @@
 
 begin;
 
-select plan(7);
+select plan(8);
 
 select ok(
   exists (select 1 from information_schema.columns
@@ -60,6 +60,14 @@ select ok(
 select ok(
   exists (select 1 from storage.buckets where id = 'app-releases' and public),
   'public app-releases bucket exists for the update manifest'
+);
+
+select ok(
+  exists (select 1 from pg_catalog.pg_proc p
+          join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+          where n.nspname = 'public' and p.proname = 'redispatch_notifications'
+            and p.prosrc like '%n.status = ''failed''%'),
+  'redispatch also selects stale failed rows with null next_attempt_at'
 );
 
 select * from finish();

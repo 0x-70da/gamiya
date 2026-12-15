@@ -17,6 +17,7 @@ import 'package:gamiya/features/profile/domain/user_profile.dart';
 import 'package:gamiya/features/profile/presentation/profile_controller.dart';
 import 'package:gamiya/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final class _FakeAuthRepository implements AuthRepository {
   final changes = StreamController<AuthUser?>.broadcast();
@@ -52,6 +53,17 @@ final class _FakeAuthRepository implements AuthRepository {
     user = AuthUser(id: 'user-id', email: email);
     changes.add(user);
   }
+
+  @override
+  Future<void> resetPassword(String email) async {}
+
+  @override
+  Stream<bool> get passwordRecoveryChanges async* {
+    yield false;
+  }
+
+  @override
+  Future<void> updatePassword(String password) async {}
 }
 
 final class _FakeProfileRepository implements ProfileRepository {
@@ -92,6 +104,9 @@ final class _FakeThemeRepository implements ThemePreferenceRepository {
 }
 
 void main() {
+  // Sign-out clears the last-known cache via SharedPreferences.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets('renders English login in LTR', (tester) async {
     await tester.pumpWidget(
       ProviderScope(

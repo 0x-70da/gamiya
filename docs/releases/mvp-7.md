@@ -14,20 +14,25 @@ operational hardening needed for real clients.
   loading states on Home.
 - **Privacy & account controls (Profile):** export all your personal data
   (JSON), a bundled privacy summary with optional hosted-policy link, and
-  account deletion (blocked while you organize an active gamiya; otherwise
-  your profile is anonymized and sign-in disabled).
+  account deletion (blocked while you organize an unfinished gamiya;
+  otherwise your profile is anonymized and sign-in disabled).
+- **Password reset:** “Forgot password?” on the login screen sends a reset
+  email; the link opens the app at a set-new-password screen.
 - **Updates:** the app checks a public update manifest on launch and offers
   a one-tap update prompt when a newer build exists.
-- **Push reliability:** failed deliveries retry with backoff (15m/1h/6h/24h)
-  via the hourly job; FCM quota/outage no longer loses notifications — rows
-  stay queued and the in-app center always works.
+- **Push reliability:** failed deliveries retry with backoff (15m/1h/6h/24h,
+  up to 5 attempts) via the hourly job, and stale pre-upgrade failures are
+  drained too. After the retry budget the row stays `failed` (push is
+  best-effort) but remains visible in the in-app notification center. If
+  FCM itself is not configured, retries continue hourly without consuming
+  attempts.
 - **Invite links:** shared invites can include a `com.gamiya.app://` link
   that opens the app with the code prefilled.
 - **Crash reporting:** Sentry is wired in and activates automatically when
   a DSN is configured for the build (no DSN = fully disabled).
 - **Ops:** production Supabase project provisioned from the same migration
-  files; weekly database backup workflow; release workflow now also builds
-  the signed appbundle for Google Play internal testing.
+  files; weekly encrypted database backup workflow; release workflow now
+  also builds the signed appbundle for Google Play internal testing.
 
 ## Test on an Android phone
 
@@ -39,12 +44,14 @@ operational hardening needed for real clients.
 3. Register a new account (forces the email-confirmation flow on production
    auth settings as configured), confirm via the email link (opens the app),
    and sign in.
-4. Profile: enable push notifications, export your data (JSON share sheet),
+4. Sign out, tap **Forgot password?** on the login screen, request a reset,
+   open the email link (opens the app), and set a new password.
+5. Profile: enable push notifications, export your data (JSON share sheet),
    open the privacy screen, and confirm the delete-account dialog appears
    (do not actually delete your test account unless intended).
-5. Walk a full gamiya (create → join → start → claim → confirm) with a second
+6. Walk a full gamiya (create → join → start → claim → confirm) with a second
    account; check Activity and Statement screens in Arabic and English.
-6. Kill connectivity (airplane mode) and reopen Home: cached gamiyas should
+7. Kill connectivity (airplane mode) and reopen Home: cached gamiyas should
    still display instead of an error.
 
 ## Backend

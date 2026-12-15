@@ -441,8 +441,10 @@ class _PrivacyAndDataSection extends ConsumerWidget {
     );
     if (confirmed != true || !context.mounted) return;
     try {
-      await ref.read(messagingCoordinatorProvider).handleSignOut();
+      // Delete first: if the server blocks it (e.g. active gamiya), the
+      // account stays signed in with push still registered.
       await ref.read(profileRepositoryProvider).deleteAccount();
+      await ref.read(messagingCoordinatorProvider).handleSignOut();
       await ref.read(authControllerProvider.notifier).signOut();
     } on Object catch (error) {
       if (context.mounted) {

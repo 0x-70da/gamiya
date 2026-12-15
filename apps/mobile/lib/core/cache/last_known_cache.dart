@@ -22,4 +22,15 @@ class LastKnownCache {
       return null;
     }
   }
+
+  /// Removes every entry written through this cache (used on sign-out so a
+  /// different account on the same device never sees cached rows).
+  Future<void> clear() async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final key in prefs.getKeys()) {
+      if (key.startsWith('gamiya-cache:')) {
+        await prefs.remove(key);
+      }
+    }
+  }
 }

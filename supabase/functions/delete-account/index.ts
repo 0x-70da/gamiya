@@ -12,15 +12,21 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
-/// Deletion is blocked while the user organizes any active gamiya.
-export function canDeleteAccount(activeOrganizerGamiyas: number): boolean {
-  return activeOrganizerGamiyas === 0;
+/// Deletion is blocked while the user organizes any unfinished (draft or
+/// active) gamiya: an active one would lose its organizer mid-flight, and a
+/// draft would be orphaned with no one able to manage or cancel it.
+export function canDeleteAccount(unfinishedOrganizerGamiyas: number): boolean {
+  return unfinishedOrganizerGamiyas === 0;
 }
 
 export async function handleRequest(
   req: Request,
   deps: DeleteAccountDeps,
 ): Promise<Response> {
+  if (req.method !== 'POST') {
+    return jsonResponse({ error: 'method_not_allowed' }, 405);
+  }
+
   const authHeader = req.headers.get('Authorization') ?? '';
   const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
   if (!bearer) return jsonResponse({ error: 'missing_authorization' }, 401);
@@ -32,7 +38,7 @@ export async function handleRequest(
     .from('gamiyas')
     .select('id', { count: 'exact', head: true })
     .eq('organizer_id', userId)
-    .eq('status', 'active');
+    .in('status', ['draft', 'active']);
   if (countError) return jsonResponse({ error: 'lookup_failed' }, 500);
   if (!canDeleteAccount(count ?? 0)) {
     return jsonResponse({ error: 'ACCOUNT_HAS_ACTIVE_GAMIYA' }, 409);
@@ -45,14 +51,33 @@ export async function handleRequest(
     .eq('id', userId);
   if (profileError) return jsonResponse({ error: 'anonymize_failed' }, 500);
 
-  await client.from('device_tokens').delete().eq('user_id', userId);
-  await client.from('notification_preferences').delete().eq('user_id', userId);
-  await client.from('notifications').delete().eq('user_id', userId);
+  // Check every cleanup write: a failure here must surface (and stay
+  // retryable) instead of silently leaving personal rows behind a ban.
+  const cleanupTables = [
+    'device_tokens',
+    'notification_preferences',
+    'notifications',
+  ] as const;
+  for (const table of cleanupTables) {
+    const { error: cleanupError } = await client
+      .from(table)
+      .delete()
+      .eq('user_id', userId);
+    if (cleanupError) return jsonResponse({ error: 'cleanup_failed' }, 500);
+  }
 
   const { error: banError } = await client.auth.admin.updateUserById(userId, {
     ban_duration: '876000h',
   });
   if (banError) return jsonResponse({ error: 'ban_failed' }, 500);
+
+  // Best effort: revoking sessions after the ban (banning first keeps the
+  // flow retryable if revocation hiccups). The client also signs out.
+  try {
+    await client.auth.admin.signOut(bearer, 'global');
+  } catch {
+    // Access tokens expire on their own; the ban blocks re-authentication.
+  }
 
   return jsonResponse({ deleted: true, anonymized: true });
 }

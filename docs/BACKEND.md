@@ -80,7 +80,8 @@ is not executable by API roles. Profile input is not used for authorization.
   shows connected / loading / error (with retry).
 - Arguments: none.
 - Returns: `text` — always `'pong'`.
-- Security: `security definer`, `set search_path = ''`, no table access.
+- Security: `security invoker` (MVP 7; constant response needs no definer
+  rights), `set search_path = ''`, no table access.
 - Grants: `revoke all ... from public`; `grant execute ... to anon, authenticated, service_role`.
 - Errors: none.
 - Since: MVP 0.
@@ -504,3 +505,103 @@ summary always available; PDFs embed the Tajawal font with English labels
 but Arabic names may render disconnected because the pure-Dart `pdf`
 package cannot shape joining letters — CSV keeps full fidelity, with
 fixed English machine-readable headers).
+
+## MVP 7 — Hardening & production
+
+### Environments
+
+The production project `Gamiya` (`bgiyzcwxoyphyjiwxeul`, eu-central-1) runs
+the same migration files as dev (applied with `supabase db push --remote`
+after `supabase link`); `send-push` and `delete-account` are deployed to
+both projects, and Vault holds the `supabase_url` / `service_role_key`
+dispatch secrets on each. Release builds target whichever project the
+`SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` repository variables point at.
+The `SUPABASE_SERVICE_ROLE_KEY` repository secret (used only by the release
+workflow's Storage upload step) must belong to that same project — a
+mismatch uploads the manifest to the wrong bucket.
+
+### Notification retry scheduling
+
+`public.notifications` gains `last_attempt_at` and `next_attempt_at`
+(timestamptz, nullable) plus a partial index on `next_attempt_at` for
+`pending`/`failed` rows. `public.redispatch_notifications(p_now)` is
+`security definer`, `set search_path = ''`, granted to `service_role` only;
+the hourly `gamiya-due-reminders` cron job calls it after
+`enqueue_due_reminders`. It re-posts up to 100 due rows (`pending`, or
+`failed` with a due `next_attempt_at`, or stale rows with a null
+`next_attempt_at` from before the retry columns existed) with
+`attempts < 5`. `send-push` stamps `last_attempt_at`/`next_attempt_at` on
+every outcome: success clears the schedule; failures back off
+15m/1h/6h/24h and stop after 5 attempts (the row stays `failed` and remains
+visible in the in-app notification center — push delivery is best-effort,
+the row is the record). Missing FCM configuration does **not** consume an
+attempt (retries hourly until the secret is fixed).
+
+### Personal-data export
+
+`public.my_data_export()` returns the caller's own data as one `jsonb`
+object: `exported_at`, `profile`, `memberships`, `contributions`,
+`notifications`, `device_token_count`, `preferences`. It is
+`security invoker`, `set search_path = ''`, identity from
+`(select auth.uid())` (raises `NOT_AUTHENTICATED` when signed out), revoked
+from `public`/`anon`/`service_role`, granted to `authenticated`. The email
+address lives in `auth.users` and is not included.
+
+### Account deletion (Edge Function)
+
+`supabase/functions/delete-account` (POST only, caller's user JWT):
+
+- `401` — missing/invalid authorization.
+- `409 ACCOUNT_HAS_ACTIVE_GAMIYA` — the caller still organizes an
+  unfinished (draft or active) gamiya; complete/cancel it first. (The code
+  name predates the draft block.)
+- `500` — `lookup_failed`, `anonymize_failed`, `cleanup_failed`,
+  `ban_failed`.
+- Otherwise: the profile is anonymized (`display_name = 'Deleted user'`,
+  `phone = null`), the caller's `device_tokens`,
+  `notification_preferences`, and `notifications` rows are deleted (every
+  write checked), the Auth user is banned for 100 years, and sessions are
+  revoked globally on a best-effort basis. Membership/contribution history
+  rows are kept (co-members' ledger integrity) under the anonymized name.
+  The client signs out locally after a successful deletion. Identity comes
+  only from the validated JWT — no client-supplied user id.
+
+### Update channel
+
+The public `app-releases` Storage bucket (no anon write policies in
+migrations; writes use the service-role key from the release workflow)
+holds the release APK and `version.json`:
+
+```json
+{"version_name": "0.7.0", "latest_build": 10, "apk_url": "https://<project>/storage/v1/object/public/app-releases/gamiya-mvp-7-arm64.apk"}
+```
+
+The app fetches `<SUPABASE_URL>/storage/v1/object/public/app-releases/version.json`
+on launch, offers the dialog only when `latest_build` exceeds the
+installed build and the user is signed in, and only accepts `apk_url`
+values on the manifest's own host under
+`/storage/v1/object/public/app-releases/` over HTTPS (loopback HTTP allowed
+for dev). Declining snoozes that build (`update-declined-build`).
+
+### Auth deep links
+
+Email confirmation and password reset both redirect to
+`com.gamiya.app://auth/confirm` (PKCE `code`; fragment tokens rejected).
+Both projects' Auth `uri_allow_list` include the scheme. A recovery link
+establishes a `passwordRecovery` session; the app routes it to the
+set-new-password screen (`/reset-password`), which calls
+`auth.updateUser(password: …)`. Invite links use
+`com.gamiya.app://auth/invite?code=…` (see `parseInviteCode`); signed-out
+taps stash the code and open join after sign-in.
+
+### Backups
+
+`.github/workflows/backup.yml` dumps the production database weekly with
+`pg_dump`, gzips and AES-256-CBC-encrypts it (passphrase:
+`BACKUP_ENCRYPTION_PASSPHRASE` secret), and uploads it as a 35-day
+artifact. Restore into a **fresh disposable project only** (apply
+migrations, then import): a plain `psql` replay of the full dump into a
+live Supabase project is not supported (managed schemas/roles/extensions).
+Point-in-time recovery needs a paid plan. Crash reporting: Sentry is wired
+behind the `SENTRY_DSN` dart-define (repo variable for release builds;
+empty disables; `sendDefaultPii = false`, traces sampled at 0.2).

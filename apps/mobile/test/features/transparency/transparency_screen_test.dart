@@ -152,6 +152,17 @@ final class _FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> handleDeepLink(Uri uri) async {}
+
+  @override
+  Future<void> resetPassword(String email) async {}
+
+  @override
+  Stream<bool> get passwordRecoveryChanges async* {
+    yield false;
+  }
+
+  @override
+  Future<void> updatePassword(String password) async {}
 }
 
 Future<void> _pump(

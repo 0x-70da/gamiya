@@ -2,10 +2,17 @@ name: Backup production database
 
 # Weekly logical backup (pg_dump) of the production Supabase database.
 # Requires the PRODUCTION_SUPABASE_DB_URL repo secret (direct connection
-# string from Dashboard -> Project Settings -> Database, port 5432).
-# Restore: download the artifact, then
-#   gunzip -c backup.sql.gz | psql "$PRODUCTION_SUPABASE_DB_URL"
-# (create a fresh project first; never overwrite a live project blindly).
+# string from Dashboard -> Project Settings -> Database, port 5432) and the
+# BACKUP_ENCRYPTION_PASSPHRASE repo secret (AES-256-CBC; losing it makes
+# every backup unrestorable).
+# Restore: download the artifact into a FRESH disposable project only:
+#   openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+#     -in backup.sql.gz.enc -pass env:BACKUP_ENCRYPTION_PASSPHRASE \
+#     | gunzip > backup.sql
+# Apply migrations to the fresh project, then import its public schema.
+# Never replay the full dump into a live project (Supabase-managed
+# schemas/roles/extensions such as auth, pg_cron, pg_net, vault are not
+# plain-psql restorable; full-instance recovery needs PITR/support).
 
 on:
   schedule:
@@ -22,11 +29,16 @@ jobs:
     timeout-minutes: 20
     env:
       PRODUCTION_SUPABASE_DB_URL: ${{ secrets.PRODUCTION_SUPABASE_DB_URL }}
+      BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
     steps:
-      - name: Fail fast without the database URL secret
+      - name: Fail fast without the database URL or passphrase secrets
         run: |
           if [[ -z "${PRODUCTION_SUPABASE_DB_URL:-}" ]]; then
             echo "::error::PRODUCTION_SUPABASE_DB_URL secret is not set. Add the production direct connection string (Dashboard -> Project Settings -> Database)."
+            exit 1
+          fi
+          if [[ -z "${BACKUP_ENCRYPTION_PASSPHRASE:-}" ]]; then
+            echo "::error::BACKUP_ENCRYPTION_PASSPHRASE secret is not set. Add the backup encryption passphrase (store a copy in your password manager)."
             exit 1
           fi
 
@@ -37,12 +49,17 @@ jobs:
           stamp="$(date -u +%Y%m%dT%H%M%SZ)"
           pg_dump "$PRODUCTION_SUPABASE_DB_URL" --no-owner --no-privileges \
             | gzip > "gamiya-backup-${stamp}.sql.gz"
-          ls -lh gamiya-backup-*.sql.gz
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 \
+            -in "gamiya-backup-${stamp}.sql.gz" \
+            -out "gamiya-backup-${stamp}.sql.gz.enc" \
+            -pass env:BACKUP_ENCRYPTION_PASSPHRASE
+          rm "gamiya-backup-${stamp}.sql.gz"
+          ls -lh gamiya-backup-*.sql.gz.enc
 
       - name: Upload backup artifact
         uses: actions/upload-artifact@v4
         with:
           name: gamiya-db-backup
-          path: gamiya-backup-*.sql.gz
+          path: gamiya-backup-*.sql.gz.enc
           if-no-files-found: error
           retention-days: 35

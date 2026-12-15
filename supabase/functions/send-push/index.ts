@@ -367,11 +367,14 @@ export async function handleRequest(req: Request, deps: HandlerDeps): Promise<Re
 
   const accessToken = await deps.getAccessToken();
   if (!accessToken) {
+    // Missing/broken FCM configuration is an operator problem, not a
+    // delivery attempt: retry hourly without burning the attempt budget,
+    // so fixing the secret later still delivers (backlog included).
     await deps.serviceClient.from('notifications').update({
       status: 'failed',
-      attempts: row.attempts + 1,
+      attempts: row.attempts,
       last_attempt_at: nowIso(),
-      next_attempt_at: nextAttemptAt(row.attempts + 1),
+      next_attempt_at: new Date(Date.now() + 60 * 60_000).toISOString(),
       last_error: 'fcm_not_configured',
     }).eq('id', row.id);
     return jsonResponse({ error: 'fcm_not_configured' }, 503);

@@ -54,6 +54,17 @@ final class _FakeAuthRepository({final Exception? failure})
     user = const AuthUser(id: 'user-id', email: 'person@example.com');
     changes.add(user);
   }
+
+  @override
+  Future<void> resetPassword(String email) async {}
+
+  @override
+  Stream<bool> get passwordRecoveryChanges async* {
+    yield false;
+  }
+
+  @override
+  Future<void> updatePassword(String password) async {}
 }
 
 void main() {

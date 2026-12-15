@@ -1,5 +1,6 @@
 import 'package:gamiya/features/auth/presentation/login_screen.dart';
 import 'package:gamiya/features/auth/presentation/register_screen.dart';
+import 'package:gamiya/features/auth/presentation/reset_password_screen.dart';
 import 'package:gamiya/features/contributions/presentation/round_detail_screen.dart';
 import 'package:gamiya/features/gamiyas/presentation/create_gamiya_screen.dart';
 import 'package:gamiya/features/gamiyas/presentation/gamiya_detail_screen.dart';
@@ -24,6 +25,8 @@ abstract final class AppRoutes {
   static const loginName = 'login';
   static const register = '/register';
   static const registerName = 'register';
+  static const resetPassword = '/reset-password';
+  static const resetPasswordName = 'reset-password';
   static const profile = '/profile';
   static const profileName = 'profile';
   static const privacy = '/privacy';
@@ -82,7 +85,10 @@ GoRouter createAppRouter({
     final isAuthPage =
         state.matchedLocation == AppRoutes.login ||
         state.matchedLocation == AppRoutes.register;
-    if (!authenticated && !isAuthPage) {
+    // The reset page is reachable signed-out (expired-link notice) and
+    // signed-in (recovery session): it handles both itself.
+    final isResetPage = state.matchedLocation == AppRoutes.resetPassword;
+    if (!authenticated && !isAuthPage && !isResetPage) {
       return AppRoutes.login;
     }
     if (authenticated && isAuthPage) {
@@ -109,6 +115,11 @@ GoRouter createAppRouter({
       builder: (context, state) => const RegisterScreen(),
     ),
     GoRoute(
+      path: AppRoutes.resetPassword,
+      name: AppRoutes.resetPasswordName,
+      builder: (context, state) => const ResetPasswordScreen(),
+    ),
+    GoRoute(
       path: AppRoutes.profile,
       name: AppRoutes.profileName,
       builder: (context, state) => const ProfileScreen(),
@@ -126,9 +137,8 @@ GoRouter createAppRouter({
     GoRoute(
       path: AppRoutes.joinGamiya,
       name: AppRoutes.joinGamiyaName,
-      builder: (context, state) => JoinGamiyaScreen(
-        initialCode: state.uri.queryParameters['code'],
-      ),
+      builder: (context, state) =>
+          JoinGamiyaScreen(initialCode: state.uri.queryParameters['code']),
     ),
     GoRoute(
       path: AppRoutes.gamiyaSchedule,

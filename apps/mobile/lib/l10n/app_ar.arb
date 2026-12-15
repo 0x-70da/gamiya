@@ -669,7 +669,7 @@
   "@deleteAccountBody": {"description": "Localized Gamiya app text: deleteAccountBody."},
   "deleteAccountAction": "حذف حسابي",
   "@deleteAccountAction": {"description": "Localized Gamiya app text: deleteAccountAction."},
-  "deleteAccountBlocked": "لا يمكنك حذف الحساب أثناء تنظيم جمعية نشطة. أكمل الجمعية أو ألغها أولاً.",
+  "deleteAccountBlocked": "لا يمكنك حذف الحساب أثناء تنظيم جمعية لم تكتمل بعد. أكملها أو ألغها أولاً.",
   "@deleteAccountBlocked": {"description": "Localized Gamiya app text: deleteAccountBlocked."},
   "exportMyDataAction": "تصدير بياناتي",
   "@exportMyDataAction": {"description": "Localized Gamiya app text: exportMyDataAction."},
@@ -678,5 +678,17 @@
   "privacySummaryTitle": "كيف نستخدم بياناتك",
   "@privacySummaryTitle": {"description": "Localized Gamiya app text: privacySummaryTitle."},
   "privacySummaryBody": "نخزّن اسمك وبريدك ورقم هاتفك الاختياري وتاريخ مساهماتك لتشغيل الجمعيات وعرض كشف الحساب لأعضائها. لا نبيع بياناتك ولا نستخدمها في الإعلانات. يمكنك تصدير بياناتك أو طلب حذفها من ملفك الشخصي في أي وقت.",
-  "@privacySummaryBody": {"description": "Localized Gamiya app text: privacySummaryBody."}
+  "@privacySummaryBody": {"description": "Localized Gamiya app text: privacySummaryBody."},
+  "resetPasswordAction": "نسيت كلمة المرور؟",
+  "@resetPasswordAction": {"description": "Localized Gamiya app text: resetPasswordAction."},
+  "resetPasswordSentBody": "إذا كان الحساب موجوداً، أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.",
+  "@resetPasswordSentBody": {"description": "Localized Gamiya app text: resetPasswordSentBody."},
+  "setPasswordTitle": "تعيين كلمة مرور جديدة",
+  "@setPasswordTitle": {"description": "Localized Gamiya app text: setPasswordTitle."},
+  "newPasswordLabel": "كلمة المرور الجديدة",
+  "@newPasswordLabel": {"description": "Localized Gamiya app text: newPasswordLabel."},
+  "setPasswordAction": "تحديث كلمة المرور",
+  "@setPasswordAction": {"description": "Localized Gamiya app text: setPasswordAction."},
+  "resetPasswordExpiredBody": "رابط إعادة التعيين غير صالح أو منتهٍ. اطلب رابطاً جديداً من شاشة تسجيل الدخول.",
+  "@resetPasswordExpiredBody": {"description": "Localized Gamiya app text: resetPasswordExpiredBody."}
 }
