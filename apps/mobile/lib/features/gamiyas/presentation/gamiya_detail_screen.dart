@@ -108,8 +108,29 @@ class _GamiyaDetailContent extends ConsumerWidget {
             icon: const Icon(Icons.calendar_month_outlined),
             label: Text(l10n.scheduleOpenAction),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 8),
         ],
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            OutlinedButton.icon(
+              key: const Key('gamiya-open-activity'),
+              onPressed: () =>
+                  context.push(AppRoutes.gamiyaActivityPath(gamiya.id)),
+              icon: const Icon(Icons.history),
+              label: Text(l10n.activityTitle),
+            ),
+            OutlinedButton.icon(
+              key: const Key('gamiya-open-statement'),
+              onPressed: () =>
+                  context.push(AppRoutes.gamiyaStatementPath(gamiya.id)),
+              icon: const Icon(Icons.account_balance_wallet_outlined),
+              label: Text(l10n.statementTitle),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
         Text(l10n.membersTitle, style: theme.textTheme.titleLarge),
         const SizedBox(height: 8),
         members.when(

@@ -8,6 +8,8 @@ import 'package:gamiya/features/gamiyas/presentation/join_gamiya_screen.dart';
 import 'package:gamiya/features/home/presentation/home_screen.dart';
 import 'package:gamiya/features/notifications/presentation/notification_center_screen.dart';
 import 'package:gamiya/features/profile/presentation/profile_screen.dart';
+import 'package:gamiya/features/transparency/presentation/activity_feed_screen.dart';
+import 'package:gamiya/features/transparency/presentation/statement_screen.dart';
 import 'package:gamiya/l10n/generated/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,6 +37,10 @@ abstract final class AppRoutes {
   static const gamiyaRoundName = 'gamiya-round';
   static const notifications = '/notifications';
   static const notificationsName = 'notifications';
+  static const gamiyaActivity = '/gamiyas/:gamiyaId/activity';
+  static const gamiyaActivityName = 'gamiya-activity';
+  static const gamiyaStatement = '/gamiyas/:gamiyaId/statement';
+  static const gamiyaStatementName = 'gamiya-statement';
 
   /// Route location for a gamiya details page.
   static String gamiyaDetailPath(String gamiyaId) => '/gamiyas/$gamiyaId';
@@ -42,6 +48,14 @@ abstract final class AppRoutes {
   /// Route location for a gamiya payout schedule.
   static String gamiyaSchedulePath(String gamiyaId) =>
       '/gamiyas/$gamiyaId/schedule';
+
+  /// Route location for a gamiya's activity feed.
+  static String gamiyaActivityPath(String gamiyaId) =>
+      '/gamiyas/$gamiyaId/activity';
+
+  /// Route location for a gamiya's member statement.
+  static String gamiyaStatementPath(String gamiyaId) =>
+      '/gamiyas/$gamiyaId/statement';
 
   /// Route location for one round's contribution ledger.
   static String gamiyaRoundPath(
@@ -111,6 +125,18 @@ GoRouter createAppRouter({
       name: AppRoutes.gamiyaScheduleName,
       builder: (context, state) =>
           GamiyaScheduleScreen(gamiyaId: state.pathParameters['gamiyaId']!),
+    ),
+    GoRoute(
+      path: AppRoutes.gamiyaActivity,
+      name: AppRoutes.gamiyaActivityName,
+      builder: (context, state) =>
+          ActivityFeedScreen(gamiyaId: state.pathParameters['gamiyaId']!),
+    ),
+    GoRoute(
+      path: AppRoutes.gamiyaStatement,
+      name: AppRoutes.gamiyaStatementName,
+      builder: (context, state) =>
+          StatementScreen(gamiyaId: state.pathParameters['gamiyaId']!),
     ),
     GoRoute(
       path: AppRoutes.notifications,

@@ -1174,6 +1174,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This activation link is invalid or expired. Sign in if your account is active, or create a new account.'**
   String get authLinkExpiredBody;
+
+  /// Localized Gamiya app text: activityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get activityTitle;
+
+  /// Localized Gamiya app text: activityEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity yet.'**
+  String get activityEmpty;
+
+  /// Localized Gamiya app text: activityLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load activity.'**
+  String get activityLoadError;
+
+  /// Localized Gamiya app text: statementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement'**
+  String get statementTitle;
+
+  /// Localized Gamiya app text: statementPaidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get statementPaidLabel;
+
+  /// Localized Gamiya app text: statementPendingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get statementPendingLabel;
+
+  /// Localized Gamiya app text: statementToReceiveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'To receive'**
+  String get statementToReceiveLabel;
+
+  /// Localized Gamiya app text: statementNextDueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due'**
+  String get statementNextDueLabel;
+
+  /// Localized Gamiya app text: statementShareAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Share summary'**
+  String get statementShareAction;
+
+  /// Localized Gamiya app text: statementSharePdfAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Share PDF'**
+  String get statementSharePdfAction;
+
+  /// Localized Gamiya app text: exportSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export ledger'**
+  String get exportSectionTitle;
+
+  /// Localized Gamiya app text: exportCsvAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get exportCsvAction;
+
+  /// Localized Gamiya app text: exportPdfAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Export PDF'**
+  String get exportPdfAction;
+
+  /// Localized Gamiya app text: activityGamiyaCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Gamiya created'**
+  String get activityGamiyaCreated;
+
+  /// Localized Gamiya app text: activityGamiyaDraftUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft updated'**
+  String get activityGamiyaDraftUpdated;
+
+  /// Localized Gamiya app text: activityInviteCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite created'**
+  String get activityInviteCreated;
+
+  /// Localized Gamiya app text: activityInviteRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite revoked'**
+  String get activityInviteRevoked;
+
+  /// Localized Gamiya app text: activityMemberJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'A member joined'**
+  String get activityMemberJoined;
+
+  /// Localized Gamiya app text: activityMemberLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'A member left'**
+  String get activityMemberLeft;
+
+  /// Localized Gamiya app text: activityMemberRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'A member was removed'**
+  String get activityMemberRemoved;
+
+  /// Localized Gamiya app text: activityGamiyaCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Gamiya cancelled'**
+  String get activityGamiyaCancelled;
+
+  /// Localized Gamiya app text: activityPayoutOrderUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout order saved'**
+  String get activityPayoutOrderUpdated;
+
+  /// Localized Gamiya app text: activityRandomDrawGenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'Random draw generated'**
+  String get activityRandomDrawGenerated;
+
+  /// Localized Gamiya app text: activityGamiyaStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Gamiya started'**
+  String get activityGamiyaStarted;
+
+  /// Localized Gamiya app text: activityContributionClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment claimed'**
+  String get activityContributionClaimed;
+
+  /// Localized Gamiya app text: activityContributionRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment rejected'**
+  String get activityContributionRejected;
+
+  /// Localized Gamiya app text: activityContributionConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment confirmed'**
+  String get activityContributionConfirmed;
+
+  /// Localized Gamiya app text: activityRoundCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Round completed'**
+  String get activityRoundCompleted;
+
+  /// Localized Gamiya app text: activityRoundActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'A new round started'**
+  String get activityRoundActivated;
+
+  /// Localized Gamiya app text: activityGamiyaCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Gamiya completed'**
+  String get activityGamiyaCompleted;
 }
 
 class _AppLocalizationsDelegate

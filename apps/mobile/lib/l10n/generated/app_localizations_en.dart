@@ -596,4 +596,94 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authLinkExpiredBody =>
       'This activation link is invalid or expired. Sign in if your account is active, or create a new account.';
+
+  @override
+  String get activityTitle => 'Activity';
+
+  @override
+  String get activityEmpty => 'No activity yet.';
+
+  @override
+  String get activityLoadError => 'Could not load activity.';
+
+  @override
+  String get statementTitle => 'Statement';
+
+  @override
+  String get statementPaidLabel => 'Paid';
+
+  @override
+  String get statementPendingLabel => 'Pending';
+
+  @override
+  String get statementToReceiveLabel => 'To receive';
+
+  @override
+  String get statementNextDueLabel => 'Next due';
+
+  @override
+  String get statementShareAction => 'Share summary';
+
+  @override
+  String get statementSharePdfAction => 'Share PDF';
+
+  @override
+  String get exportSectionTitle => 'Export ledger';
+
+  @override
+  String get exportCsvAction => 'Export CSV';
+
+  @override
+  String get exportPdfAction => 'Export PDF';
+
+  @override
+  String get activityGamiyaCreated => 'Gamiya created';
+
+  @override
+  String get activityGamiyaDraftUpdated => 'Draft updated';
+
+  @override
+  String get activityInviteCreated => 'Invite created';
+
+  @override
+  String get activityInviteRevoked => 'Invite revoked';
+
+  @override
+  String get activityMemberJoined => 'A member joined';
+
+  @override
+  String get activityMemberLeft => 'A member left';
+
+  @override
+  String get activityMemberRemoved => 'A member was removed';
+
+  @override
+  String get activityGamiyaCancelled => 'Gamiya cancelled';
+
+  @override
+  String get activityPayoutOrderUpdated => 'Payout order saved';
+
+  @override
+  String get activityRandomDrawGenerated => 'Random draw generated';
+
+  @override
+  String get activityGamiyaStarted => 'Gamiya started';
+
+  @override
+  String get activityContributionClaimed => 'Payment claimed';
+
+  @override
+  String get activityContributionRejected => 'Payment rejected';
+
+  @override
+  String get activityContributionConfirmed => 'Payment confirmed';
+
+  @override
+  String get activityRoundCompleted => 'Round completed';
+
+  @override
+  String get activityRoundActivated => 'A new round started';
+
+  @override
+  String get activityGamiyaCompleted => 'Gamiya completed';
 }
