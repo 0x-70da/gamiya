@@ -2,6 +2,23 @@
 
 Short, ADR-style notes for non-obvious choices. Newest entries at the top.
 
+## MVP 6 session — Email confirmation deep-link UX (pre-slice fix)
+
+- **Decision:** sign-up passes `emailRedirectTo: com.gamiya.app://auth/confirm`;
+  the dev project's Auth `uri_allow_list` now includes that URL (Management
+  API `PATCH /config/auth`, verified by re-reading config); the app handles
+  the link via `app_links` + `auth.getSessionFromUrl`, falling back to the
+  login screen with an "expired link" notice. Registration shows a
+  check-your-email panel whenever sign-up succeeds without a session.
+- **Why:** the dev project has `mailer_autoconfirm = false` and an empty
+  allowlist with `site_url = http://localhost:3000`, so confirmation links
+  landed on a browser error page and the app gave no feedback after
+  registering. Accounts created before this change hold older links pointing
+  at localhost; they need a fresh confirmation email (re-register).
+- **Scope note:** this auth fix was explicitly requested alongside MVP 6 and
+  is shipped as the first slice of the MVP 6 branch; everything after it is
+  MVP 6 scope only.
+
 ## MVP 5 — Notifications & reminders plan
 
 - **Skills/tools:** `find-skills` located Flutter FCM candidates; installed

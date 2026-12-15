@@ -574,4 +574,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String notifOverdueOrganizerBody(String gamiya) {
     return 'توجد مساهمة مستحقة لم تُؤكَّد بعد في «$gamiya».';
   }
+
+  @override
+  String get registerEmailSentTitle => 'تحقق من بريدك الإلكتروني';
+
+  @override
+  String registerEmailSentBody(String email) {
+    return 'أرسلنا رابط تأكيد إلى $email. افتح الرابط في بريدك لتفعيل حسابك، ثم سجّل الدخول.';
+  }
+
+  @override
+  String get authLinkExpiredTitle => 'انتهت صلاحية الرابط';
+
+  @override
+  String get authLinkExpiredBody =>
+      'رابط التفعيل غير صالح أو منتهٍ. سجّل الدخول إن كان حسابك مفعّلاً، أو أنشئ حساباً جديداً.';
 }

@@ -82,7 +82,9 @@ GoRouter createAppRouter({
     GoRoute(
       path: AppRoutes.login,
       name: AppRoutes.loginName,
-      builder: (context, state) => const LoginScreen(),
+      builder: (context, state) => LoginScreen(
+        showLinkExpired: state.uri.queryParameters['auth_error'] == '1',
+      ),
     ),
     GoRoute(
       path: AppRoutes.register,

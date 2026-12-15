@@ -1150,6 +1150,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An overdue contribution is still unconfirmed in “{gamiya}”.'**
   String notifOverdueOrganizerBody(String gamiya);
+
+  /// Title shown after registration when email confirmation is pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get registerEmailSentTitle;
+
+  /// Body shown after registration when email confirmation is pending.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a confirmation link to {email}. Open it to activate your account, then sign in.'**
+  String registerEmailSentBody(String email);
+
+  /// Shown when an auth deep link is invalid or expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Link expired'**
+  String get authLinkExpiredTitle;
+
+  /// Body shown when an auth deep link is invalid or expired.
+  ///
+  /// In en, this message translates to:
+  /// **'This activation link is invalid or expired. Sign in if your account is active, or create a new account.'**
+  String get authLinkExpiredBody;
 }
 
 class _AppLocalizationsDelegate

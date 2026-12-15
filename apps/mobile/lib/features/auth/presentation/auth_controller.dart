@@ -51,6 +51,17 @@ class AuthController extends Notifier<AsyncValue<AuthUser?>> {
         .signUp(email: email, password: password, displayName: displayName),
   );
 
+  /// Handles an email-confirmation deep link. Returns true when a session
+  /// was established; the auth stream then drives router redirects.
+  Future<bool> handleDeepLink(Uri uri) async {
+    try {
+      await ref.read(authRepositoryProvider).handleDeepLink(uri);
+      return ref.read(authRepositoryProvider).currentUser != null;
+    } on Object {
+      return false;
+    }
+  }
+
   Future<void> signOut() => _run(
     () => ref.read(authRepositoryProvider).signOut(),
     signedOutOnSuccess: true,

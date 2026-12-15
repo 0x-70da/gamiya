@@ -586,5 +586,13 @@
   "notifOverdueOrganizerTitle": "مساهمة متأخرة",
   "@notifOverdueOrganizerTitle": {"description": "Notification title: overdue contribution."},
   "notifOverdueOrganizerBody": "توجد مساهمة مستحقة لم تُؤكَّد بعد في «{gamiya}».",
-  "@notifOverdueOrganizerBody": {"description": "Notification body: overdue contribution.", "placeholders": {"gamiya": {"type": "String"}}}
+  "@notifOverdueOrganizerBody": {"description": "Notification body: overdue contribution.", "placeholders": {"gamiya": {"type": "String"}}},
+  "registerEmailSentTitle": "تحقق من بريدك الإلكتروني",
+  "@registerEmailSentTitle": {"description": "Title shown after registration when email confirmation is pending."},
+  "registerEmailSentBody": "أرسلنا رابط تأكيد إلى {email}. افتح الرابط في بريدك لتفعيل حسابك، ثم سجّل الدخول.",
+  "@registerEmailSentBody": {"description": "Body shown after registration when email confirmation is pending.", "placeholders": {"email": {"type": "String"}}},
+  "authLinkExpiredTitle": "انتهت صلاحية الرابط",
+  "@authLinkExpiredTitle": {"description": "Shown when an auth deep link is invalid or expired."},
+  "authLinkExpiredBody": "رابط التفعيل غير صالح أو منتهٍ. سجّل الدخول إن كان حسابك مفعّلاً، أو أنشئ حساباً جديداً.",
+  "@authLinkExpiredBody": {"description": "Body shown when an auth deep link is invalid or expired."}
 }

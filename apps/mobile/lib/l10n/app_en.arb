@@ -586,5 +586,13 @@
   "notifOverdueOrganizerTitle": "Overdue contribution",
   "@notifOverdueOrganizerTitle": {"description": "Notification title: overdue contribution."},
   "notifOverdueOrganizerBody": "An overdue contribution is still unconfirmed in “{gamiya}”.",
-  "@notifOverdueOrganizerBody": {"description": "Notification body: overdue contribution.", "placeholders": {"gamiya": {"type": "String"}}}
+  "@notifOverdueOrganizerBody": {"description": "Notification body: overdue contribution.", "placeholders": {"gamiya": {"type": "String"}}},
+  "registerEmailSentTitle": "Check your email",
+  "@registerEmailSentTitle": {"description": "Title shown after registration when email confirmation is pending."},
+  "registerEmailSentBody": "We sent a confirmation link to {email}. Open it to activate your account, then sign in.",
+  "@registerEmailSentBody": {"description": "Body shown after registration when email confirmation is pending.", "placeholders": {"email": {"type": "String"}}},
+  "authLinkExpiredTitle": "Link expired",
+  "@authLinkExpiredTitle": {"description": "Shown when an auth deep link is invalid or expired."},
+  "authLinkExpiredBody": "This activation link is invalid or expired. Sign in if your account is active, or create a new account.",
+  "@authLinkExpiredBody": {"description": "Body shown when an auth deep link is invalid or expired."}
 }

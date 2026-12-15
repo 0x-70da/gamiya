@@ -581,4 +581,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String notifOverdueOrganizerBody(String gamiya) {
     return 'An overdue contribution is still unconfirmed in “$gamiya”.';
   }
+
+  @override
+  String get registerEmailSentTitle => 'Check your email';
+
+  @override
+  String registerEmailSentBody(String email) {
+    return 'We sent a confirmation link to $email. Open it to activate your account, then sign in.';
+  }
+
+  @override
+  String get authLinkExpiredTitle => 'Link expired';
+
+  @override
+  String get authLinkExpiredBody =>
+      'This activation link is invalid or expired. Sign in if your account is active, or create a new account.';
 }

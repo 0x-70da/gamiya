@@ -8,7 +8,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const new({super.key});
+  const new({super.key, this.showLinkExpired = false});
+
+  /// Shows the expired-confirmation-link notice (set via deep-link failure).
+  final bool showLinkExpired;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -77,6 +80,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             : null,
                         onFieldSubmitted: (_) => _submit(),
                       ),
+                      if (widget.showLinkExpired) ...[
+                        const SizedBox(height: 16),
+                        const _LinkExpiredNotice(),
+                      ],
                       if (error != null) ...[
                         const SizedBox(height: 16),
                         _AuthErrorMessage(error: error),
@@ -149,6 +156,33 @@ class _AuthErrorMessage extends StatelessWidget {
       key: const Key('auth-error'),
       style: TextStyle(color: Theme.of(context).colorScheme.error),
       textAlign: TextAlign.center,
+    );
+  }
+}
+
+/// Shown when an email-confirmation deep link could not be exchanged.
+class _LinkExpiredNotice extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        Icon(Icons.link_off, color: theme.colorScheme.error),
+        const SizedBox(height: 8),
+        Text(
+          l10n.authLinkExpiredTitle,
+          key: const Key('auth-link-expired'),
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: theme.colorScheme.error,
+          ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 4),
+        Text(l10n.authLinkExpiredBody, textAlign: TextAlign.center),
+      ],
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:gamiya/core/errors/app_error_mapper.dart';
 import 'package:gamiya/features/auth/data/supabase_auth_data_source.dart';
 import 'package:gamiya/features/auth/domain/auth_repository.dart';
 import 'package:gamiya/features/auth/domain/auth_user.dart';
@@ -31,6 +32,15 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() => _dataSource.signOut();
+
+  @override
+  Future<void> handleDeepLink(Uri uri) async {
+    try {
+      await _dataSource.handleDeepLink(uri);
+    } on Object catch (error) {
+      throw mapException(error);
+    }
+  }
 
   static AuthUser? _mapUser(AuthUser? user) => user;
 }
