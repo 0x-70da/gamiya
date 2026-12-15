@@ -480,12 +480,14 @@ revoke execute from `public`/`anon`/`service_role`, and grant execute to
 
 | RPC                                                                                     | Contract                                                                                                                                                                                                                                                                                                                                 |
 | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `activity_feed(p_gamiya_id, p_before_created_at, p_before_id, p_limit)`                 | Members only. Returns one keyset page of `activity_events` for the gamiya, newest first: `id, gamiya_id, actor_id, actor_name, event_type, payload, created_at`. Pass the last row's `(created_at, id)` as the cursor for the next page; `p_limit` defaults to 30 and is clamped to 1–100. |
+| `activity_feed(p_gamiya_id, p_before_created_at, p_before_id, p_limit)`                 | Members only. Returns one keyset page of `activity_events` for the gamiya, newest first: `id, gamiya_id, actor_id, actor_name, event_type, payload, created_at`. Pass the last row's `(created_at, id)` as the cursor for the next page (both halves required, else `INVALID_CURSOR`); `p_limit` defaults to 30, values above 100 clamp to 100, values below 1 raise `INVALID_LIMIT`. |
 | `member_statement(p_gamiya_id)`                                                         | Members only. One row per current member: `user_id, display_name, role, paid_count, paid_amount, pending_count, pending_amount, to_receive_count, to_receive_amount, next_receive_due`. Paid = confirmed contributions; pending = pending + claimed; to-receive = rounds naming the member that are not completed. Amounts are bigint piasters. |
 | `ledger_export(p_gamiya_id)`                                                            | Organizer only (`NOT_ORGANIZER`). Every contribution joined with its round: `round_number, due_date, payer_id, payer_name, recipient_id, recipient_name, amount, status, claimed_at, confirmed_at`, ordered by round then payer. The client renders CSV/PDF from these rows. |
 
 The activity feed is the existing append-only `activity_events` table — no
 new tables in MVP 6. The mobile statement/export screens build CSV and PDF
 client-side from `ledger_export` rows; sharing uses `share_plus` (text
-summary always available; PDF uses English labels because the pure-Dart
-`pdf` package cannot shape Arabic text — CSV keeps full fidelity).
+summary always available; PDFs embed the Tajawal font with English labels
+but Arabic names may render disconnected because the pure-Dart `pdf`
+package cannot shape joining letters — CSV keeps full fidelity, with
+fixed English machine-readable headers).

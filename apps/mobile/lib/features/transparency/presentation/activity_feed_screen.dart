@@ -49,6 +49,9 @@ class _ActivityFeedScreenState extends ConsumerState<ActivityFeedScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final feed = ref.watch(activityFeedProvider(widget.gamiyaId));
+    final notifier = ref.read(activityFeedProvider(widget.gamiyaId).notifier);
+    final items = feed.asData?.value.items ?? const [];
+    final loadError = feed.asData?.value.loadMoreError ?? feed.asError?.error;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.activityTitle)),
@@ -58,63 +61,81 @@ class _ActivityFeedScreenState extends ConsumerState<ActivityFeedScreen> {
             ref.invalidate(activityFeedProvider(widget.gamiyaId));
             await ref.read(activityFeedProvider(widget.gamiyaId).future);
           },
-          child: feed.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => ListView(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    children: [
-                      const Icon(Icons.error_outline, size: 48),
-                      const SizedBox(height: 12),
-                      Text(
-                        error is AppError
-                            ? error.localizedMessage(l10n)
-                            : l10n.activityLoadError,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 8),
-                      TextButton.icon(
-                        onPressed: () => ref.invalidate(
-                          activityFeedProvider(widget.gamiyaId),
-                        ),
-                        icon: const Icon(Icons.refresh),
-                        label: Text(l10n.retry),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            data: (items) {
-              if (items.isEmpty) {
-                return ListView(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        children: [
-                          const Icon(Icons.history, size: 48),
-                          const SizedBox(height: 12),
-                          Text(l10n.activityEmpty),
-                        ],
-                      ),
-                    ),
-                  ],
-                );
-              }
-              return ListView.builder(
-                controller: _scrollController,
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 24),
-                itemCount: items.length,
-                itemBuilder: (context, index) =>
-                    _ActivityTile(item: items[index], l10n: l10n),
-              );
-            },
-          ),
+          child: _buildBody(context, l10n, items, loadError, notifier),
         ),
       ),
+    );
+  }
+
+  Widget _buildBody(
+    BuildContext context,
+    AppLocalizations l10n,
+    List<ActivityFeedItem> items,
+    Object? loadError,
+    ActivityFeed notifier,
+  ) {
+    if (items.isEmpty) {
+      if (loadError != null) {
+        return ListView(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  const Icon(Icons.error_outline, size: 48),
+                  const SizedBox(height: 12),
+                  Text(
+                    loadError is AppError
+                        ? loadError.localizedMessage(l10n)
+                        : l10n.activityLoadError,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton.icon(
+                    onPressed: () =>
+                        ref.invalidate(activityFeedProvider(widget.gamiyaId)),
+                    icon: const Icon(Icons.refresh),
+                    label: Text(l10n.retry),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      }
+      return ListView(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                const Icon(Icons.history, size: 48),
+                const SizedBox(height: 12),
+                Text(l10n.activityEmpty),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    return ListView.builder(
+      controller: _scrollController,
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 24),
+      itemCount: items.length + (loadError != null ? 1 : 0),
+      itemBuilder: (context, index) {
+        if (index == items.length) {
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: TextButton.icon(
+              key: const Key('activity-load-more-retry'),
+              onPressed: () => unawaited(notifier.loadMore()),
+              icon: const Icon(Icons.refresh),
+              label: Text(l10n.retry),
+            ),
+          );
+        }
+        return _ActivityTile(item: items[index], l10n: l10n);
+      },
     );
   }
 }
@@ -129,7 +150,7 @@ class _ActivityTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final date = MaterialLocalizations.of(context)
-        .formatMediumDate(item.createdAt);
+        .formatMediumDate(item.createdAt.toLocal());
     final icon = switch (item.eventType) {
       'member_joined' => Icons.person_add_outlined,
       'contribution_claimed' => Icons.how_to_reg_outlined,

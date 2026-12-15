@@ -36,8 +36,17 @@ String _date(DateTime date) =>
     '${date.day.toString().padLeft(2, '0')}';
 
 String _quote(String value) {
-  if (!value.contains(',') && !value.contains('"') && !value.contains('\n')) {
-    return value;
+  var field = value;
+  // Neutralize spreadsheet formula injection from user-controlled names.
+  if (field.isNotEmpty &&
+      const {'=', '+', '-', '@', '\t', '\r'}.contains(field[0])) {
+    field = "'$field";
   }
-  return '"${value.replaceAll('"', '""')}"';
+  if (!field.contains(',') &&
+      !field.contains('"') &&
+      !field.contains('\n') &&
+      !field.contains('\r')) {
+    return field;
+  }
+  return '"${field.replaceAll('"', '""')}"';
 }

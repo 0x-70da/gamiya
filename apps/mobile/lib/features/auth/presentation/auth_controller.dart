@@ -56,10 +56,10 @@ class AuthController extends Notifier<AsyncValue<AuthUser?>> {
   Future<bool> handleDeepLink(Uri uri) async {
     try {
       await ref.read(authRepositoryProvider).handleDeepLink(uri);
-      return ref.read(authRepositoryProvider).currentUser != null;
     } on Object {
-      return false;
+      // Fall through: a concurrent/earlier exchange may have succeeded.
     }
+    return ref.read(authRepositoryProvider).currentUser != null;
   }
 
   Future<void> signOut() => _run(

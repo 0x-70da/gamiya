@@ -13,6 +13,14 @@ part 'transparency_providers.g.dart';
 TransparencyRepository transparencyRepository(Ref ref) =>
     SupabaseTransparencyRepository(ref.watch(supabaseClientProvider));
 
+/// Immutable feed state: loaded [items] plus the last page-load error.
+class ActivityFeedState {
+  const new({this.items = const [], this.loadMoreError});
+
+  final List<ActivityFeedItem> items;
+  final Object? loadMoreError;
+}
+
 /// Paginated activity feed for one gamiya (keyset cursor held in state).
 @riverpod
 class ActivityFeed extends _$ActivityFeed {
@@ -21,21 +29,27 @@ class ActivityFeed extends _$ActivityFeed {
   List<ActivityFeedItem> _items = [];
   bool _hasMore = true;
   bool _loadingMore = false;
+  int _generation = 0;
 
   @override
-  Future<List<ActivityFeedItem>> build(String gamiyaId) async {
+  Future<ActivityFeedState> build(String gamiyaId) async {
+    final generation = ++_generation;
     final page = await ref
         .watch(transparencyRepositoryProvider)
         .fetchFeedPage(gamiyaId);
+    if (generation != _generation) return ActivityFeedState(items: _items);
     _items = page;
     _hasMore = page.length == _pageSize;
-    return page;
+    return ActivityFeedState(items: page);
   }
 
   /// Appends the next keyset page. No-op when exhausted or already loading.
+  /// On failure the loaded items remain in state with the error recorded so
+  /// the screen can offer an inline retry.
   Future<void> loadMore() async {
     if (_loadingMore || !_hasMore || _items.isEmpty) return;
     _loadingMore = true;
+    final generation = _generation;
     try {
       final last = _items.last;
       final page = await ref
@@ -45,11 +59,16 @@ class ActivityFeed extends _$ActivityFeed {
             cursorCreatedAt: last.createdAt,
             cursorId: last.id,
           );
+      if (generation != _generation) return;
       _items = [..._items, ...page];
       _hasMore = page.length == _pageSize;
-      state = AsyncData(_items);
-    } on Object catch (error, stackTrace) {
-      state = AsyncError(error, stackTrace);
+      state = AsyncData(ActivityFeedState(items: _items));
+    } on Object catch (error) {
+      if (generation == _generation) {
+        state = AsyncData(
+          ActivityFeedState(items: _items, loadMoreError: error),
+        );
+      }
     } finally {
       _loadingMore = false;
     }

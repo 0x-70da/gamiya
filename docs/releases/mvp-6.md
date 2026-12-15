@@ -46,8 +46,9 @@ The mobile app uses only public values; never add a service key to the phone.
 
 ## Known limitations
 
-- PDF exports use English labels (the pure-Dart PDF library cannot shape
-  Arabic text); the shared text summary and CSV are fully localized.
+- PDF exports use English labels and Arabic names may render with
+  disconnected letters (the pure-Dart PDF library cannot shape Arabic
+  joining); the shared text summary and CSV are fully correct.
 - Automated BrowserStack App Automate execution is not configured in the repo;
   the Flutter integration flow is checked in separately. Real-device
   exploratory testing status is reported with the MVP run.

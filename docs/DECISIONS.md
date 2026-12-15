@@ -27,10 +27,16 @@ Short, ADR-style notes for non-obvious choices. Newest entries at the top.
   share text/PDF, organizer CSV/PDF export) + widget/unit tests → release.
 - **Decisions:** feed/statement/export are `security invoker` RPCs (RLS +
   explicit membership/organizer checks) rather than security-definer views;
-  keyset cursor is the `(created_at, id)` pair. PDF export uses English
-  labels (the `pdf` package cannot shape Arabic); the shared text summary
-  and CSV are fully localized. Skills: supabase + Postgres best-practices
-  for the RPCs, Flutter/Dart skills for the feed screens and export builders.
+  keyset cursor is the `(created_at, id)` pair. PDF export embeds the Tajawal
+  font with English labels (the `pdf` package cannot shape joining Arabic
+  letters, so Arabic names may appear disconnected there); the shared text
+  summary and CSV are fully localized. Skills: supabase + Postgres
+  best-practices for the RPCs, Flutter/Dart skills for the feed screens and
+  export builders.
+- **Review fixes:** single deep-link exchanger (SDK detection disabled,
+  PKCE-code-only links, manual handler dedupes), CSV formula-injection
+  guard, feed page-error retention with generation guard, cursor
+  both-or-neither validation, ledger ordering tie-breaker.
 
 ## MVP 5 — Notifications & reminders plan
 

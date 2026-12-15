@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamiya/core/errors/app_error.dart';
 import 'package:gamiya/features/auth/domain/auth_repository.dart';
 import 'package:gamiya/features/auth/domain/auth_user.dart';
 import 'package:gamiya/features/auth/presentation/auth_controller.dart';
@@ -16,6 +17,7 @@ import 'package:gamiya/features/transparency/presentation/export_builders.dart';
 import 'package:gamiya/features/transparency/presentation/statement_screen.dart';
 import 'package:gamiya/features/transparency/presentation/transparency_providers.dart';
 import 'package:gamiya/l10n/generated/app_localizations.dart';
+import 'package:gamiya/l10n/generated/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _gamiyaId = 'group-id';
@@ -44,12 +46,16 @@ ActivityFeedItem _event(int n) => ActivityFeedItem(
 );
 
 final class _FakeTransparencyRepository implements TransparencyRepository {
-  new({this.pages = const [], this.statementRows = const []})
-    : ledgerRows = const [];
+  new({
+    this.pages = const [],
+    this.statementRows = const [],
+    this.throwOnSecondPage = false,
+  }) : ledgerRows = const [];
 
   final List<List<ActivityFeedItem>> pages;
   final List<MemberStatementRow> statementRows;
   final List<LedgerRow> ledgerRows;
+  final bool throwOnSecondPage;
   int _pageIndex = 0;
 
   @override
@@ -59,6 +65,10 @@ final class _FakeTransparencyRepository implements TransparencyRepository {
     String? cursorId,
     int limit = 30,
   }) async {
+    if (throwOnSecondPage && _pageIndex == 1) {
+      _pageIndex++;
+      throw const NetworkError();
+    }
     if (_pageIndex >= pages.length) return const [];
     return pages[_pageIndex++];
   }
@@ -115,8 +125,11 @@ final class _FakeGamiyaRepository implements GamiyaRepository {
 }
 
 final class _FakeAuthRepository implements AuthRepository {
+  new([this.userId = _userId]);
+  final String userId;
+
   @override
-  AuthUser? get currentUser => const AuthUser(id: _userId);
+  AuthUser? get currentUser => AuthUser(id: userId);
 
   @override
   Stream<AuthUser?> get authChanges => const Stream.empty();
@@ -145,6 +158,8 @@ Future<void> _pump(
   WidgetTester tester, {
   required Widget home,
   required TransparencyRepository repository,
+  Locale locale = const Locale('en'),
+  String userId = _userId,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -152,10 +167,10 @@ Future<void> _pump(
       overrides: [
         transparencyRepositoryProvider.overrideWithValue(repository),
         gamiyaRepositoryProvider.overrideWithValue(_FakeGamiyaRepository()),
-        authRepositoryProvider.overrideWithValue(_FakeAuthRepository()),
+        authRepositoryProvider.overrideWithValue(_FakeAuthRepository(userId)),
       ],
       child: MaterialApp(
-        locale: const Locale('en'),
+        locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: const [
           AppLocalizations.delegate,
@@ -268,4 +283,107 @@ void main() {
     expect(bytes.length, greaterThan(100));
     expect(String.fromCharCodes(bytes.take(4)), '%PDF');
   });
+
+  testWidgets('feed keeps loaded items and offers retry after a page error', (
+    tester,
+  ) async {
+    final firstPage = [for (var i = 0; i < 30; i++) _event(i)];
+    await _pump(
+      tester,
+      home: const ActivityFeedScreen(gamiyaId: _gamiyaId),
+      repository: _FakeTransparencyRepository(
+        pages: [firstPage],
+        throwOnSecondPage: true,
+      ),
+    );
+
+    expect(find.byKey(const Key('activity-event-0')), findsOneWidget);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -4000));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(find.byKey(const Key('activity-load-more-retry')), findsOneWidget);
+  });
+
+  testWidgets(
+    'statement and feed render in Arabic RTL without export for members',
+    (tester) async {
+      await _pump(
+        tester,
+        locale: const Locale('ar'),
+        userId: 'someone-else',
+        home: const StatementScreen(gamiyaId: _gamiyaId),
+        repository: _FakeTransparencyRepository(
+          statementRows: [
+            const MemberStatementRow(
+              userId: 'someone-else',
+              displayName: 'عضو',
+              role: 'member',
+              paidCount: 0,
+              paidAmount: 0,
+              pendingCount: 3,
+              pendingAmount: 37650,
+              toReceiveCount: 0,
+              toReceiveAmount: 0,
+            ),
+          ],
+        ),
+      );
+
+      expect(find.text('كشف الحساب'), findsOneWidget);
+      expect(
+        Directionality.of(tester.element(find.text('كشف الحساب'))),
+        TextDirection.rtl,
+      );
+      expect(find.byKey(const Key('export-csv')), findsNothing);
+      expect(find.byKey(const Key('statement-share')), findsOneWidget);
+    },
+  );
+
+  test('ledger CSV neutralizes formula-leading and CR fields', () {
+    final csv = buildLedgerCsv([
+      LedgerRow(
+        roundNumber: 1,
+        dueDate: DateTime(2027, 1, 15),
+        payerId: 'p1',
+        payerName: '=HYPERLINK("http://bad")',
+        recipientId: 'r1',
+        recipientName: 'Alex\rBob',
+        amount: 100,
+        status: 'pending',
+      ),
+    ]);
+
+    expect(csv, contains("'=HYPERLINK"));
+    expect(csv, contains('"Alex\rBob"'));
+  });
+
+  test('statement summary text lists localized totals', () {
+    final summary = buildStatementSummaryText(
+      l10n: _enL10n(),
+      gamiyaName: 'Savings Circle',
+      rows: const [
+        MemberStatementRow(
+          userId: _userId,
+          displayName: 'Organizer',
+          role: 'organizer',
+          paidCount: 1,
+          paidAmount: 12550,
+          pendingCount: 2,
+          pendingAmount: 25100,
+          toReceiveCount: 1,
+          toReceiveAmount: 12550,
+        ),
+      ],
+    );
+
+    expect(summary, contains('Savings Circle'));
+    expect(summary, contains('Organizer'));
+    expect(summary, contains('EGP 125.50'));
+    expect(summary, contains('Paid'));
+  });
 }
+
+AppLocalizations _enL10n() => AppLocalizationsEn();

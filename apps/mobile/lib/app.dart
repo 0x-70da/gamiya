@@ -64,13 +64,19 @@ class _GamiyaAppState extends ConsumerState<GamiyaApp> {
   final _appLinks = AppLinks();
   StreamSubscription<Uri>? _linkSubscription;
 
+  final _handledLinks = <String>{};
+
   Future<void> _handleAuthLink(Uri uri) async {
     if (!isAuthRedirectUri(uri)) return;
+    // Initial-link and stream can both deliver the same URI: exchange once.
+    if (!_handledLinks.add(uri.toString())) return;
     final established = await ref
         .read(authControllerProvider.notifier)
         .handleDeepLink(uri);
     if (!mounted) return;
-    if (!established) {
+    final signedIn =
+        established || ref.read(authRepositoryProvider).currentUser != null;
+    if (!signedIn) {
       _router.go('${AppRoutes.login}?auth_error=1');
     }
   }

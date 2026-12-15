@@ -88,6 +88,20 @@ void main() {
       expect(find.text(config.networkError), findsOneWidget);
     });
 
+    testWidgets(
+      'login shows the expired-link notice (${config.locale.languageCode})',
+      (tester) async {
+        await _pumpScreen(
+          tester,
+          locale: config.locale,
+          screen: const LoginScreen(showLinkExpired: true),
+          repository: _FakeAuthRepository()..action = () async {},
+        );
+
+        expect(find.byKey(const Key('auth-link-expired')), findsOneWidget);
+      },
+    );
+
     testWidgets('registration loading/error (${config.locale.languageCode})', (
       tester,
     ) async {

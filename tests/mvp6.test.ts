@@ -187,6 +187,7 @@ describe('MVP 6 transparency', () => {
       .eq('gamiya_id', gamiyaId);
 
     const seen: string[] = [];
+    const seenCreatedAt: string[] = [];
     let cursor: { created_at: string; id: string } | null = null;
     for (;;) {
       const { data: page, error } = await memberOne.client.rpc('activity_feed', {
@@ -198,13 +199,18 @@ describe('MVP 6 transparency', () => {
       expect(error).toBeNull();
       const rows: { id: string; created_at: string }[] = page ?? [];
       if (rows.length === 0) break;
-      for (const row of rows) seen.push(row.id);
+      for (const row of rows) {
+        seen.push(row.id);
+        seenCreatedAt.push(row.created_at);
+      }
       const last = rows[rows.length - 1];
       cursor = { created_at: last?.created_at ?? '', id: last?.id ?? '' };
       if (rows.length < 2) break;
     }
     expect(seen.length).toBe(totalEvents);
     expect(new Set(seen).size).toBe(seen.length);
+    const sortedDesc = [...seenCreatedAt].sort().reverse();
+    expect(seenCreatedAt).toEqual(sortedDesc);
 
     // --- Member statement totals agree with the ledger rows.
     expect(
@@ -226,9 +232,17 @@ describe('MVP 6 transparency', () => {
     expect(mine?.next_receive_due).toBe('2027-01-15');
 
     // --- Ledger export is organizer-only and complete.
+    expect((await anon.rpc('member_statement', { p_gamiya_id: gamiyaId })).error?.code).toBe(
+      '42501',
+    );
     expect(
       (await memberOne.client.rpc('ledger_export', { p_gamiya_id: gamiyaId })).error?.message,
     ).toContain('NOT_ORGANIZER');
+    // Outsiders cannot even see the gamiya under RLS, so the export lookup
+    // reports GAMYA_NOT_FOUND (same for random ids — no existence oracle).
+    expect(
+      (await outsider.client.rpc('ledger_export', { p_gamiya_id: gamiyaId })).error?.message,
+    ).toContain('GAMIYA_NOT_FOUND');
     expect((await anon.rpc('ledger_export', { p_gamiya_id: gamiyaId })).error?.code).toBe('42501');
     const { data: ledger, error: ledgerError } = await organizer.client.rpc('ledger_export', {
       p_gamiya_id: gamiyaId,

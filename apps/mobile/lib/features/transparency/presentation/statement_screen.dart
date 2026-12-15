@@ -83,16 +83,28 @@ class StatementScreen extends ConsumerWidget {
                 FilledButton.icon(
                   key: const Key('statement-share'),
                   onPressed: () async {
-                    final name = gamiya.asData?.value.name ?? '';
-                    await SharePlus.instance.share(
-                      ShareParams(
-                        text: buildStatementSummaryText(
-                          l10n: l10n,
-                          gamiyaName: name,
-                          rows: rows,
+                    try {
+                      final name = gamiya.asData?.value.name ?? '';
+                      await SharePlus.instance.share(
+                        ShareParams(
+                          text: buildStatementSummaryText(
+                            l10n: l10n,
+                            gamiyaName: name,
+                            rows: rows,
+                          ),
                         ),
-                      ),
-                    );
+                      );
+                    } on Object catch (error) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              mapException(error).localizedMessage(l10n),
+                            ),
+                          ),
+                        );
+                      }
+                    }
                   },
                   icon: const Icon(Icons.share_outlined),
                   label: Text(l10n.statementShareAction),
@@ -101,22 +113,34 @@ class StatementScreen extends ConsumerWidget {
                 OutlinedButton.icon(
                   key: const Key('statement-share-pdf'),
                   onPressed: () async {
-                    final name = gamiya.asData?.value.name ?? '';
-                    final bytes = await buildStatementPdf(
-                      gamiyaName: name,
-                      rows: rows,
-                    );
-                    await SharePlus.instance.share(
-                      ShareParams(
-                        files: [
-                          XFile.fromData(
-                            bytes,
-                            name: 'gamiya-statement.pdf',
-                            mimeType: 'application/pdf',
+                    try {
+                      final name = gamiya.asData?.value.name ?? '';
+                      final bytes = await buildStatementPdf(
+                        gamiyaName: name,
+                        rows: rows,
+                      );
+                      await SharePlus.instance.share(
+                        ShareParams(
+                          files: [
+                            XFile.fromData(
+                              bytes,
+                              name: 'gamiya-statement.pdf',
+                              mimeType: 'application/pdf',
+                            ),
+                          ],
+                        ),
+                      );
+                    } on Object catch (error) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              mapException(error).localizedMessage(l10n),
+                            ),
                           ),
-                        ],
-                      ),
-                    );
+                        );
+                      }
+                    }
                   },
                   icon: const Icon(Icons.picture_as_pdf_outlined),
                   label: Text(l10n.statementSharePdfAction),

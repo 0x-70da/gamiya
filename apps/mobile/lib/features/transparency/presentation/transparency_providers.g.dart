@@ -68,7 +68,7 @@ final activityFeedProvider = ActivityFeedFamily._();
 
 /// Paginated activity feed for one gamiya (keyset cursor held in state).
 final class ActivityFeedProvider
-    extends $AsyncNotifierProvider<ActivityFeed, List<ActivityFeedItem>> {
+    extends $AsyncNotifierProvider<ActivityFeed, ActivityFeedState> {
   /// Paginated activity feed for one gamiya (keyset cursor held in state).
   ActivityFeedProvider._({
     required ActivityFeedFamily super.from,
@@ -106,7 +106,7 @@ final class ActivityFeedProvider
   }
 }
 
-String _$activityFeedHash() => r'1e94b1b6459bc521d5e2a542464681dd7cbe3898';
+String _$activityFeedHash() => r'03b2854f815d68ad254b935b7ff3d0f05e7bd5af';
 
 /// Paginated activity feed for one gamiya (keyset cursor held in state).
 
@@ -114,9 +114,9 @@ final class ActivityFeedFamily extends $Family
     with
         $ClassFamilyOverride<
           ActivityFeed,
-          AsyncValue<List<ActivityFeedItem>>,
-          List<ActivityFeedItem>,
-          FutureOr<List<ActivityFeedItem>>,
+          AsyncValue<ActivityFeedState>,
+          ActivityFeedState,
+          FutureOr<ActivityFeedState>,
           String
         > {
   ActivityFeedFamily._()
@@ -139,25 +139,21 @@ final class ActivityFeedFamily extends $Family
 
 /// Paginated activity feed for one gamiya (keyset cursor held in state).
 
-abstract class _$ActivityFeed extends $AsyncNotifier<List<ActivityFeedItem>> {
+abstract class _$ActivityFeed extends $AsyncNotifier<ActivityFeedState> {
   late final _$args = ref.$arg as String;
   String get gamiyaId => _$args;
 
-  FutureOr<List<ActivityFeedItem>> build(String gamiyaId);
+  FutureOr<ActivityFeedState> build(String gamiyaId);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
     final ref =
-        this.ref
-            as $Ref<AsyncValue<List<ActivityFeedItem>>, List<ActivityFeedItem>>;
+        this.ref as $Ref<AsyncValue<ActivityFeedState>, ActivityFeedState>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<
-                AsyncValue<List<ActivityFeedItem>>,
-                List<ActivityFeedItem>
-              >,
-              AsyncValue<List<ActivityFeedItem>>,
+              AnyNotifier<AsyncValue<ActivityFeedState>, ActivityFeedState>,
+              AsyncValue<ActivityFeedState>,
               Object?,
               Object?
             >;

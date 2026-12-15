@@ -13,6 +13,7 @@ extension AppErrorLocalization on AppError {
     ValidationError(
       code: 'NOT_AUTHENTICATED' ||
           'NOT_ORGANIZER' ||
+          'NOT_MEMBER' ||
           'NOT_CONTRIBUTION_OWNER' ||
           'NOT_PAYMENT_CONFIRMER',
     ) =>
@@ -27,7 +28,9 @@ extension AppErrorLocalization on AppError {
       code: 'CONTRIBUTION_NOT_PENDING' ||
           'CONTRIBUTION_NOT_CLAIMED' ||
           'CONTRIBUTION_ROUND_NOT_ACTIVE' ||
-          'INVALID_REJECTION_REASON',
+          'INVALID_REJECTION_REASON' ||
+          'INVALID_LIMIT' ||
+          'INVALID_CURSOR',
     ) =>
       l10n.contributionActionError,
     ValidationError(code: 'GAMIYA_FULL') => l10n.gamiyaFullMessage,

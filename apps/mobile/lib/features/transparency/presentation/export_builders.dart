@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show rootBundle;
+
 import 'package:gamiya/features/gamiyas/domain/money.dart';
 import 'package:gamiya/features/transparency/domain/ledger_row.dart';
 import 'package:gamiya/features/transparency/domain/member_statement_row.dart';
@@ -28,12 +30,28 @@ String buildStatementSummaryText({
   return lines.join('\n');
 }
 
-/// PDF statement (English labels: the pure-Dart pdf package cannot shape
-/// Arabic text; the shared text summary and CSV remain fully localized).
+/// Loads the bundled Tajawal font for PDFs when available.
+///
+/// Arabic glyphs render, but the pure-Dart pdf package does not shape
+/// joining letters, so Arabic names may appear disconnected in PDFs; the
+/// shared text summary and CSV remain fully correct.
+Future<pw.Font?> _loadPdfFont(String asset) async {
+  try {
+    final data = await rootBundle.load(asset);
+    return pw.Font.ttf(data);
+  } on Object {
+    return null;
+  }
+}
+
+/// PDF statement (English labels; Arabic names may render disconnected —
+/// see [_loadPdfFont]).
 Future<Uint8List> buildStatementPdf({
   required String gamiyaName,
   required List<MemberStatementRow> rows,
 }) async {
+  final font = await _loadPdfFont('assets/fonts/Tajawal-Regular.ttf');
+  final boldFont = await _loadPdfFont('assets/fonts/Tajawal-Bold.ttf');
   final document = pw.Document(title: 'Gamiya statement')
     ..addPage(
       pw.MultiPage(
@@ -41,7 +59,8 @@ Future<Uint8List> buildStatementPdf({
         build: (context) => [
           pw.Text(
             'Gamiya statement - $gamiyaName',
-            style: const pw.TextStyle(
+            style: pw.TextStyle(
+              font: boldFont,
               fontSize: 18,
               fontWeight: pw.FontWeight.bold,
             ),
@@ -53,8 +72,11 @@ Future<Uint8List> buildStatementPdf({
               child: pw.Text(
                 '${row.displayName} (${row.role}) - '
                 'Paid: ${row.paidCount} (${row.paidAmount} piasters) · '
-                'Pending: ${row.pendingCount} (${row.pendingAmount}) · '
-                'To receive: ${row.toReceiveCount} (${row.toReceiveAmount})',
+                'Pending: ${row.pendingCount} '
+                '(${row.pendingAmount} piasters) · '
+                'To receive: ${row.toReceiveCount} '
+                '(${row.toReceiveAmount} piasters)',
+                style: pw.TextStyle(font: font),
               ),
             ),
         ],
@@ -68,6 +90,8 @@ Future<Uint8List> buildLedgerPdf({
   required String gamiyaName,
   required List<LedgerRow> rows,
 }) async {
+  final font = await _loadPdfFont('assets/fonts/Tajawal-Regular.ttf');
+  final boldFont = await _loadPdfFont('assets/fonts/Tajawal-Bold.ttf');
   final document = pw.Document(title: 'Gamiya ledger')
     ..addPage(
       pw.MultiPage(
@@ -75,7 +99,8 @@ Future<Uint8List> buildLedgerPdf({
         build: (context) => [
           pw.Text(
             'Gamiya ledger - $gamiyaName',
-            style: const pw.TextStyle(
+            style: pw.TextStyle(
+              font: boldFont,
               fontSize: 18,
               fontWeight: pw.FontWeight.bold,
             ),
@@ -89,6 +114,7 @@ Future<Uint8List> buildLedgerPdf({
                 '${row.dueDate.toIso8601String().substring(0, 10)} · '
                 '${row.payerName} -> ${row.recipientName} · '
                 '${row.amount} piasters · ${row.status}',
+                style: pw.TextStyle(font: font),
               ),
             ),
         ],

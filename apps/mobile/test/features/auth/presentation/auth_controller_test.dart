@@ -36,7 +36,13 @@ final class _FakeAuthRepository({final Exception? failure})
   }
 
   @override
-  Future<void> handleDeepLink(Uri uri) async {}
+  Future<void> handleDeepLink(Uri uri) async {
+    if (uri.queryParameters['code'] != 'good') {
+      throw Exception('invalid code');
+    }
+    user = const AuthUser(id: 'user-id', email: 'person@example.com');
+    changes.add(user);
+  }
 
   @override
   Future<void> signUp({
@@ -105,6 +111,28 @@ void main() {
     expect(
       container.read(authControllerProvider).asError?.error,
       isA<UnexpectedError>(),
+    );
+  });
+
+  test('handleDeepLink reports established sessions only', () async {
+    final repository = _FakeAuthRepository();
+    final container = ProviderContainer(
+      overrides: [authRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+    container.listen(authControllerProvider, (_, _) {});
+
+    expect(
+      await container
+          .read(authControllerProvider.notifier)
+          .handleDeepLink(Uri.parse('com.gamiya.app://auth/confirm?code=bad')),
+      isFalse,
+    );
+    expect(
+      await container
+          .read(authControllerProvider.notifier)
+          .handleDeepLink(Uri.parse('com.gamiya.app://auth/confirm?code=good')),
+      isTrue,
     );
   });
 }
