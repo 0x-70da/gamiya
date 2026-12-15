@@ -2,6 +2,42 @@
 
 Short, ADR-style notes for non-obvious choices. Newest entries at the top.
 
+## MVP 6 session — Email confirmation deep-link UX (pre-slice fix)
+
+- **Decision:** sign-up passes `emailRedirectTo: com.gamiya.app://auth/confirm`;
+  the dev project's Auth `uri_allow_list` now includes that URL (Management
+  API `PATCH /config/auth`, verified by re-reading config); the app handles
+  the link via `app_links` + `auth.getSessionFromUrl`, falling back to the
+  login screen with an "expired link" notice. Registration shows a
+  check-your-email panel whenever sign-up succeeds without a session.
+- **Why:** the dev project has `mailer_autoconfirm = false` and an empty
+  allowlist with `site_url = http://localhost:3000`, so confirmation links
+  landed on a browser error page and the app gave no feedback after
+  registering. Accounts created before this change hold older links pointing
+  at localhost; they need a fresh confirmation email (re-register).
+- **Scope note:** this auth fix was explicitly requested alongside MVP 6 and
+  is shipped as the first slice of the MVP 6 branch; everything after it is
+  MVP 6 scope only.
+
+## MVP 6 — Transparency & sharing plan
+
+- **Slices:** contract (below + BACKEND.md) → migration (three invoker RPCs)
+  + pgTAP → hosted Vitest (pagination stability, ledger totals, permissions)
+  → mobile transparency feature (feed with keyset pagination, statement,
+  share text/PDF, organizer CSV/PDF export) + widget/unit tests → release.
+- **Decisions:** feed/statement/export are `security invoker` RPCs (RLS +
+  explicit membership/organizer checks) rather than security-definer views;
+  keyset cursor is the `(created_at, id)` pair. PDF export embeds the Tajawal
+  font with English labels (the `pdf` package cannot shape joining Arabic
+  letters, so Arabic names may appear disconnected there); the shared text
+  summary and CSV are fully localized. Skills: supabase + Postgres
+  best-practices for the RPCs, Flutter/Dart skills for the feed screens and
+  export builders.
+- **Review fixes:** single deep-link exchanger (SDK detection disabled,
+  PKCE-code-only links, manual handler dedupes), CSV formula-injection
+  guard, feed page-error retention with generation guard, cursor
+  both-or-neither validation, ledger ordering tie-breaker.
+
 ## MVP 5 — Notifications & reminders plan
 
 - **Skills/tools:** `find-skills` located Flutter FCM candidates; installed

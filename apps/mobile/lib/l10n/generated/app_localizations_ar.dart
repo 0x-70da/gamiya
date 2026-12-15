@@ -574,4 +574,109 @@ class AppLocalizationsAr extends AppLocalizations {
   String notifOverdueOrganizerBody(String gamiya) {
     return 'توجد مساهمة مستحقة لم تُؤكَّد بعد في «$gamiya».';
   }
+
+  @override
+  String get registerEmailSentTitle => 'تحقق من بريدك الإلكتروني';
+
+  @override
+  String registerEmailSentBody(String email) {
+    return 'أرسلنا رابط تأكيد إلى $email. افتح الرابط في بريدك لتفعيل حسابك، ثم سجّل الدخول.';
+  }
+
+  @override
+  String get authLinkExpiredTitle => 'انتهت صلاحية الرابط';
+
+  @override
+  String get authLinkExpiredBody =>
+      'رابط التفعيل غير صالح أو منتهٍ. سجّل الدخول إن كان حسابك مفعّلاً، أو أنشئ حساباً جديداً.';
+
+  @override
+  String get activityTitle => 'سجل النشاط';
+
+  @override
+  String get activityEmpty => 'لا يوجد نشاط بعد.';
+
+  @override
+  String get activityLoadError => 'تعذّر تحميل سجل النشاط.';
+
+  @override
+  String get statementTitle => 'كشف الحساب';
+
+  @override
+  String get statementPaidLabel => 'المُدفوع';
+
+  @override
+  String get statementPendingLabel => 'في الانتظار';
+
+  @override
+  String get statementToReceiveLabel => 'للاستلام';
+
+  @override
+  String get statementNextDueLabel => 'الاستحقاق القادم';
+
+  @override
+  String get statementShareAction => 'مشاركة الملخص';
+
+  @override
+  String get statementSharePdfAction => 'مشاركة PDF';
+
+  @override
+  String get exportSectionTitle => 'تصدير الدفتر';
+
+  @override
+  String get exportCsvAction => 'تصدير CSV';
+
+  @override
+  String get exportPdfAction => 'تصدير PDF';
+
+  @override
+  String get activityGamiyaCreated => 'تم إنشاء الجمعية';
+
+  @override
+  String get activityGamiyaDraftUpdated => 'تم تحديث المسودة';
+
+  @override
+  String get activityInviteCreated => 'تم إنشاء دعوة';
+
+  @override
+  String get activityInviteRevoked => 'تم إلغاء دعوة';
+
+  @override
+  String get activityMemberJoined => 'انضم عضو جديد';
+
+  @override
+  String get activityMemberLeft => 'غادر عضو';
+
+  @override
+  String get activityMemberRemoved => 'تمت إزالة عضو';
+
+  @override
+  String get activityGamiyaCancelled => 'تم إلغاء الجمعية';
+
+  @override
+  String get activityPayoutOrderUpdated => 'تم حفظ ترتيب الاستلام';
+
+  @override
+  String get activityRandomDrawGenerated => 'تم إجراء القرعة العشوائية';
+
+  @override
+  String get activityGamiyaStarted => 'بدأت الجمعية';
+
+  @override
+  String get activityContributionClaimed => 'تم الإعلان عن دفع';
+
+  @override
+  String get activityContributionRejected => 'تم رفض دفع';
+
+  @override
+  String get activityContributionConfirmed => 'تم تأكيد دفع';
+
+  @override
+  String get activityRoundCompleted => 'اكتملت جولة';
+
+  @override
+  String get activityRoundActivated => 'بدأت جولة جديدة';
+
+  @override
+  String get activityGamiyaCompleted => 'اكتملت الجمعية';
 }

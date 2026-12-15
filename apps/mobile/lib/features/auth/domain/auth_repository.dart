@@ -15,4 +15,9 @@ abstract interface class AuthRepository {
   });
 
   Future<void> signOut();
+
+  /// Exchanges an email-confirmation deep link for a session.
+  ///
+  /// Default no-op for test fakes; the Supabase implementation overrides it.
+  Future<void> handleDeepLink(Uri uri) async {}
 }

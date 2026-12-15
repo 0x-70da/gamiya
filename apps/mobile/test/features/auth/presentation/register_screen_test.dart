@@ -26,6 +26,9 @@ final class _FakeAuthRepository implements AuthRepository {
   Future<void> signOut() async {}
 
   @override
+  Future<void> handleDeepLink(Uri uri) async {}
+
+  @override
   Future<void> signUp({
     required String email,
     required String password,
@@ -96,5 +99,43 @@ void main() {
 
     expect(find.text('Passwords do not match.'), findsOneWidget);
     expect(repository.signUpCalls, 0);
+  });
+
+  testWidgets('shows the check-email panel when confirmation is pending', (
+    tester,
+  ) async {
+    final repository = _FakeAuthRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [authRepositoryProvider.overrideWithValue(repository)],
+        child: const MaterialApp(
+          locale: Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: RegisterScreen(),
+        ),
+      ),
+    );
+
+    await tester.enterText(find.byKey(const Key('register-name')), 'Alex');
+    await tester.enterText(
+      find.byKey(const Key('register-email')),
+      'alex@example.com',
+    );
+    await tester.enterText(
+      find.byKey(const Key('register-password')),
+      'secure-password',
+    );
+    await tester.enterText(
+      find.byKey(const Key('register-confirm-password')),
+      'secure-password',
+    );
+    await tester.tap(find.byKey(const Key('register-submit')));
+    await tester.pumpAndSettle();
+
+    expect(repository.signUpCalls, 1);
+    expect(find.byKey(const Key('register-check-email')), findsOneWidget);
+    expect(find.text('تحقق من بريدك الإلكتروني'), findsOneWidget);
+    expect(find.textContaining('alex@example.com'), findsWidgets);
   });
 }

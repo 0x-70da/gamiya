@@ -1,3 +1,4 @@
+import 'package:gamiya/core/config/auth_redirect.dart';
 import 'package:gamiya/features/auth/domain/auth_user.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show SupabaseClient, User;
@@ -26,8 +27,14 @@ class SupabaseAuthDataSource {
     await _client.auth.signUp(
       email: email,
       password: password,
+      emailRedirectTo: authRedirectUrl,
       data: {'display_name': displayName.trim()},
     );
+  }
+
+  /// Exchanges the email-confirmation deep link for a persisted session.
+  Future<void> handleDeepLink(Uri uri) async {
+    await _client.auth.getSessionFromUrl(uri);
   }
 
   Future<void> signOut() => _client.auth.signOut();

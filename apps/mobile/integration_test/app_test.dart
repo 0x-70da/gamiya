@@ -209,6 +209,25 @@ void main() {
     expect(find.text('تم الإعلان عن دفع'), findsWidgets);
     expect(find.text('تم تأكيد الدفع'), findsWidgets);
 
+    // MVP 6: back home, reopen the gamiya, then open the statement
+    // (share/export actions) and the activity feed.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key('gamiya-$gamiyaId')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('gamiya-open-statement')));
+    await tester.pumpAndSettle();
+    expect(find.text('كشف الحساب'), findsOneWidget);
+    expect(find.byKey(const Key('statement-share')), findsOneWidget);
+    expect(find.byKey(const Key('export-csv')), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('gamiya-open-activity')));
+    await tester.pumpAndSettle();
+    expect(find.text('سجل النشاط'), findsOneWidget);
+    expect(find.text('بدأت الجمعية'), findsWidgets);
+
     // This group is deliberately started and cannot be cancelled. The device
     // integration uses normal sign-up flows, so it cannot carry the service
     // key needed for test-fixture deletion.

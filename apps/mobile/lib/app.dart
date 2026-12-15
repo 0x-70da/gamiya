@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:app_links/app_links.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gamiya/core/config/auth_redirect.dart';
 import 'package:gamiya/core/router/app_router.dart';
 import 'package:gamiya/core/theme/app_theme.dart';
 import 'package:gamiya/core/theme/theme_preference_provider.dart';
@@ -59,9 +61,41 @@ class _GamiyaAppState extends ConsumerState<GamiyaApp> {
     }
   }
 
+  final _appLinks = AppLinks();
+  StreamSubscription<Uri>? _linkSubscription;
+
+  final _handledLinks = <String>{};
+
+  Future<void> _handleAuthLink(Uri uri) async {
+    if (!isAuthRedirectUri(uri)) return;
+    // Initial-link and stream can both deliver the same URI: exchange once.
+    if (!_handledLinks.add(uri.toString())) return;
+    final established = await ref
+        .read(authControllerProvider.notifier)
+        .handleDeepLink(uri);
+    if (!mounted) return;
+    final signedIn =
+        established || ref.read(authRepositoryProvider).currentUser != null;
+    if (!signedIn) {
+      _router.go('${AppRoutes.login}?auth_error=1');
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    unawaited(
+      _appLinks
+          .getInitialLink()
+          .then((uri) {
+            if (uri != null) unawaited(_handleAuthLink(uri));
+          })
+          .catchError((Object _) {}),
+    );
+    _linkSubscription = _appLinks.uriLinkStream.listen(
+      (uri) => unawaited(_handleAuthLink(uri)),
+      onError: (Object _, StackTrace _) {},
+    );
     ref.read(messagingCoordinatorProvider).onNavigate = _navigate;
     ref.read(messagingCoordinatorProvider).flushPendingIntent();
     ref.listenManual(authControllerProvider, (previous, next) {
@@ -89,6 +123,7 @@ class _GamiyaAppState extends ConsumerState<GamiyaApp> {
 
   @override
   void dispose() {
+    unawaited(_linkSubscription?.cancel() ?? Future.value());
     _router.dispose();
     _routerRefresh.dispose();
     super.dispose();

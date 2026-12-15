@@ -195,6 +195,9 @@ final class _FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> handleDeepLink(Uri uri) async {}
+
+  @override
   Future<void> signUp({
     required String email,
     required String password,

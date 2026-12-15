@@ -348,6 +348,16 @@ describe('MVP 5 notifications and reminders', () => {
     const confirmedId = requireValue(confirmed[0], 'confirmed notification').id;
 
     // Dry-run send-push previews payloads without mutating delivery state.
+    // Re-register first: the live dispatch may have pruned the fake token.
+    expect(
+      (
+        await memberOne.client.rpc('register_device_token', {
+          p_token: deviceToken,
+          p_platform: 'android',
+          p_locale: 'ar',
+        })
+      ).error,
+    ).toBeNull();
     const dryRunResponse = await fetch(`${env.SUPABASE_URL}/functions/v1/send-push`, {
       method: 'POST',
       headers: {
@@ -429,22 +439,33 @@ describe('MVP 5 notifications and reminders', () => {
       await notificationsFor(organizer.client, organizer.id, 'due_reminder', transitionGamiyaId),
     ).toHaveLength(1);
 
-    // Unregister removes only the caller's token.
+    // Unregister removes only the caller's token. Use a fresh token: the
+    // live dispatch prunes the fake device token once FCM rejects it.
+    const freshToken = `mvp5-token-unreg-${randomUUID()}`;
     expect(
-      (await outsider.client.rpc('unregister_device_token', { p_token: deviceToken })).error,
+      (
+        await memberOne.client.rpc('register_device_token', {
+          p_token: freshToken,
+          p_platform: 'android',
+          p_locale: 'ar',
+        })
+      ).error,
+    ).toBeNull();
+    expect(
+      (await outsider.client.rpc('unregister_device_token', { p_token: freshToken })).error,
     ).toBeNull();
     const { data: tokens } = await memberOne.client
       .from('device_tokens')
       .select('token')
-      .eq('token', deviceToken);
+      .eq('token', freshToken);
     expect(tokens).toHaveLength(1);
     expect(
-      (await memberOne.client.rpc('unregister_device_token', { p_token: deviceToken })).error,
+      (await memberOne.client.rpc('unregister_device_token', { p_token: freshToken })).error,
     ).toBeNull();
     const { data: tokensAfter } = await memberOne.client
       .from('device_tokens')
       .select('token')
-      .eq('token', deviceToken);
+      .eq('token', freshToken);
     expect(tokensAfter).toHaveLength(0);
   });
 });

@@ -542,6 +542,23 @@ export type Database = {
       }
     }
     Functions: {
+      activity_feed: {
+        Args: {
+          p_before_created_at?: string
+          p_before_id?: string
+          p_gamiya_id: string
+          p_limit?: number
+        }
+        Returns: {
+          actor_id: string | null
+          actor_name: string | null
+          created_at: string
+          event_type: string
+          gamiya_id: string
+          id: string
+          payload: Json
+        }[]
+      }
       cancel_gamiya: { Args: { p_gamiya_id: string }; Returns: undefined }
       claim_contribution: {
         Args: { p_contribution_id: string }
@@ -569,9 +586,39 @@ export type Database = {
       enqueue_due_reminders: { Args: { p_now?: string }; Returns: number }
       join_gamiya: { Args: { p_code: string }; Returns: string }
       leave_gamiya: { Args: { p_gamiya_id: string }; Returns: undefined }
+      ledger_export: {
+        Args: { p_gamiya_id: string }
+        Returns: {
+          amount: number
+          claimed_at: string | null
+          confirmed_at: string | null
+          due_date: string
+          payer_id: string
+          payer_name: string
+          recipient_id: string
+          recipient_name: string
+          round_number: number
+          status: string
+        }[]
+      }
       mark_notification_read: {
         Args: { p_notification_id: string }
         Returns: undefined
+      }
+      member_statement: {
+        Args: { p_gamiya_id: string }
+        Returns: {
+          display_name: string
+          next_receive_due: string | null
+          paid_amount: number
+          paid_count: number
+          pending_amount: number
+          pending_count: number
+          role: string
+          to_receive_amount: number
+          to_receive_count: number
+          user_id: string
+        }[]
       }
       my_dues: {
         Args: Record<PropertyKey, never>
