@@ -106,7 +106,7 @@ final class ActivityFeedProvider
   }
 }
 
-String _$activityFeedHash() => r'f4e0c745a87a2e643a7bde62499c4988d9065e3f';
+String _$activityFeedHash() => r'1e94b1b6459bc521d5e2a542464681dd7cbe3898';
 
 /// Paginated activity feed for one gamiya (keyset cursor held in state).
 
