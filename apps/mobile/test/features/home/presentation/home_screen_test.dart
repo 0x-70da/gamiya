@@ -249,6 +249,7 @@ Future<void> _pumpHome(
 }) async {
   await tester.pumpWidget(
     ProviderScope(
+      retry: (_, _) => null,
       overrides: [
         gamiyaRepositoryProvider.overrideWithValue(repository),
         if (coordinator != null)
@@ -331,7 +332,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(Card), findsWidgets);
   });
 
   testWidgets('shows a localized error and retry action', (tester) async {

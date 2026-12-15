@@ -231,13 +231,7 @@ class _RoundDetailScreenState extends ConsumerState<RoundDetailScreen> {
           .read(contributionRepositoryProvider)
           .reject(contribution.id, reason);
       succeeded = true;
-      ref
-          .read(analyticsTrackerProvider)
-          .recordEvent(
-            nextStatus == 'claimed'
-                ? 'contribution_claimed'
-                : 'contribution_confirmed',
-          );
+      ref.read(analyticsTrackerProvider).recordEvent('contribution_rejected');
       ref
         ..invalidate(roundContributionsProvider(widget.roundId))
         ..invalidate(myDuesProvider);

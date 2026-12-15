@@ -47,8 +47,7 @@ Future<void> runGamiyaApp(Widget app, AppConfig config) async {
     (options) => options
       ..dsn = config.sentryDsn
       ..sendDefaultPii = false
-      ..tracesSampleRate = 0.2
-      ..enableLogs = true,
+      ..tracesSampleRate = 0.2,
     appRunner: runner,
   );
 }

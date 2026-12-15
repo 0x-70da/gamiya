@@ -10,8 +10,8 @@ import 'package:gamiya/features/notifications/domain/notification_repository.dar
 import 'package:gamiya/features/notifications/presentation/notification_providers.dart';
 import 'package:gamiya/features/profile/domain/profile_repository.dart';
 import 'package:gamiya/features/profile/domain/user_profile.dart';
-import 'package:gamiya/features/profile/presentation/profile_controller.dart';
 import 'package:gamiya/features/profile/presentation/privacy_screen.dart';
+import 'package:gamiya/features/profile/presentation/profile_controller.dart';
 import 'package:gamiya/features/profile/presentation/profile_screen.dart';
 import 'package:gamiya/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -254,9 +254,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(profileRepository.exported, isTrue);
 
-    await tester.ensureVisible(
-      find.byKey(const Key('profile-delete-account')),
-    );
+    await tester.ensureVisible(find.byKey(const Key('profile-delete-account')));
     await tester.tap(find.byKey(const Key('profile-delete-account')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('delete-account-confirm')));
