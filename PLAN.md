@@ -14,7 +14,7 @@
 - [x] MVP 4 — Contribution tracking (with Realtime)
 - [x] MVP 5 — Notifications & reminders
 - [x] MVP 6 — Transparency & sharing
-- [ ] MVP 7 — Hardening & production release
+- [x] MVP 7 — Hardening & production release
 
 ---
 
