@@ -10,8 +10,14 @@ plugins {
 // the GOOGLE_SERVICES_JSON_BASE64 secret in CI; apply its plugin only when
 // the file exists so builds without Firebase config still succeed (push is
 // then disabled at runtime).
-if (file("google-services.json").exists()) {
+if (file("google-services.json").exists() ||
+    file("src/prod/google-services.json").exists()
+) {
     apply(plugin = "com.google.gms.google-services")
+    // Both flavors are registered Firebase Android apps
+    // (com.gamiya.app and com.gamiya.app.dev); the same
+    // google-services.json, containing both clients, goes in
+    // src/prod/ and src/dev/.
 }
 
 val signingPropertiesFile = rootProject.file("key.properties")
@@ -69,6 +75,23 @@ android {
                 keyAlias = signingProperties.getProperty("keyAlias")
                 keyPassword = signingProperties.getProperty("keyPassword")
             }
+        }
+    }
+
+    flavorDimensions += "env"
+    productFlavors {
+        create("prod") {
+            dimension = "env"
+            manifestPlaceholders["appLabel"] = "جمعيتي"
+            manifestPlaceholders["deepLinkScheme"] = "com.gamiya.app"
+        }
+        create("dev") {
+            dimension = "env"
+            // Separate install identity so dev and prod builds coexist on
+            // one phone (flutter run --flavor dev).
+            applicationIdSuffix = ".dev"
+            manifestPlaceholders["appLabel"] = "جمعيتي Dev"
+            manifestPlaceholders["deepLinkScheme"] = "com.gamiya.app.dev"
         }
     }
 

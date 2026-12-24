@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
     <application
-        android:label="جمعيتي"
+        android:label="${appLabel}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <!-- FCM display defaults: launcher icon + the app notification channel. -->
@@ -43,11 +43,11 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data
-                    android:scheme="com.gamiya.app"
+                    android:scheme="${deepLinkScheme}"
                     android:host="auth"
                     android:path="/confirm"/>
                 <data
-                    android:scheme="com.gamiya.app"
+                    android:scheme="${deepLinkScheme}"
                     android:host="auth"
                     android:path="/invite"/>
             </intent-filter>

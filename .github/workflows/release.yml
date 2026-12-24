@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   android-release:
-    name: Build and publish signed arm64 APK
+    name: Build and publish signed universal APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -100,7 +100,7 @@ jobs:
           fi
 
           echo "notes=$notes" >> "$GITHUB_OUTPUT"
-          echo "apk_name=gamiya-${RELEASE_TAG}-arm64.apk" >> "$GITHUB_OUTPUT"
+          echo "apk_name=gamiya-${RELEASE_TAG}.apk" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -150,15 +150,15 @@ jobs:
           if [[ -z "${GOOGLE_SERVICES_JSON_BASE64:-}" ]]; then
             echo "::warning::GOOGLE_SERVICES_JSON_BASE64 is not set; building without Firebase config (push disabled)."
           else
-            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > apps/mobile/android/app/google-services.json
-            chmod 600 apps/mobile/android/app/google-services.json
+            mkdir -p apps/mobile/android/app/src/prod apps/mobile/android/app/src/dev && printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > apps/mobile/android/app/src/prod/google-services.json && cp apps/mobile/android/app/src/prod/google-services.json apps/mobile/android/app/src/dev/google-services.json
+            chmod 600 apps/mobile/android/app/src/prod/google-services.json apps/mobile/android/app/src/dev/google-services.json
           fi
 
       - name: Get Flutter dependencies
         working-directory: apps/mobile
         run: flutter pub get
 
-      - name: Build signed arm64 release APK and appbundle
+      - name: Build signed universal release APK and appbundle
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
@@ -166,12 +166,12 @@ jobs:
           PRIVACY_POLICY_URL: ${{ vars.PRIVACY_POLICY_URL }}
         working-directory: apps/mobile
         run: |
-          flutter build apk --release --target-platform android-arm64 \
+          flutter build apk --release --flavor prod \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=SENTRY_DSN="$SENTRY_DSN" \
             --dart-define=PRIVACY_POLICY_URL="$PRIVACY_POLICY_URL"
-          flutter build appbundle --release --target-platform android-arm64 \
+          flutter build appbundle --release --flavor prod \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=SENTRY_DSN="$SENTRY_DSN" \
@@ -182,13 +182,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          source_apk=apps/mobile/build/app/outputs/flutter-apk/app-release.apk
+          source_apk=apps/mobile/build/app/outputs/flutter-apk/app-prod-release.apk
           apk="${RUNNER_TEMP}/${{ steps.release.outputs.apk_name }}"
           cp "$source_apk" "$apk"
           checksum="$(sha256sum "$apk" | awk '{print $1}')"
           printf '%s  %s\n' "$checksum" "${{ steps.release.outputs.apk_name }}" > "${apk}.sha256"
-          source_aab=apps/mobile/build/app/outputs/bundle/release/app-release.aab
-          aab_name="gamiya-${RELEASE_TAG}-arm64.aab"
+          source_aab=apps/mobile/build/app/outputs/bundle/prodRelease/app-prod-release.aab
+          aab_name="gamiya-${RELEASE_TAG}.aab"
           aab="${RUNNER_TEMP}/${aab_name}"
           cp "$source_aab" "$aab"
           {
