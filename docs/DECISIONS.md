@@ -588,7 +588,7 @@ device`. `/tmp` is a separate 118 GB volume. Build behaviour is identical; only 
   (armv8l userspace), which are common in the target market; and testing
   against the dev backend previously required uninstalling the production
   app because both shared one applicationId.
-- **Firebase:** only the prod applicationId is registered, so CI writes
-  `google-services.json` to `android/app/src/prod/` and the dev flavor's
-  google-services processing is disabled; push stays off in dev until a
-  `com.gamiya.app.dev` Firebase app is registered.
+- **Firebase:** both applicationIds are registered Android apps in the same
+  Firebase project; the one `google-services.json` contains both clients
+  and CI writes it to `android/app/src/prod/` and `android/app/src/dev/`,
+  so push works in both flavors.

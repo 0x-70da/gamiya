@@ -14,15 +14,10 @@ if (file("google-services.json").exists() ||
     file("src/prod/google-services.json").exists()
 ) {
     apply(plugin = "com.google.gms.google-services")
-    // The registered Firebase Android app is com.gamiya.app (prod flavor).
-    // The dev flavor (com.gamiya.app.dev) has no Firebase app registered, so
-    // skip its google-services processing; push stays disabled there until
-    // a dev Firebase app is registered and its json lands in src/dev/.
-    tasks.configureEach {
-        if (name.contains("Dev") && name.contains("GoogleServices")) {
-            enabled = false
-        }
-    }
+    // Both flavors are registered Firebase Android apps
+    // (com.gamiya.app and com.gamiya.app.dev); the same
+    // google-services.json, containing both clients, goes in
+    // src/prod/ and src/dev/.
 }
 
 val signingPropertiesFile = rootProject.file("key.properties")
