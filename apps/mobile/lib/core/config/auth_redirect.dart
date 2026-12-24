@@ -3,7 +3,10 @@
 /// Confirmation emails redirect to `com.gamiya.app://auth/confirm`, which
 /// Android routes into the app via the manifest intent-filter. The same URL
 /// must be allowlisted in the Supabase project's Auth redirect URLs.
-const authRedirectScheme = 'com.gamiya.app';
+const authRedirectScheme = String.fromEnvironment(
+  'DEEP_LINK_SCHEME',
+  defaultValue: 'com.gamiya.app',
+);
 const authRedirectHost = 'auth';
 const authRedirectPath = '/confirm';
 const authRedirectUrl =
