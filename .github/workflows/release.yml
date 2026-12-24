@@ -217,16 +217,12 @@ jobs:
           version="$(sed -n 's/^version:[[:space:]]*//p' apps/mobile/pubspec.yaml | head -n 1)"
           version_name="${version%%+*}"
           build_number="${version##*+}"
-          apk_url="${SUPABASE_URL}/storage/v1/object/public/app-releases/${apk_name}"
+          # The universal APK exceeds the Supabase free-plan storage file-size
+          # limit, so the manifest points at the GitHub release asset instead;
+          # only version.json is uploaded to Storage.
+          apk_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/${apk_name}"
           printf '{"version_name":"%s","latest_build":%s,"apk_url":"%s"}\n' \
             "$version_name" "$build_number" "$apk_url" > "$RUNNER_TEMP/version.json"
-          curl -fsSL -X PUT \
-            "${SUPABASE_URL}/storage/v1/object/app-releases/${apk_name}" \
-            -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
-            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
-            -H "Content-Type: application/vnd.android.package-archive" \
-            -H "x-upsert: true" \
-            --data-binary @"${{ steps.package.outputs.apk }}"
           curl -fsSL -X PUT \
             "${SUPABASE_URL}/storage/v1/object/app-releases/version.json" \
             -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
