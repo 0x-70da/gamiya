@@ -572,3 +572,23 @@ device`. `/tmp` is a separate 118 GB volume. Build behaviour is identical; only 
   `ANDROID_AVD_NAME`. The current CLI's names ("publishable key"/"secret key") are used.
 - **Why:** the app receives only public values through `--dart-define`; the secret key
   is restricted to backend tests. `.env.example` documents every variable.
+
+### Android flavors (prod/dev) and universal release builds
+
+- **Decision:** two product flavors on the `env` dimension. `prod` keeps
+  applicationId `com.gamiya.app`, label جمعيتي, deep-link scheme
+  `com.gamiya.app`. `dev` adds the `.dev` applicationId suffix, label
+  جمعيتي Dev, and scheme `com.gamiya.app.dev`, so dev and prod installs
+  coexist on one phone. Run dev with
+  `flutter run --flavor dev --dart-define=DEEP_LINK_SCHEME=com.gamiya.app.dev`
+  plus the usual Supabase dart-defines pointing at the dev project.
+  Release/CI builds use `--flavor prod` and no `--target-platform`, so the
+  APK/AAB are universal (arm64-v8a + armeabi-v7a + x86_64).
+- **Why:** arm64-only release builds do not open on 32-bit Android devices
+  (armv8l userspace), which are common in the target market; and testing
+  against the dev backend previously required uninstalling the production
+  app because both shared one applicationId.
+- **Firebase:** only the prod applicationId is registered, so CI writes
+  `google-services.json` to `android/app/src/prod/` and the dev flavor's
+  google-services processing is disabled; push stays off in dev until a
+  `com.gamiya.app.dev` Firebase app is registered.
