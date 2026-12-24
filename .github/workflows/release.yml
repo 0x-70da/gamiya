@@ -150,8 +150,8 @@ jobs:
           if [[ -z "${GOOGLE_SERVICES_JSON_BASE64:-}" ]]; then
             echo "::warning::GOOGLE_SERVICES_JSON_BASE64 is not set; building without Firebase config (push disabled)."
           else
-            mkdir -p apps/mobile/android/app/src/prod && printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > apps/mobile/android/app/src/prod/google-services.json
-            chmod 600 apps/mobile/android/app/src/prod/google-services.json
+            mkdir -p apps/mobile/android/app/src/prod apps/mobile/android/app/src/dev && printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > apps/mobile/android/app/src/prod/google-services.json && cp apps/mobile/android/app/src/prod/google-services.json apps/mobile/android/app/src/dev/google-services.json
+            chmod 600 apps/mobile/android/app/src/prod/google-services.json apps/mobile/android/app/src/dev/google-services.json
           fi
 
       - name: Get Flutter dependencies
