@@ -1,8 +1,10 @@
 name: Backup production database
 
 # Weekly logical backup (pg_dump) of the production Supabase database.
-# Requires the PRODUCTION_SUPABASE_DB_URL repo secret (direct connection
-# string from Dashboard -> Project Settings -> Database, port 5432) and the
+# Requires the PRODUCTION_SUPABASE_DB_URL repo secret (Session pooler
+# connection string, port 5432, from Dashboard -> Connect -> Session pooler;
+# the direct connection is IPv6-only and unreachable from GitHub runners,
+# and the Transaction pooler on 6543 does not work with pg_dump) and the
 # BACKUP_ENCRYPTION_PASSPHRASE repo secret (AES-256-CBC; losing it makes
 # every backup unrestorable).
 # Restore: download the artifact into a FRESH disposable project only:
@@ -34,7 +36,7 @@ jobs:
       - name: Fail fast without the database URL or passphrase secrets
         run: |
           if [[ -z "${PRODUCTION_SUPABASE_DB_URL:-}" ]]; then
-            echo "::error::PRODUCTION_SUPABASE_DB_URL secret is not set. Add the production direct connection string (Dashboard -> Project Settings -> Database)."
+            echo "::error::PRODUCTION_SUPABASE_DB_URL secret is not set. Add the production Session pooler connection string (Dashboard -> Connect -> Session pooler, port 5432)."
             exit 1
           fi
           if [[ -z "${BACKUP_ENCRYPTION_PASSPHRASE:-}" ]]; then
